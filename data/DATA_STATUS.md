@@ -1,0 +1,7 @@
+# Data provenance and limitations
+
+The preview was extracted from the first eight records of the official `dataset/dev.json` in the FinQA repository (`main`, Git blob SHA 970f239f591c782b17df420c0d343b780737f3da). Retrieved December 16, 2026. It preserves IDs, table values, questions, annotated answers, executed answers and programs. Text context is abbreviated and other source fields are intentionally omitted. Do not report model accuracy on this preview as a benchmark. Some upstream answers and program executions disagree; e.g., ETR/2011/page_341.pdf-3. Preserve this discrepancy and investigate annotation quality rather than silently correcting the source. Percent representations also vary; establish an explicit unit-normalization policy before grading.
+
+Full raw split downloads failed in the packaging environment. `scripts/download_finqa.py` retrieves the official files on a network-enabled machine and checks record counts, unique IDs, expected fields, and file hashes. The official source branch may change, so the script records each retrieved SHA-256 for reproducibility. Review applicable terms for underlying financial report excerpts before redistributing publicly.
+
+Expected raw files (not included at packaging time): train.json, dev.json, test.json. The preview is a separate, reduced artifact, not a replacement for these files. No external SEC files or actual Bedrock invocation records are included.

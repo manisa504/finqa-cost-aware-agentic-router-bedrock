@@ -1,0 +1,13 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env*
+
+# Original package archive (kept intact, not versioned)
+_archive/
+
+# Raw and downloaded data stay out of Git
+data/raw/
+data/finqa/*.json

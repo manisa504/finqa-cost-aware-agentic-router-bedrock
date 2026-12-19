@@ -1,0 +1,399 @@
+[
+  {
+    "id": "V/2008/page_17.pdf-1",
+    "filename": "V/2008/page_17.pdf",
+    "table": [
+      [
+        "company",
+        "payments volume ( billions )",
+        "total volume ( billions )",
+        "total transactions ( billions )",
+        "cards ( millions )"
+      ],
+      [
+        "visa inc. ( 1 )",
+        "$ 2457",
+        "$ 3822",
+        "50.3",
+        "1592"
+      ],
+      [
+        "mastercard",
+        "1697",
+        "2276",
+        "27.0",
+        "916"
+      ],
+      [
+        "american express",
+        "637",
+        "647",
+        "5.0",
+        "86"
+      ],
+      [
+        "discover",
+        "102",
+        "119",
+        "1.6",
+        "57"
+      ],
+      [
+        "jcb",
+        "55",
+        "61",
+        "0.6",
+        "58"
+      ],
+      [
+        "diners club",
+        "29",
+        "30",
+        "0.2",
+        "7"
+      ]
+    ],
+    "pre_text": [],
+    "post_text": [],
+    "qa": {
+      "question": "what is the average payment volume per transaction for american express?",
+      "answer": "127.40",
+      "exe_ans": 127.4,
+      "program": "divide(637, const_5)"
+    }
+  },
+  {
+    "id": "C/2017/page_328.pdf-1",
+    "filename": "C/2017/page_328.pdf",
+    "table": [
+      [
+        "date",
+        "citi",
+        "s&p 500",
+        "s&p financials"
+      ],
+      [
+        "31-dec-2012",
+        "100.0",
+        "100.0",
+        "100.0"
+      ],
+      [
+        "31-dec-2013",
+        "131.8",
+        "132.4",
+        "135.6"
+      ],
+      [
+        "31-dec-2014",
+        "137.0",
+        "150.5",
+        "156.2"
+      ],
+      [
+        "31-dec-2015",
+        "131.4",
+        "152.6",
+        "153.9"
+      ],
+      [
+        "31-dec-2016",
+        "152.3",
+        "170.8",
+        "188.9"
+      ],
+      [
+        "31-dec-2017",
+        "193.5",
+        "208.1",
+        "230.9"
+      ]
+    ],
+    "pre_text": [
+      "the graph and table assume that $ 100 was invested on december 31 , 2012 in citi 2019s common stock , the s&p 500 index and the s&p financial index , and that all dividends were reinvested ."
+    ],
+    "post_text": [],
+    "qa": {
+      "question": "what was the percentage cumulative total return for the five year period ended 31-dec-2017 of citi common stock?",
+      "answer": "93.5%",
+      "exe_ans": 0.935,
+      "program": "subtract(193.5, const_100), divide(#0, const_100)"
+    }
+  },
+  {
+    "id": "DVN/2007/page_58.pdf-2",
+    "filename": "DVN/2007/page_58.pdf",
+    "table": [
+      [
+        "",
+        "oil ( mmbbls )",
+        "gas ( bcf )",
+        "ngls ( mmbbls )",
+        "total ( mmboe )"
+      ],
+      [
+        "u.s . onshore",
+        "12",
+        "626",
+        "23",
+        "140"
+      ],
+      [
+        "u.s . offshore",
+        "8",
+        "68",
+        "1",
+        "20"
+      ],
+      [
+        "canada",
+        "23",
+        "198",
+        "4",
+        "60"
+      ],
+      [
+        "international",
+        "23",
+        "2",
+        "2014",
+        "23"
+      ],
+      [
+        "total",
+        "66",
+        "894",
+        "28",
+        "243"
+      ]
+    ],
+    "pre_text": [],
+    "post_text": [],
+    "qa": {
+      "question": "what percentage of the total oil and gas mmboe comes from canada?",
+      "answer": "24.69%",
+      "exe_ans": 24.69136,
+      "program": "divide(60, 243), multiply(#0, const_100)"
+    }
+  },
+  {
+    "id": "ETR/2011/page_341.pdf-3",
+    "filename": "ETR/2011/page_341.pdf",
+    "table": [
+      [
+        "",
+        "amount ( in millions )"
+      ],
+      [
+        "2009 net revenue",
+        "$ 536.7"
+      ],
+      [
+        "volume/weather",
+        "18.9"
+      ],
+      [
+        "other",
+        "-0.3 ( 0.3 )"
+      ],
+      [
+        "2010 net revenue",
+        "$ 555.3"
+      ]
+    ],
+    "pre_text": [
+      "following is an analysis of the change in net revenue comparing 2010 to 2009 ."
+    ],
+    "post_text": [],
+    "qa": {
+      "question": "in 2010 what was the net change in net revenue in millions",
+      "answer": "18.6",
+      "exe_ans": 19.2,
+      "program": "add(18.9, 0.3)"
+    }
+  },
+  {
+    "id": "ETR/2004/page_213.pdf-2",
+    "filename": "ETR/2004/page_213.pdf",
+    "table": [
+      [
+        "",
+        "( in millions )"
+      ],
+      [
+        "2002 net revenue",
+        "$ 922.9"
+      ],
+      [
+        "deferred fuel cost revisions",
+        "59.1"
+      ],
+      [
+        "asset retirement obligation",
+        "8.2"
+      ],
+      [
+        "volume",
+        "-16.2 ( 16.2 )"
+      ],
+      [
+        "vidalia settlement",
+        "-9.2 ( 9.2 )"
+      ],
+      [
+        "other",
+        "8.9"
+      ],
+      [
+        "2003 net revenue",
+        "$ 973.7"
+      ]
+    ],
+    "pre_text": [
+      "management's financial discussion and analysis gross operating revenues , fuel and purchased power expenses , and other regulatory credits gross operating revenues increased primarily due to : 2022 an increase of $ 98.0 million in fuel cost recovery revenues due to higher fuel rates ; and 2022 an increase due to volume/weather , as discussed above ."
+    ],
+    "post_text": [],
+    "qa": {
+      "question": "what are the deferred fuel cost revisions as a percentage of the increase in fuel cost recovery revenues?",
+      "answer": "60.3%",
+      "exe_ans": 0.60306,
+      "program": "divide(59.1, 98.0)"
+    }
+  },
+  {
+    "id": "PM/2017/page_38.pdf-1",
+    "filename": "PM/2017/page_38.pdf",
+    "table": [
+      [
+        "( in millions )",
+        "for the years ended december 31 , 2017",
+        "for the years ended december 31 , 2016",
+        "for the years ended december 31 , $",
+        "% (  % )"
+      ],
+      [
+        "cost of sales",
+        "$ 10432",
+        "$ 9391",
+        "$ 1041",
+        "11.1% ( 11.1 % )"
+      ],
+      [
+        "marketing administration and research costs",
+        "6725",
+        "6405",
+        "320",
+        "5.0% ( 5.0 % )"
+      ],
+      [
+        "operating income",
+        "11503",
+        "10815",
+        "688",
+        "6.4% ( 6.4 % )"
+      ]
+    ],
+    "pre_text": [],
+    "post_text": [],
+    "qa": {
+      "question": "what was the change in millions of operating income from 2016 to 2017?",
+      "answer": "688",
+      "exe_ans": 688,
+      "program": "subtract(11503, 10815)"
+    }
+  },
+  {
+    "id": "JPM/2008/page_85.pdf-3",
+    "filename": "JPM/2008/page_85.pdf",
+    "table": [
+      [
+        "december 31 ( in millions )",
+        "2008",
+        "2007"
+      ],
+      [
+        "total tier 1capital ( a )",
+        "$ 136104",
+        "$ 88746"
+      ],
+      [
+        "total tier 2 capital",
+        "48616",
+        "43496"
+      ],
+      [
+        "total capital",
+        "$ 184720",
+        "$ 132242"
+      ],
+      [
+        "risk-weighted assets",
+        "$ 1244659",
+        "$ 1051879"
+      ],
+      [
+        "total adjusted average assets",
+        "1966895",
+        "1473541"
+      ]
+    ],
+    "pre_text": [],
+    "post_text": [],
+    "qa": {
+      "question": "what was jpmorgan chase & co's common equity tier 1 ( cet1 ) ratio in 2008?",
+      "answer": "10.94%",
+      "exe_ans": 0.10935,
+      "program": "divide(136104, 1244659)"
+    }
+  },
+  {
+    "id": "PNC/2013/page_207.pdf-1",
+    "filename": "PNC/2013/page_207.pdf",
+    "table": [
+      [
+        "in millions",
+        "december 31 2013 notional/contractamount",
+        "december 31 2013 assetfairvalue ( a )",
+        "december 31 2013 liabilityfairvalue ( b )",
+        "december 31 2013 notional/contractamount",
+        "december 31 2013 assetfairvalue ( a )",
+        "liabilityfairvalue ( b )"
+      ],
+      [
+        "derivatives designated as hedging instruments under gaap",
+        "$ 36197",
+        "$ 1189",
+        "$ 364",
+        "$ 29270",
+        "$ 1872",
+        "$ 152"
+      ],
+      [
+        "derivatives not designated as hedging instruments under gaap",
+        "345059",
+        "3604",
+        "3570",
+        "337086",
+        "6696",
+        "6458"
+      ],
+      [
+        "total gross derivatives",
+        "$ 381256",
+        "$ 4793",
+        "$ 3934",
+        "$ 366356",
+        "$ 8568",
+        "$ 6610"
+      ]
+    ],
+    "pre_text": [],
+    "post_text": [],
+    "qa": {
+      "question": "at the end of 2014 , the notional value of derivatives designated as hedging instruments under gaap was what percent of the fair value?",
+      "answer": "3044%",
+      "exe_ans": 30.44323,
+      "program": "divide(36197, 1189)"
+    }
+  }
+]
