@@ -7,7 +7,8 @@
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
-- Next prompt: `Reconcile 03 billing` (on or after 2026-12-20), or `SPEC 04`.
+- Milestone 04: SPEC drafted (specs/04-train-calibrate.md), **awaiting 3 decisions**. Offline cost $0; optional SageMaker phase L ≤ $2 needs separate approval.
+- Next prompt: `Decisions 1-3 as recommended. Accept spec 04. BUILD 04 only.` (03-L4 billing still due on/after 2026-12-20.)
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -132,3 +133,7 @@ G3: spec now takes the alias from the preflight (SCP-denied, recorded) and names
 G4: the two manual Claude probes are disclosed in the spec; 03-L2 covers harness calls.
 G5: committed report.md drops gold answers and response text; full version in git-ignored report_local.md. The earlier commit e47c598 still holds the old version in history (not rewritten).
 Suite: 78 OK.
+
+## 2026-12-19 | SPEC 04 | Drafted
+Inspected: 03 train outcomes 946 tasks × 3 (123 company-year groups, max 20, median 6); validation 482 × 3 (75 groups). Train base rates Micro 0.293 / Lite 0.573 / Pro 0.666. Outcome patterns: all wrong 248, all right 236, Lite+Pro 246, Pro only 120, Lite only 55. scikit-learn not in .venv (anaconda 3.11 has 1.4.2).
+Spec: allowlisted pre-call features (f1), per-model logistic and boosted trees, nested 5×4 group CV with Platt calibration on train only, Brier/log loss/AUC/ECE vs base rate, ablations, reliability SVGs, descriptive cost curve, manifest and parity fixture. Phase L SageMaker under separate approval.
