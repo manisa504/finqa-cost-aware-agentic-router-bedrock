@@ -8,6 +8,10 @@ __pycache__/
 # Original package archive (kept intact, not versioned)
 _archive/
 
-# Raw and downloaded data stay out of Git
+# Raw and downloaded data stay out of Git; the provenance manifest is versioned
 data/raw/
 data/finqa/*.json
+!data/finqa/manifest.json
+
+# Generated outputs (milestone 00)
+build/

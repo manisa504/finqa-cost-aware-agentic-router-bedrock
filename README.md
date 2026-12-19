@@ -1,23 +1,33 @@
 # AgentRoute — AWS Cost-Aware Agent Router
 Owner: Manisha Shah | Senior Data Scientist / ML Engineer
 
-## Package status — December 16, 2026
-This is a planning and data-startup bundle, not a completed ML project. It includes the editable project blueprint and eight real, reduced FinQA validation examples. The three full official FinQA JSON files could not be transferred into this environment. No synthetic examples or simulated benchmark results are presented as real data.
+AgentRoute learns which foundation model on Amazon Bedrock is the cheapest one able to answer a financial question correctly. It routes each question to that model and escalates or abstains when needed. The target metric is cost per correct answer, with no material loss of accuracy.
 
-## Start here
-1. Read `docs/Manisha_AgentRoute_AWS_Project_Blueprint.docx`.
-2. Inspect `data/sample/finqa_dev_preview.json` (8 real examples; abbreviated context, selected fields only; not suitable for final evaluation).
-3. In a network-enabled terminal or SageMaker environment, run `python scripts/download_finqa.py` from this folder. This retrieves and validates all 8,281 official examples, saves them to `data/finqa`, and writes a manifest with hashes. No AWS credentials or Python packages are required for this step.
-4. Run `python scripts/inspect_data.py` to verify local data and review basic workload characteristics. The script supports the sample before downloading the full dataset.
-5. After verifying AWS account permissions and configuring an AWS Budget alert, optionally upload the complete files to a private S3 bucket using the commands in `docs/AWS_START.md`.
-6. Follow the eight-week plan in the blueprint; begin with a small Bedrock pilot and actual cost measurement before scaling to 6,000 planned calls.
+## Status (2026-12-19)
+- **Milestone 00 (offline preparation):** built, 18 tests passing, review pending.
+- **Data:** full official FinQA splits are in place and verified against upstream. See `data/DATA_STATUS.md`.
+- **Results:** none yet. No model results, AWS resources or benchmark numbers exist, and no synthetic results are shown as real.
 
-## Expected official dataset splits
-- train.json — 6,251
-- dev.json — 883
-- test.json — 1,147
+## Quick start
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m src.agentroute.prepare --input data/sample/finqa_dev_preview.json --out build/preview
+.venv/bin/python scripts/inspect_data.py
+```
+Use `.venv/bin/python`. The system Python on this machine is 3.10, and the project needs 3.11 or newer.
 
-## Important distinctions
-The official FinQA data is a source of financial context, questions and reference answers. The 6,000 Bedrock model-task measurements (tokens, latency, correctness and cost) must be generated during the project; they are not part of FinQA and are not included. SEC EDGAR is an optional external validation source; no SEC bulk archives are included. Avoid using `qa.answer`, `qa.exe_ans`, `qa.program`, `qa.gold_inds` or precomputed retrieval/model artifacts as input features. Keep test labels separate from inference inputs and do not tune on the test split.
+## Layout
+| Path | Purpose |
+|---|---|
+| `CLAUDE.md`, `START_HERE.md` | Working rules and the prompts used to drive milestones |
+| `PROGRESS.md` | Current status and a log of each milestone, with evidence |
+| `specs/` | Roadmap, one spec per milestone, and the spec template |
+| `src/agentroute/` | Library code |
+| `tests/` | Offline tests (stdlib `unittest`) |
+| `docs/` | Milestone walkthroughs, AWS checklist, project blueprint (background) |
+| `data/` | Preview fixture, official FinQA splits (not in Git), provenance |
 
-Source: Chen et al., FinQA: A Dataset of Numerical Reasoning over Financial Data (EMNLP 2021), official repository `https://github.com/czyssrs/FinQA`. License notice included in `data/FINQA_LICENSE.txt`. Source retrieval details in `data/DATA_STATUS.md`.
+## Data rules
+FinQA supplies questions, report context and reference answers. The Bedrock measurements (tokens, latency, correctness, cost) will be produced by this project, not taken from FinQA. Answer fields (`qa.answer`, `qa.exe_ans`, `qa.program`, `qa.gold_inds` and other annotations or retrieval outputs) never enter model prompts or router features. Test labels stay sealed until the held-out study.
+
+Source: Chen et al., *FinQA: A Dataset of Numerical Reasoning over Financial Data* (EMNLP 2021), https://github.com/czyssrs/FinQA. The licence is in `data/FINQA_LICENSE.txt`.

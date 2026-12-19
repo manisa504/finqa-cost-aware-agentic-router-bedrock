@@ -1,0 +1,42 @@
+{
+  "landed": "2026-12-19",
+  "source_archive": "data/raw/FinQA-main.zip",
+  "source_archive_sha256": "b6e8aadb9cdebe9be6574dfbdcba835a90f0a71664a417118d1d4a2671339a6f",
+  "source_commit": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "source_repo": "https://github.com/czyssrs/FinQA",
+  "upstream_check": "scripts/download_finqa.py run into a scratch dir on 2026-12-19; train/dev/test SHA-256 identical",
+  "files": [
+    {
+      "file": "train.json",
+      "records": 6251,
+      "labeled": true,
+      "sha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+      "git_blob_sha1": "a6c2c5a60f9abe3fba5a793cc4d9e1dee2e09209",
+      "matches_upstream_main_2026_12_19": true
+    },
+    {
+      "file": "dev.json",
+      "records": 883,
+      "labeled": true,
+      "sha256": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+      "git_blob_sha1": "970f239f591c782b17df420c0d343b780737f3da",
+      "matches_upstream_main_2026_12_19": true
+    },
+    {
+      "file": "test.json",
+      "records": 1147,
+      "labeled": true,
+      "sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+      "git_blob_sha1": "59958c7c3bb3b21f4dff6bc912a0fe0ae710aee0",
+      "matches_upstream_main_2026_12_19": true
+    },
+    {
+      "file": "private_test.json",
+      "records": 919,
+      "labeled": false,
+      "sha256": "94dfd3f82aeeb91835da7a161c5d64b9223ed3c630a27457cf5695da2ee24756",
+      "git_blob_sha1": "af7ef36c00f4d4d31c77d54512a01ba32bf7be92",
+      "matches_upstream_main_2026_12_19": null
+    }
+  ]
+}

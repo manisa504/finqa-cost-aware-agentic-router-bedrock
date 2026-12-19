@@ -1,9 +1,12 @@
-# Session handoff
-Active milestone 00 | Spec ready for review | Implementation pending
-Packaging checks ran on the eight examples. No full splits, live AWS calls or trained models are included.
-First prompt: Read CLAUDE.md. Review spec 00 against this folder, run the existing offline checks and present the acceptance plan. Stop before edits.
-For every milestone append date, status, acceptance IDs, commands and outcomes, artifact paths, decisions, blockers and next prompt.
+# Progress
 
+## Current status
+- Milestone 00: built, 18 tests green, **REVIEW 00 pending**.
+- Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream. Audit (01) not started.
+- AWS: nothing provisioned, no paid calls made.
+- Next prompt: `REVIEW 00.`
+
+## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
 Cleanup: deleted IMG_3618.zip (byte-identical to AgentRoute_Claude_Code.zip), Manisha_AgentRoute_AWS_Starter_Package.zip (strict subset, files verified identical with cmp) and the root blueprint .docx (identical to docs/ copy). Flattened AgentRoute_AWS/ into the root. Original package kept intact at _archive/AgentRoute_Claude_Code.zip. FinQA-main.zip (upstream commit 0f16e28, full splits) moved untouched to data/raw/ for milestone 01. Both git-ignored.
 Environment: default python3 is 3.10.13 (violates 3.11+). Created .venv with uv on Python 3.12.13, stdlib only. Local git repo initialized, no remote.
@@ -12,3 +15,25 @@ Preview SHA-256: 5ce57466dbae380f61532480cc85873619b26ccb3cd5368c7059c190bbc45ab
 Spec 00: clarifications 1–10 and acceptance matrix added, status Accepted. Acceptance IDs 00-A..00-E all unimplemented.
 Blockers: none. No network, AWS or paid calls made.
 Next prompt: I accept spec 00. BUILD 00 only. Run the tests, demonstrate the outputs, update PROGRESS.md and stop.
+
+## 2026-12-19 | BUILD 00 | Done, REVIEW 00 pending
+Acceptance IDs 00-A, 00-B, 00-C, 00-D, 00-E: all mapped tests pass. Tests were written first and failed (no module) before implementation.
+Files: src/agentroute/{__init__,schema,review,prepare}.py; tests/{_support,test_prepare,test_review,test_prepare_cli,test_docs}.py; docs/00-offline.md; .gitignore adds build/.
+Commands and observed results (.venv/bin/python 3.12.13):
+- python -m unittest discover -s tests -v → 18 tests, OK (also OK on Python 3.11.5).
+- python -m src.agentroute.prepare --input data/sample/finqa_dev_preview.json --out build/preview → exit 0; requests.jsonl 8 lines, labels.jsonl 8 lines.
+- summary.json: record_count 8, unique_ids 8, source_kind preview, answer_exe_mismatch [ETR/2011/page_341.pdf-3], unit_review 5 [C/2017/page_328.pdf-1, DVN/2007/page_58.pdf-2, ETR/2004/page_213.pdf-2, JPM/2008/page_85.pdf-3, PNC/2013/page_207.pdf-1], non_numeric_review 0.
+- Second run to build/preview2 → cmp identical for all 3 files. SHA-256: requests 20e0358b…, labels 32f57bc5…, summary d14834c4….
+- Duplicate-JSON-key input against existing build/preview → exit 1, one stderr line, previous output byte-identical, no staging dir left.
+- Source SHA-256 unchanged: 5ce57466dbae380f61532480cc85873619b26ccb3cd5368c7059c190bbc45abe.
+Additions beyond the matrix (all tested): rejects NaN/Infinity, invalid UTF-8, control characters in id and empty/non-list tables; refuses to replace an --out directory holding unexpected files; diagnostics never echo source text (ID truncated to 80 chars, control chars replaced).
+Assumptions: unique_ids is a count; record indices in diagnostics are 0-based; source_kind is fixed to "preview" until 01.
+Blockers: none. No network, AWS or paid calls. Changes not yet committed.
+Next prompt: REVIEW 00. Check each acceptance ID against actual files and test results. Report gaps without edits.
+
+## 2026-12-19 | Data landing + instruction cleanup | Done
+Data: extracted dataset/*.json from data/raw/FinQA-main.zip (commit 0f16e28, unzip -t OK) into data/finqa. Ran scripts/download_finqa.py into a scratch dir: train/dev/test SHA-256 identical to the extracted files, 8,281 records, 0 cross-split ID overlap. Wrote data/finqa/manifest.json (versioned). The milestone 00 validator passes all 8,281 labeled records. private_test fails on missing labels, as expected.
+Landing findings for 01, in data/DATA_STATUS.md: company-year overlap across official splits (train/test 243); private_test unlabeled, with 726 IDs shared with test; answer/exe_ans mismatches under the strict tolerance (train 934, about 63% explained by rounding); about 55% of answers are percentages.
+Instructions: rewrote CLAUDE.md (same rules, shorter; replies now end with at most 3 one-line decisions instead of an interview question; BUILD commits locally when green, never pushes), START_HERE.md (prompt table), README.md (current status), specs/TEMPLATE.md (decisions section). Added a landing note to ROADMAP 01.
+Commits: milestone 00 and this entry committed locally. No push.
+Next prompt: REVIEW 00.
