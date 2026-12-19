@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Next: milestone 03 (Bedrock pilot) is the first paid step. SPEC 03 will need: AWS account alias, region, the 3 model IDs and a cost ceiling.
-- Next prompt: `SPEC 03 only.`
+- Milestone 03: SPEC drafted (specs/03-bedrock-pilot.md), **awaiting 3 decisions**: AWS profile, models, pilot ceiling. First paid milestone; nothing called yet.
+- Next prompt: `Decisions: profile <name>, models yes, ceiling $5. Accept spec 03. BUILD 03 only.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -72,3 +72,6 @@ Next prompt: REVIEW 02.
 Review: a fresh clone reproduces the splits, exclusions and demo bench byte for byte; 02-A to 02-F met. Probes found: G1 plain-text fallback took trailing numbers ("rounded to 1 decimal place" → 1); G2 JSON followed by braces was treated as broken; G3 different fake scripts shared an experiment ID; G4 a provider exception lost all earlier rows.
 Fixes, test-first (6 new checks, all failed before the fix): grader 02.2 answer-phrase fallback and a first-valid-JSON scan; the experiment ID includes provider config and exclusions hashes; provider exceptions are logged as an unretried `exception` error. Limitation kept and documented: with no "answer" phrase, the fallback still takes the last number. Exclusions regenerated (only grader_version changed). 62 tests OK on 3.12 and 3.11.
 Carried to SPEC 03: write each call to disk as it completes, and resume without re-billing (G4 full).
+
+## 2026-12-19 | SPEC 03 | Drafted
+Read the amazon-bedrock skill references (model selection, Converse SDK). Local check only, no AWS calls: AWS CLI 2.37.12, profiles research/default/awsnew (us-east-2), boto3 not installed. Pilot = 47 scored tasks, ~60.6k input tokens per model. Planning estimate at assumed (unverified) list prices: pilot worst case ~$2.20, expected ~$0.35. Phase B (dev matrix) needs separate approval.
