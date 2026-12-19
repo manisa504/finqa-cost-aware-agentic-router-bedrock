@@ -115,3 +115,4 @@ Assumed per million tokens:
 ## Change log
 - 2026-12-19: drafted.
 - 2026-12-19: accepted. Decisions: profile `research`, region us-east-2 with `us.` inference profiles; models Nova Micro / latest Claude Haiku / latest Claude Sonnet (IDs pinned at preflight); phase A ceiling $5. Phase B needs separate approval.
+- 2026-12-19 (proposed, awaiting approval): Claude Haiku 5.5 and Sonnet 5.5 return AccessDenied "not available for this account" despite the use-case form and accepted agreements. Temporary swap, Claude deferred: economy `us.amazon.nova-micro-v1:0`, balanced `us.amazon.nova-lite-v1:0`, premium `us.amazon.nova-pro-v1:0` (all first-party, no Marketplace agreement). Prices: data/pricing/bedrock_us-east-2_2026-12-19_v2.json. Fresh run dir runs/03-pilot-nova (all three models in one experiment). Dry run: max exposure $0.49, ceiling $5 unchanged. Limitation: one model family, so the quality spread may be narrower than with Claude.
