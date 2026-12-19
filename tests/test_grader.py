@@ -107,6 +107,28 @@ class GradeTests(unittest.TestCase):
                     self.assertEqual(g.outcome, outcome)
                     self.assertFalse(g.correct)
 
+    def test_fallback_answer_phrase(self):
+        """REVIEW 02 G1: in plain text, the number after the last 'answer is/:' wins."""
+        gold = make_gold('93.5%', 0.935)
+        for text in ('The answer is 93.5% (rounded to 1 decimal place).',
+                     'Step 1: 187 / 200. Answer: 93.5% between 2007 and 2008',
+                     'First answer is 12, corrected answer = 93.5%. See note 4.'):
+            with self.subTest(text=text):
+                g = grade(gold, text)
+                self.assertEqual((g.outcome, g.format), ('correct', 'fallback'))
+        # no answer phrase: the last number is used (documented limitation, still non-compliant)
+        self.assertEqual(grade(gold, 'Growth was 93.5% between 2007 and 2008').parsed_answer, '2008')
+
+    def test_json_followed_by_text(self):
+        """REVIEW 02 G2: the first valid JSON object with an answer is used."""
+        gold = make_gold('93.5%', 0.935)
+        g = grade(gold, '{"answer": 93.5, "unit": "percent"} Note: {computed from table}')
+        self.assertEqual((g.outcome, g.format), ('correct', 'json'))
+        g = grade(gold, 'Working {not json} then {"answer": 0.935, "unit": "ratio"}')
+        self.assertEqual((g.outcome, g.format), ('correct', 'json'))
+        g = grade(gold, '{"answer": 10, "unit": "percent"} {"answer": 93.5, "unit": "percent"}')
+        self.assertEqual((g.outcome, g.format), ('wrong', 'json'))  # first committed answer counts
+
     def test_parse_number(self):
         self.assertEqual(parse_number('$ 1,234.5'), Decimal('1234.5'))
         self.assertEqual(parse_number('2458.3 million'), Decimal('2458.3'))

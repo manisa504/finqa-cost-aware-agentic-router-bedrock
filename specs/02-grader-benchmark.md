@@ -1,4 +1,4 @@
-# 02 | Grader and offline benchmark | Built 2026-12-19, REVIEW pending
+# 02 | Grader and offline benchmark | Done 2026-12-19 (reviewed, gaps fixed)
 User outcome and decision supported: a frozen, tested grader and an offline benchmark harness. A fake model provider produces per-attempt rows and per-task totals, including cost from price fixtures. Milestone 03 then only swaps in Bedrock. Grading rules are locked before any real model output exists.
 
 Dependencies and evidence: 00 (allowlist requests, `REQUEST_PROMPT_FIELDS`) and 01 (locked splits in data/splits, quarantine list). 40 tests green.
@@ -32,7 +32,7 @@ Excluded: any real model call or AWS step, routing (04/05), tuning anything on h
 
 **Prediction parsing (decision 2).**
 - The model is asked for JSON `{"answer": <number or "yes"/"no">, "unit": "percent" | "ratio" | "number" | "none"}`.
-- If the JSON is missing or broken, the last number in the text is used. A trailing `%` counts as a declared percent; otherwise there is no unit. This is marked `format: fallback`.
+- The first JSON object in the text with an `answer` key is used, ignoring any surrounding text. If there is none, the number right after the last "answer is / answer: / answer =" is used; with no such phrase, the last number in the text. A trailing `%` counts as a declared percent; otherwise there is no unit. This is marked `format: fallback`.
 - `$`, commas and spaces are stripped. `(5.2)`, `-5.2` and `−5.2` are negative. Magnitude words (million, billion, thousand) are ignored, and the number is compared as written, in the table's units.
 
 **Correct if (decision 3: tolerance = half a unit of the answer string's last decimal; "60.3%" → ±0.05, "688" → ±0.5).** The prediction must be within tolerance of the gold value or of `a`, and the sign must match.
@@ -94,3 +94,4 @@ All made (2026-12-19): 1 cap each company-year at 20 per split; 2 the model decl
 - 2026-12-19: decision 2 first set to "accept both scales". Revised the same day: the model declares the unit, leniency applies only as a fallback, and format compliance is reported. (The earlier "under 1%" framing understated the ambiguity, which applies to every percent gold when the unit is unknown.)
 - 2026-12-19: decisions 1 (cap 20) and 3 (half unit) made; accepted.
 - 2026-12-19 BUILD: the format-compliance rule now counts the prompt's own abstain form as compliant. The demo run found this; test added.
+- 2026-12-19 REVIEW 02 fixes (grader 02.2): plain-text replies use the number after the last "answer" phrase (G1; with no phrase, the last number is still used and this is documented); the first valid JSON object is found even with surrounding braces (G2); the experiment ID includes the provider config and exclusions hashes (G3); a provider exception becomes an unretried `exception` error row instead of losing the run (G4 partial; per-call persistence and resume are required in 03). Exclusions regenerated: only grader_version changed. 62 tests.

@@ -18,7 +18,7 @@ from .exclusions import load_split_context
 from .grader import GRADER_VERSION, AmbiguousLabel, grade, make_gold
 from .outputs import OutputError, write_dir
 from .prompt import PROMPT_VERSION, build_prompt, prompt_sha256
-from .providers import RETRYABLE_ERRORS, FakeProvider, load_script
+from .providers import RETRYABLE_ERRORS, FakeProvider, Response, load_script
 from .schema import project_request
 
 SPLITS = ('train', 'validation', 'pilot', 'heldout')
@@ -97,6 +97,8 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
     experiment_id = hashlib.sha256(json.dumps({
         'split': split, 'models': models, 'prompt': PROMPT_VERSION, 'grader': GRADER_VERSION,
         'prices': prices['sha256'], 'provider': getattr(provider, 'name', 'unknown'),
+        'provider_config': getattr(provider, 'fingerprint', None),
+        'exclusions': hashlib.sha256(Path(exclusions_path).read_bytes()).hexdigest(),
         'max_retries': max_retries, 'split_manifest': hashlib.sha256(raw_manifest).hexdigest(),
     }, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -112,7 +114,10 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
         for model in models:
             rows = []
             for attempt in range(1, max_retries + 2):
-                response = provider.invoke(model, prompt, task_id=task_id, attempt=attempt)
+                try:
+                    response = provider.invoke(model, prompt, task_id=task_id, attempt=attempt)
+                except Exception:  # noqa: BLE001 - logged as an unretried error, never re-billed blindly
+                    response = Response(error_type='exception')
                 cost = _attempt_cost(response, prices['models'][model])
                 if response.error_type is None:
                     result = grade(gold, response.text)
@@ -172,7 +177,8 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
         }
     run = {
         'experiment_id': experiment_id, 'split': split, 'models': models,
-        'provider': getattr(provider, 'name', 'unknown'), 'prompt_version': PROMPT_VERSION,
+        'provider': getattr(provider, 'name', 'unknown'),
+        'provider_config_sha256': getattr(provider, 'fingerprint', None), 'prompt_version': PROMPT_VERSION,
         'grader_version': GRADER_VERSION, 'prices_label': prices['label'], 'prices_sha256': prices['sha256'],
         'max_retries': max_retries, 'retry_on': list(RETRYABLE_ERRORS),
         'tasks_in_split': len(manifest['splits'][split]), 'tasks_excluded': len(manifest['splits'][split]) - len(task_ids),

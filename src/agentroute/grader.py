@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 
 from .schema import is_finite_number
 
-GRADER_VERSION = '02.1'
+GRADER_VERSION = '02.2'
 UNITS = ('percent', 'ratio', 'number', 'none')
 ABSTAIN_TOKENS = ('', 'abstain')
 RELATIVE_LABEL_AGREEMENT = Decimal('0.01')  # gold vs answer string, for the ambiguity rule only
@@ -20,6 +20,8 @@ _NUMBER = re.compile(r'[-+]?(?:\d+\.?\d*|\.\d+)')
 _MAGNITUDE = re.compile(r'\s*(?:millions?|billions?|thousands?|mn|bn)\s*$', re.I)
 _NUMBER_TOKEN = re.compile(r'\(?[-−+]?\$?\s?(?:\d[\d,]*(?:\.\d+)?|\.\d+)\)?(?:\s?%)?')
 _YES_NO = re.compile(r'\b(yes|no)\b', re.I)
+_ANSWER_CUE = re.compile(r'answer\s*(?:is|:|=)\s*', re.I)
+_DECODER = json.JSONDecoder(parse_float=Decimal, parse_int=Decimal)
 
 
 class AmbiguousLabel(Exception):
@@ -104,14 +106,23 @@ def make_gold(answer, exe_ans):
 
 
 def _parse_json(text):
-    start, end = text.find('{'), text.rfind('}')
-    if start < 0 or end <= start:
-        return None
-    try:
-        obj = json.loads(text[start:end + 1], parse_float=Decimal, parse_int=Decimal)
-    except (ValueError, RecursionError):
-        return None
-    return obj if isinstance(obj, dict) and 'answer' in obj else None
+    """The first JSON object in the text that has an "answer" key (surrounding text is ignored)."""
+    start = text.find('{')
+    while start >= 0:
+        try:
+            obj, _ = _DECODER.raw_decode(text, start)
+        except (ValueError, RecursionError):
+            obj = None
+        if isinstance(obj, dict) and 'answer' in obj:
+            return obj
+        start = text.find('{', start + 1)
+    return None
+
+
+def _fallback_region(text):
+    """Text after the last 'answer is/:/=' cue, or the whole text if there is no cue."""
+    cues = list(_ANSWER_CUE.finditer(text))
+    return text[cues[-1].end():] if cues else text
 
 
 def _is_abstain(value):
@@ -180,13 +191,15 @@ def grade(gold, text):
             return Grade('abstain', False, False, None, unit, fmt)
     else:
         fmt, unit = 'fallback', None
+        region = _fallback_region(text)
         if gold.kind == 'yesno':
-            answer = text
+            answer = region if _YES_NO.search(region) else text
         else:
+            after_cue = _NUMBER_TOKEN.findall(region) if region is not text else []
             tokens = _NUMBER_TOKEN.findall(text)
             if not tokens:
                 return Grade('invalid', False, False, None, None, fmt)
-            answer = tokens[-1]
+            answer = after_cue[0] if after_cue else tokens[-1]
     if gold.kind == 'yesno':
         return _grade_yesno(gold, answer, fmt, unit)
     return _grade_number(gold, answer, fmt, unit)

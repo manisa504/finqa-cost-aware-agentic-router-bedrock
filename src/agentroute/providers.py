@@ -1,4 +1,5 @@
 """Model provider interface and an offline, scripted fake provider (no network)."""
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ class FakeProvider:
     name = 'fake'
 
     def __init__(self, script):
+        self.fingerprint = hashlib.sha256(json.dumps(script, sort_keys=True).encode('utf-8')).hexdigest()
         self._default = script.get('default')
         self._scripted = {(r['task_id'], r['model_id'], r['attempt']): r
                           for r in script.get('responses', [])}

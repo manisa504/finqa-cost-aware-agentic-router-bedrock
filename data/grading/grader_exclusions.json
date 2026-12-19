@@ -116,7 +116,7 @@
     "ZBH/2008/page_84.pdf-3": "percent_scale_inconsistent",
     "ZBH/2008/page_86.pdf-2": "percent_scale_inconsistent"
   },
-  "grader_version": "02.1",
+  "grader_version": "02.2",
   "rules": {
     "answer_exe_inconsistent": "exe_ans disagrees with the plain answer (half unit or 1% relative)",
     "answer_not_numeric": "answer string does not parse as one number",

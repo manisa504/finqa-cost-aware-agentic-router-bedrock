@@ -145,6 +145,40 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(summary['outcomes'], {'abstain': 3})
         self.assertEqual(summary['format_compliance'], '0.6667')
 
+    def test_experiment_id_tracks_provider_config(self):
+        """REVIEW 02 G3: different scripts give different experiment IDs; the same script, the same ID."""
+        with tempfile.TemporaryDirectory() as tmp:
+            data, manifest, excl, pilot = setup_data(tmp)
+            wrong = dict(GOOD, text='{"answer": 9, "unit": "number"}')
+            ids = [json.loads(run_bench(data, manifest, excl, 'pilot', FakeProvider({'default': s}),
+                                        load_prices(PRICES), ['fake-economy'])['run.json'])['experiment_id']
+                   for s in (GOOD, wrong, GOOD)]
+        self.assertNotEqual(ids[0], ids[1])
+        self.assertEqual(ids[0], ids[2])
+
+    def test_provider_exception_is_logged_not_fatal(self):
+        """REVIEW 02 G4 (partial): an exception becomes an unretried 'exception' error row."""
+        class Flaky(FakeProvider):
+            def invoke(self, model_id, prompt, *, task_id, attempt):
+                if self.calls == 1:
+                    self.calls += 1
+                    raise ConnectionError('socket closed')
+                return super().invoke(model_id, prompt, task_id=task_id, attempt=attempt)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data, manifest, excl, pilot = setup_data(tmp)
+            provider = Flaky({'default': GOOD})
+            out = run_bench(data, manifest, excl, 'pilot', provider, load_prices(PRICES), ['fake-economy'])
+        tasks = rows(out['tasks.jsonl'])
+        attempts = rows(out['attempts.jsonl'])
+        self.assertEqual(len(tasks), 3)
+        failed = [a for a in attempts if a['error_type'] == 'exception']
+        self.assertEqual(len(failed), 1)
+        self.assertIsNone(failed[0]['est_usd'])
+        task = next(t for t in tasks if t['task_id'] == failed[0]['task_id'])
+        self.assertEqual((task['attempts'], task['outcome'], task['usage_complete']), (1, 'error', False))
+        self.assertEqual(provider.calls, 3)
+
     def test_stale_exclusions_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             data, manifest, excl, pilot = setup_data(tmp)

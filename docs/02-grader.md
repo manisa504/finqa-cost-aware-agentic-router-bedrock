@@ -1,6 +1,6 @@
 # Milestone 02: grading rules and offline benchmark
 
-The grading rules are frozen at grader version `02.1`, before any real model output. Changing them means a new version and re-running everything.
+The grading rules are frozen at grader version `02.2`, before any real model output. Changing them means a new version and re-running everything.
 
 ## What the model is asked for (prompt v1)
 `{"answer": <number, or "yes"/"no">, "unit": "percent" | "ratio" | "number" | "none"}`. To abstain: `{"answer": null, "unit": "none"}`.
@@ -14,6 +14,7 @@ The prompt contains only the question and report context. It never includes the 
 | Tolerance | Half a unit of the answer string's last decimal: "60.3%" → ±0.05, "127.40" → ±0.005, "688" → ±0.5 |
 | Percent gold, unit `percent` or `number` | Compared as written |
 | Percent gold, unit `ratio` | Multiplied by 100, then compared |
+| Reading the reply | The first JSON object with an `answer` key, ignoring surrounding text. Otherwise (fallback), the number after the last "answer is / answer: / answer ="; with no such phrase, the last number in the text. |
 | Percent gold, no unit (fallback) | Either form accepted; counted as not strict |
 | Plain-number gold, unit `percent` or `ratio` | Compared as written, flagged `unit_mismatch`, not strict |
 | Yes/no gold | Case-insensitive match |
@@ -50,7 +51,7 @@ The benchmark refuses to run if this file was built for a different split manife
   --prices fixtures/prices_fixture.json --models fake-economy,fake-premium --out build/bench-fake
 ```
 - Writes `attempts.jsonl` (one row per call), `tasks.jsonl` (totals per task and model) and `run.json` (metrics per model).
-- Retries: at most 2, only on `throttled` or `transient` errors. Malformed answers are graded, not retried.
+- Retries: at most 2, only on `throttled` or `transient` errors. Malformed answers are graded, not retried. A provider exception is logged as error `exception` and not retried.
 - Missing token usage makes the cost null, never $0.
 - The held-out split is refused until milestone 06.
 - All prices in `fixtures/` are placeholders, not real pricing. The demo script's fake model always abstains: it shows the mechanics, not performance.

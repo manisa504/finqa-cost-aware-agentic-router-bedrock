@@ -5,8 +5,9 @@
 - Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream.
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
-- Milestone 02: built, 58 tests green, **REVIEW 02 pending**.
-- Next prompt: `REVIEW 02.`
+- Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
+- Next: milestone 03 (Bedrock pilot) is the first paid step. SPEC 03 will need: AWS account alias, region, the 3 model IDs and a cost ceiling.
+- Next prompt: `SPEC 03 only.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -66,3 +67,8 @@ Results: splits re-locked at 1,000/500/500/50; largest train group 71 → 20. Gr
 Bug found by the demo and fixed test-first: the prescribed abstain JSON was counted as non-compliant.
 Correction: earlier notes called PNC "3044%" a likely lost decimal point. It is consistent (36197/1189 = 30.44 as a ratio = 3,044%), and the grader treats it as valid.
 Next prompt: REVIEW 02.
+
+## 2026-12-19 | REVIEW 02 + gap fixes | Done
+Review: a fresh clone reproduces the splits, exclusions and demo bench byte for byte; 02-A to 02-F met. Probes found: G1 plain-text fallback took trailing numbers ("rounded to 1 decimal place" → 1); G2 JSON followed by braces was treated as broken; G3 different fake scripts shared an experiment ID; G4 a provider exception lost all earlier rows.
+Fixes, test-first (6 new checks, all failed before the fix): grader 02.2 answer-phrase fallback and a first-valid-JSON scan; the experiment ID includes provider config and exclusions hashes; provider exceptions are logged as an unretried `exception` error. Limitation kept and documented: with no "answer" phrase, the fallback still takes the last number. Exclusions regenerated (only grader_version changed). 62 tests OK on 3.12 and 3.11.
+Carried to SPEC 03: write each call to disk as it completes, and resume without re-billing (G4 full).
