@@ -96,6 +96,71 @@ class FailClosedTests(unittest.TestCase):
         for line in result.stderr.splitlines():
             self.assertLess(len(line), 200)
 
+    def test_unicode_line_breaks_in_id_cannot_forge_lines(self):
+        """REVIEW 00 G1: U+2028, U+2029 and U+0085 split lines too."""
+        for sep in (' ', ' ', '\x85'):
+            with self.subTest(sep=hex(ord(sep))), tempfile.TemporaryDirectory() as tmp:
+                src = Path(tmp) / 'input.json'
+                src.write_bytes(records_with(lambda rs: (
+                    rs[0].__setitem__('id', f'abc{sep}FORGED: fake'),
+                    rs[0]['qa'].__setitem__('question', ''),
+                )))
+                result = run_cli('--input', src, '--out', Path(tmp) / 'o')
+                self.assertEqual(result.returncode, 1)
+                lines = result.stderr.splitlines()
+                self.assertEqual(len(lines), 2, result.stderr)  # bad id + empty question
+                self.assertTrue(all(line.startswith('record 0 ') for line in lines), lines)
+                self.assertTrue(any('id contains non-printable characters' in l for l in lines))
+
+    def test_whitespace_variant_ids_rejected(self):
+        """REVIEW 00 G3: 'a' and 'a ' must not pass as distinct IDs."""
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'input.json'
+            src.write_bytes(records_with(lambda rs: rs[1].__setitem__('id', rs[0]['id'] + ' ')))
+            result = run_cli('--input', src, '--out', Path(tmp) / 'o')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('id has leading or trailing whitespace', result.stderr)
+
+    def test_diagnostics_capped(self):
+        """REVIEW 00 G4: at most 20 diagnostic lines plus a count of the rest."""
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'input.json'
+            records = [r for _ in range(4) for r in preview_records()]  # 32 distinct records
+            for i, rec in enumerate(records):
+                rec['id'] = f'r{i}'
+                rec['qa']['question'] = ''
+            src.write_bytes(to_bytes(records))
+            result = run_cli('--input', src, '--out', Path(tmp) / 'o')
+        lines = result.stderr.splitlines()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(len(lines), 21)
+        self.assertEqual(lines[-1], '... 12 more errors')
+
+
+class SwapRollbackTests(unittest.TestCase):
+    """REVIEW 00 G4: a failed swap restores the previous output."""
+
+    def test_failed_swap_restores_previous_output(self):
+        from unittest import mock
+        from src.agentroute import prepare as prep
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'preview'
+            self.assertEqual(run_cli('--input', PREVIEW, '--out', out).returncode, 0)
+            before = snapshot(out)
+            new = prep.Outputs(b'new\n', b'new\n', b'new\n')
+            real_rename = prep.os.rename
+
+            def flaky(src, dst):
+                if Path(src).name.startswith('.preview.staging-'):
+                    raise OSError('simulated rename failure')
+                return real_rename(src, dst)
+
+            with mock.patch.object(prep.os, 'rename', side_effect=flaky):
+                with self.assertRaises(OSError):
+                    prep.write_outputs(out, new)
+            self.assertEqual(snapshot(out), before)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ['preview'])
+
 
 class DeterminismTests(unittest.TestCase):
     """00-E"""

@@ -1,10 +1,11 @@
 # Progress
 
 ## Current status
-- Milestone 00: built, 18 tests green, **REVIEW 00 pending**.
+- Milestone 00: **done** (reviewed, gaps G1, G3 and G4 fixed), 22 tests green.
 - Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream. Audit (01) not started.
 - AWS: nothing provisioned, no paid calls made.
-- Next prompt: `REVIEW 00.`
+- Milestone 01: SPEC drafted (specs/01-data-audit.md), **awaiting acceptance**.
+- Next prompt: `Accept spec 01. BUILD 01 only.` (answer the decisions in the spec first)
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -37,3 +38,8 @@ Landing findings for 01, in data/DATA_STATUS.md: company-year overlap across off
 Instructions: rewrote CLAUDE.md (same rules, shorter; replies now end with at most 3 one-line decisions instead of an interview question; BUILD commits locally when green, never pushes), START_HERE.md (prompt table), README.md (current status), specs/TEMPLATE.md (decisions section). Added a landing note to ROADMAP 01.
 Commits: milestone 00 and this entry committed locally. No push.
 Next prompt: REVIEW 00.
+
+## 2026-12-19 | REVIEW 00 + gap fixes | Done
+Review: 00-A to 00-E all met on a fresh clone (byte-identical outputs, hashes as recorded; 18 tests on 3.12 and 3.11). The real dev split (883 records) projects to exact allowlist requests.
+Gaps fixed (tests first; 4 of 5 new checks failed before the fix): G1 Unicode line breaks in an ID could split a diagnostic line, so IDs must now be printable and display_id replaces every non-printable character; G3 IDs with leading or trailing whitespace are rejected; G4 tests added for swap rollback (the code was already correct) and the 20-line cap. G2 (source_kind fixed to "preview") is deferred to SPEC 01.
+Results: 22 tests OK on 3.12.13 and 3.11.5; train/dev/test still pass validation with 0 errors; preview output hashes unchanged (requests 20e0358b, labels 32f57bc5, summary d14834c4).

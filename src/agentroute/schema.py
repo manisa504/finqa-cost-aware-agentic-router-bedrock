@@ -6,7 +6,6 @@ Source text is untrusted: diagnostics never echo it, only a sanitized ID.
 """
 import json
 import math
-import re
 
 # Fields of one inference request, in serialization order. `id` is a join key only.
 REQUEST_FIELDS = ('id', 'question', 'pre_text', 'table', 'post_text')
@@ -16,7 +15,6 @@ REQUEST_PROMPT_FIELDS = ('question', 'pre_text', 'table', 'post_text')
 LABEL_FIELDS = ('id', 'answer', 'exe_ans', 'program')
 
 MAX_ID_CHARS = 80
-_CONTROL = re.compile(r'[\x00-\x1f\x7f]')
 
 
 class InputError(Exception):
@@ -68,10 +66,14 @@ def load_records(raw):
 
 
 def display_id(value):
-    """A safe, single-line, truncated rendering of a record ID for diagnostics."""
+    """A safe, single-line, truncated rendering of a record ID for diagnostics.
+
+    Every non-printable character becomes '?', including Unicode line breaks
+    (U+2028, U+2029, U+0085) that would otherwise split a diagnostic line.
+    """
     if not isinstance(value, str) or not value:
         return '<missing>'
-    shown = _CONTROL.sub('?', value)
+    shown = ''.join(ch if ch.isprintable() else '?' for ch in value)
     return shown if len(shown) <= MAX_ID_CHARS else shown[:MAX_ID_CHARS] + '...'
 
 
@@ -86,8 +88,10 @@ def _record_errors(rec):
     rid = rec.get('id')
     if not isinstance(rid, str) or not rid.strip():
         errors.append('missing or empty id')
-    elif _CONTROL.search(rid):
-        errors.append('id contains control characters')
+    elif not rid.isprintable():
+        errors.append('id contains non-printable characters')
+    elif rid != rid.strip():
+        errors.append('id has leading or trailing whitespace')
 
     qa = rec.get('qa')
     if not isinstance(qa, dict):

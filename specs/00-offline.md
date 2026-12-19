@@ -1,4 +1,4 @@
-# 00 | Offline vertical slice | Built 2026-12-19, REVIEW pending
+# 00 | Offline vertical slice | Done 2026-12-19 (reviewed, gaps fixed)
 Manisha can turn eight preview questions into safe inference payloads and separate grading keys on a clean machine. No network, AWS, training, downloading or editing raw examples.
 Run from root with Python 3.11+. Baseline commands are python3 scripts/inspect_data.py and python3 -m unittest discover -s tests -v.
 Implement python3 -m src.agentroute.prepare --input data/sample/finqa_dev_preview.json --out build/preview
@@ -50,4 +50,5 @@ Failing tests per ID → schema.py → review.py → prepare.py → docs/00-offl
 
 ## Open decisions and change log
 - 2026-12-19: clarifications 1–10 and acceptance matrix added; status set to Accepted. Original acceptance text unchanged.
+- 2026-12-19 REVIEW 00 fixes: ids must be printable with no leading/trailing whitespace (G1, G3); diagnostics replace every non-printable character in an ID, including Unicode line breaks (G1); tests added for swap rollback and the 20-line diagnostic cap (G4). 22 tests.
 - Deferred to 01: download_finqa.py pins moving `main`, hard-codes counts, requires exe_ans in test, does not fail on cross-split overlap. data/raw/FinQA-main.zip (upstream commit 0f16e28) available as a second provenance source.
