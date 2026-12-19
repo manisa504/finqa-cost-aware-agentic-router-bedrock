@@ -1,0 +1,80 @@
+{
+  "calls": 1446,
+  "ceiling_usd": "3.959620420000",
+  "experiment_id": "aff933c09fc9cfd1",
+  "grader_version": "02.2",
+  "max_retries": 2,
+  "max_tokens": 512,
+  "models": {
+    "us.amazon.nova-lite-v1:0": {
+      "accuracy": "0.5270",
+      "correct": 254,
+      "cost_per_correct": "0.000153194646",
+      "est_usd_total": "0.038911440000",
+      "format_compliance": "0.9979",
+      "outcomes": {
+        "abstain": 1,
+        "correct": 254,
+        "invalid": 14,
+        "wrong": 213
+      },
+      "strict_accuracy": "0.4336",
+      "strict_correct": 209,
+      "tasks": 482,
+      "usage_incomplete_tasks": 0
+    },
+    "us.amazon.nova-micro-v1:0": {
+      "accuracy": "0.3029",
+      "correct": 146,
+      "cost_per_correct": "0.000155145890",
+      "est_usd_total": "0.022651300000",
+      "format_compliance": "0.9730",
+      "outcomes": {
+        "abstain": 10,
+        "correct": 146,
+        "invalid": 7,
+        "wrong": 319
+      },
+      "strict_accuracy": "0.2884",
+      "strict_correct": 139,
+      "tasks": 482,
+      "usage_incomplete_tasks": 0
+    },
+    "us.amazon.nova-pro-v1:0": {
+      "accuracy": "0.6971",
+      "correct": 336,
+      "cost_per_correct": "0.001542552381",
+      "est_usd_total": "0.518297600000",
+      "format_compliance": "0.9979",
+      "outcomes": {
+        "abstain": 2,
+        "correct": 336,
+        "invalid": 4,
+        "wrong": 140
+      },
+      "strict_accuracy": "0.6245",
+      "strict_correct": 301,
+      "tasks": 482,
+      "usage_incomplete_tasks": 0
+    }
+  },
+  "models_summary_note": "accuracy counts abstain, invalid and error as incorrect; cost_per_correct is null when undefined; spent_usd counts the full reservation for calls without usage",
+  "prices_label": "Bedrock on-demand list prices, us-east-2, standard tier (regional/geo, not global), retrieved from the AWS Price List API (v2: adds Nova Lite and Nova Pro)",
+  "prices_retrieved": "2026-12-19",
+  "prices_sha256": "24db469e87a9bf12a3dde4115d63447cb34838fabc592ae07213e1d245e92b55",
+  "prompt_version": "v1",
+  "provider": "bedrock",
+  "provider_config_sha256": "cedb3ed3fef6ccacad58c9bbdca7a90657a5a4631f6f8a738d6105850093bbff",
+  "region": "us-east-2",
+  "retry_on": [
+    "throttled",
+    "transient"
+  ],
+  "spent_usd": "0.579860340000",
+  "split": "validation",
+  "status": "complete",
+  "tasks_completed": 482,
+  "tasks_excluded": 18,
+  "tasks_in_split": 500,
+  "tasks_run": 482
+}

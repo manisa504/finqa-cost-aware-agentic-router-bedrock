@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: phase A **done with the all-Nova swap** (Claude blocked, deferred). Pilot report runs/03-pilot-nova/report.md **awaiting Manisha's review (03-L3)**. Est. spend so far $0.053 total. Phase B not approved.
-- Next prompt: `Reviewed pilot report. Approve phase B: Nova Micro/Lite/Pro, dev matrix, ceiling $<N>.` (worst case $13.99, expected $1.54)
+- Milestone 03: phase A and phase B **done** (all-Nova swap; Claude blocked, deferred). Dev matrix: 1,428 questions x 3 models, est. $1.62 of $5. Remaining: 03-L4 billing reconciliation on or after 2026-12-20, then REVIEW 03.
+- Next prompt: `REVIEW 03` (and on/after 2026-12-20: `Reconcile 03 billing`).
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -105,3 +105,11 @@ Headroom: some model correct on 38/47; only Pro correct on 8. Micro gave 22 corr
 Phase B re-estimate from actual tokens (1,428 tasks x 3 Nova models): expected $1.54, worst case $13.99.
 Report: runs/03-pilot-nova/report.md (outcomes, latency, cost, 10 wrong/invalid per model). responses.jsonl kept local (git-ignored).
 Open: 03-L3 review, phase B approval, 03-L4 billing reconciliation on or after 2026-12-20, Claude access.
+
+## 2026-12-19 | BUILD 03 phase B (development matrix) | Done
+Approved: Nova Micro/Lite/Pro, train + validation, total ceiling $5 (train run ceiling $5, validation ceiling $5 minus train spend = $3.96).
+runs/03-dev-train (experiment 75bfb7cf2e90b48e): complete, 946 tasks x 3, 2,838 calls, est. $1.0404. runs/03-dev-validation (aff933c09fc9cfd1): complete, 482 x 3, 1,446 calls, est. $0.5799. Total est. $1.62. 0 errors, 0 retries, 1 max_tokens stop.
+Train accuracy: Micro 277/946 (0.293), Lite 542 (0.573), Pro 630 (0.666); some model correct 698. Validation: Micro 146/482 (0.303), Lite 254 (0.527), Pro 336 (0.697); some model correct 356.
+Cost per correct (train): Micro $0.000147, Lite $0.000129, Pro $0.00148. Lite is cheaper per correct than Micro on the dev matrix.
+Pilot vs dev: Micro 0.447 on the 47-question pilot vs ~0.30 on dev, so the pilot overstated Micro; small samples mislead.
+Bedrock est. spend for the day: about $1.67 (pilot runs $0.053 + phase B $1.62). Estimates only; reconcile with billing on or after 2026-12-20.
