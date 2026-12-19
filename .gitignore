@@ -15,3 +15,6 @@ data/finqa/*.json
 
 # Generated outputs (milestone 00)
 build/
+
+# Live model responses (milestone 03+): text stays local
+runs/**/responses.jsonl

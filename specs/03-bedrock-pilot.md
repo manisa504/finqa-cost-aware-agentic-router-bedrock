@@ -1,4 +1,4 @@
-# 03 | Bedrock pilot and label collection | Draft
+# 03 | Bedrock pilot and label collection | Accepted 2026-12-19, BUILD in progress
 User outcome and decision supported: the first real model outcomes. Three Bedrock models answer the 47 scored pilot questions under a hard cost ceiling, logged per call with actual tokens and cost estimates. After Manisha reviews the pilot failures, a second approval expands the run to the development matrix (train + validation). These outcomes become the router's training labels in 04.
 
 Dependencies and evidence: 02 done (grader 02.2, prompt v1, bench harness, fake provider; 62 tests). Splits and exclusions locked. Carried over from REVIEW 02 G4: write each call to disk as it completes, and resume without re-billing.
@@ -114,3 +114,4 @@ Assumed per million tokens:
 
 ## Change log
 - 2026-12-19: drafted.
+- 2026-12-19: accepted. Decisions: profile `research`, region us-east-2 with `us.` inference profiles; models Nova Micro / latest Claude Haiku / latest Claude Sonnet (IDs pinned at preflight); phase A ceiling $5. Phase B needs separate approval.

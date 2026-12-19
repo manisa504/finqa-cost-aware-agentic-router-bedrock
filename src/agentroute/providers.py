@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 RETRYABLE_ERRORS = ('throttled', 'transient')
-_FIELDS = ('text', 'input_tokens', 'output_tokens', 'latency_ms', 'stop_reason', 'error_type')
+_FIELDS = ('text', 'input_tokens', 'output_tokens', 'latency_ms', 'wall_latency_ms', 'stop_reason', 'error_type')
 
 
 @dataclass(frozen=True)
@@ -13,7 +13,8 @@ class Response:
     text: str = None
     input_tokens: int = None       # None means the provider reported no usage
     output_tokens: int = None
-    latency_ms: int = None
+    latency_ms: int = None         # provider-reported latency
+    wall_latency_ms: int = None    # measured by the caller
     stop_reason: str = None
     error_type: str = None         # None on success
 
