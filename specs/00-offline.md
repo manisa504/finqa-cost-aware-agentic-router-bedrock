@@ -1,4 +1,4 @@
-# 00 | Offline vertical slice | Accepted (clarified 2026-12-19, BUILD pending)
+# 00 | Offline vertical slice | Built 2026-12-19, REVIEW pending
 Manisha can turn eight preview questions into safe inference payloads and separate grading keys on a clean machine. No network, AWS, training, downloading or editing raw examples.
 Run from root with Python 3.11+. Baseline commands are python3 scripts/inspect_data.py and python3 -m unittest discover -s tests -v.
 Implement python3 -m src.agentroute.prepare --input data/sample/finqa_dev_preview.json --out build/preview
