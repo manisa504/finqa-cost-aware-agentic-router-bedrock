@@ -51,6 +51,11 @@ def group_key(filename):
     return f'{match.group(1)}/{match.group(2)}' if match else None
 
 
+def _text(value):
+    """value if it is a string, else None. Malformed IDs and filenames never reach a set or dict."""
+    return value if isinstance(value, str) else None
+
+
 def _normalise_question(text):
     return ' '.join(text.lower().split())
 
@@ -108,8 +113,12 @@ def load_verified(data_dir):
 
 
 def _is_labeled(records):
-    return bool(records) and all(isinstance(r, dict) and isinstance(r.get('qa'), dict)
-                                 and 'answer' in r['qa'] for r in records)
+    """True when every record that has a qa object carries an answer (and at least one does).
+
+    Malformed records are not evidence of an unlabeled file; quarantine handles them as Q4.
+    """
+    qas = [r['qa'] for r in records if isinstance(r, dict) and isinstance(r.get('qa'), dict)]
+    return bool(qas) and all('answer' in qa for qa in qas)
 
 
 def quarantine(datasets, pool_files):
@@ -148,8 +157,10 @@ def profile(datasets, pool_files, entries):
     for name, records in datasets.items():
         rows = [r for r in records if isinstance(r, dict)]
         positions = defaultdict(list)
-        for index, rec in enumerate(rows):
-            positions[rec.get('id')].append(f'{name}:{index}')
+        for index, rec in enumerate(records):
+            rid = _text(rec.get('id')) if isinstance(rec, dict) else None
+            if rid is not None:
+                positions[rid].append(f'{name}:{index}')
         repeated = [{'id': rid, 'row_keys': keys} for rid, keys in positions.items() if len(keys) > 1]
         files.append({
             'file': name,
@@ -157,7 +168,7 @@ def profile(datasets, pool_files, entries):
             'records': len(records),
             'unique_ids': len(positions),
             'labeled': _is_labeled(records),
-            'pages': len({r.get('filename') for r in rows}),
+            'pages': len({_text(r.get('filename')) for r in rows} - {None}),
             'groups': len({group_key(r.get('filename')) for r in rows} - {None}),
             'bad_filenames': sum(group_key(r.get('filename')) is None for r in rows),
             'invalid_records': sum(bool(record_errors(r)) for r in records),
@@ -173,8 +184,9 @@ def profile(datasets, pool_files, entries):
         return {fn(r) for r in datasets[name] if isinstance(r, dict)} - {None}
 
     overlap = [{'a': a, 'b': b,
-                'ids': len(keys(a, lambda r: r.get('id')) & keys(b, lambda r: r.get('id'))),
-                'pages': len(keys(a, lambda r: r.get('filename')) & keys(b, lambda r: r.get('filename'))),
+                'ids': len(keys(a, lambda r: _text(r.get('id'))) & keys(b, lambda r: _text(r.get('id')))),
+                'pages': len(keys(a, lambda r: _text(r.get('filename')))
+                             & keys(b, lambda r: _text(r.get('filename')))),
                 'groups': len(keys(a, lambda r: group_key(r.get('filename')))
                               & keys(b, lambda r: group_key(r.get('filename'))))}
                for a, b in combinations(datasets, 2)]

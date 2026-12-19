@@ -80,6 +80,9 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(audit['labeled_pool']['groups'], 799)
         self.assertEqual(audit['labeled_pool']['records'], 8281)
         self.assertEqual(audit['duplicate_page_questions'], 73)
+        files = {f['file']: f for f in audit['files']}
+        self.assertFalse(files['private_test.json']['labeled'])
+        self.assertTrue(all(files[n]['labeled'] for n in ('train.json', 'dev.json', 'test.json')))
 
     def test_repeated_ids(self):
         train = split_fixture()['train.json']
@@ -94,6 +97,40 @@ class ProfileTests(unittest.TestCase):
         quarantined = [json.loads(x) for x in out['quarantine.jsonl'].decode().splitlines()]
         self.assertIn({'id': train[0]['id'], 'row_key': 'train.json:60', 'source_file': 'train.json',
                        'reasons': ['Q4_invalid_record']}, quarantined)
+
+
+class MalformedTests(unittest.TestCase):
+    """REVIEW 01 G1/G2: malformed records never crash the audit."""
+
+    def test_unhashable_id_and_filename(self):
+        cases = {
+            'private_test.json': {'id': ['list'], 'filename': ['x'], 'qa': {'question': 'q'}},
+            'train.json': {'id': ['list'], 'filename': {'a': 1}, 'qa': {'question': 'q', 'answer': '1',
+                           'exe_ans': 1, 'program': 'p'}, 'pre_text': [], 'post_text': [],
+                           'table': [['a']]},
+        }
+        for name, bad in cases.items():
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as tmp:
+                files = split_fixture()
+                files[name].append(bad)
+                data = write_dataset(Path(tmp) / 'd', files)
+                out = run_audit(data, seed=1, targets=SMALL_TARGETS, pilot=SMALL_PILOT)
+                self.assertIn('split_manifest.json', out)
+
+    def test_non_object_record_quarantined(self):
+        files = split_fixture()
+        files['train.json'].insert(0, 'not a record')
+        files['train.json'].append(dict(files['train.json'][1]))  # repeat of the first real record
+        with tempfile.TemporaryDirectory() as tmp:
+            data = write_dataset(Path(tmp) / 'd', files)
+            out = run_audit(data, seed=1, targets=SMALL_TARGETS, pilot=SMALL_PILOT)
+        q = [json.loads(x) for x in out['quarantine.jsonl'].decode().splitlines()]
+        self.assertIn({'id': None, 'row_key': 'train.json:0', 'source_file': 'train.json',
+                       'reasons': ['Q4_invalid_record']}, q)
+        audit = json.loads(out['audit.json'])
+        train = next(f for f in audit['files'] if f['file'] == 'train.json')
+        self.assertTrue(train['labeled'])
+        self.assertEqual(train['repeated_ids'][0]['row_keys'], ['train.json:1', 'train.json:61'])
 
 
 class QuarantineTests(unittest.TestCase):

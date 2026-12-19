@@ -4,8 +4,9 @@
 - Milestone 00: **done** (reviewed, gaps G1, G3 and G4 fixed), 22 tests green.
 - Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream.
 - AWS: nothing provisioned, no paid calls made.
-- Milestone 01: built, 38 tests green, **REVIEW 01 pending**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50).
-- Next prompt: `REVIEW 01.`
+- Milestone 01: **done** (reviewed, gaps fixed), 40 tests green. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50).
+- Milestone 02: SPEC drafted (specs/02-grader-benchmark.md), **awaiting decisions and acceptance**.
+- Next prompt: see the Decisions section in specs/02-grader-benchmark.md
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -52,3 +53,7 @@ Results: 38 tests OK on 3.12.13 and 3.11.5. `audit --data data/finqa --out data/
 Audit: 799 company-year groups, 8,281 labeled. Quarantine 598 records (Q1 74, Q2 456, Q3 73, Q4 0). Exclusions: private_test 919, train/dev in held-out groups 1,283, unused test 568, unused development 3,832. Overlap and duplicate counts match the spec's facts.
 Assumption: unused questions in chosen groups are left out, never moved to another split.
 Next prompt: REVIEW 01.
+
+## 2026-12-19 | REVIEW 01 + gap fixes | Done
+Review: a fresh clone reproduces data/splits byte for byte, and the suite passes. Probes: a list-valued id/filename crashed the audit with a traceback (G1, medium); a non-object train record was misreported as an unlabeled file (G2, low); the real-data test did not assert private_test unlabeled (G3, low). All fixed test-first (3 new checks failed before the fix). 40 tests OK on 3.12 and 3.11; locked splits unchanged.
+Design concern raised as a decision for 02: train concentration (largest company-year contributes 71 of 1,000; top 5 groups 26%). Held-out is spread across 125 groups, max 18.
