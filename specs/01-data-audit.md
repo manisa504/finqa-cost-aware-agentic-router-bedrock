@@ -1,4 +1,4 @@
-# 01 | Full data audit and splits | Draft
+# 01 | Full data audit and splits | Built 2026-12-19, REVIEW pending
 User outcome and decision supported: one reproducible command audits the landed FinQA files and produces locked question splits: 1,000 train, 500 validation, 500 held-out and 50 pilot. No company-year appears in more than one split. Bedrock pilot (03) and router training (04) can then start on known, clean IDs.
 
 Dependencies and evidence from previous phase: 00 is done (validator, allowlist projection, review queues; 22 tests). Data is landed and verified: data/finqa/manifest.json and data/DATA_STATUS.md.
@@ -74,3 +74,4 @@ Tests per ID → src/agentroute/audit.py (integrity, profile, quarantine) → sp
 
 ## Change log
 - 2026-12-19: drafted.
+- 2026-12-19: accepted with decisions 1A (held-out from official test only), 2 quarantine Q2, 3 commit data/splits. Targets and pilot size are parameters of the library (CLI uses 1,000/500/500/50) so unit tests can use small fixtures.

@@ -1,6 +1,6 @@
 # Data status
 
-**Status (2026-12-19): the full official FinQA data is in place and verified. The milestone 01 audit has not been done.**
+**Status (2026-12-19): the full official FinQA data is in place and verified. Milestone 01 audit done: splits locked in `data/splits/`.**
 
 ## What is where
 | Path | What | In Git |
@@ -22,7 +22,14 @@
 
 Rebuild from nothing: `unzip -oqj data/raw/FinQA-main.zip 'FinQA-main/dataset/*.json' -d data/finqa`, then compare with the hashes in `manifest.json`. Without the zip, run `.venv/bin/python scripts/download_finqa.py`, which fetches only train, dev and test.
 
-## Issues found on landing (for milestone 01 to decide)
+## Splits (milestone 01)
+`.venv/bin/python -m src.agentroute.audit --data data/finqa --out data/splits --seed 20261219`
+- Locked: train 1,000 / validation 500 / held-out 500 (official test only) / pilot 50 (from train). No company-year appears in more than one of these.
+- Quarantined 598 records (`data/splits/quarantine.jsonl`, with reasons): 74 empty answers, 456 answer mismatches beyond rounding, 73 duplicate questions on the same page. Some records hit two rules.
+- Excluded: all 919 private_test records; 1,283 clean train/dev questions that share a company-year with the held-out groups.
+- `data/splits/` is in Git and holds IDs, counts and hashes only.
+
+## Issues found on landing (resolved by milestone 01)
 1. **Company-year overlap across official splits.** No page appears in two splits, but the same company and fiscal year does: 197 train/dev pairs, 243 train/test pairs, 93 dev/test pairs. The roadmap requires grouping by company and fiscal year, so the official splits cannot be used as-is.
 2. **private_test.json has no labels.** 726 of its IDs also appear in test.json. Proposal: exclude it from all scoring.
 3. **Answer vs. executed-answer disagreement is common.** Under the strict 0.00001 tolerance: 934 in train, 139 in dev, 157 in test. About 63% of them are explained by rounding `exe_ans` to the answer's precision. The remaining ~37% (about 345 in train) are real disagreements or unit issues. Percent answers make up about 55% of each split. Milestone 02's grader rules must handle both.

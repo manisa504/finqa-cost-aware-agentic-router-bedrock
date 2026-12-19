@@ -9,23 +9,17 @@ Exit codes: 0 success, 1 invalid input or output problem, 2 usage error.
 import argparse
 import hashlib
 import json
-import os
-import shutil
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .outputs import OutputError, write_dir
 from .review import TOLERANCE, review_records
 from .schema import InputError, load_records, project_label, project_request, validate_records
 
-SOURCE_KIND = 'preview'  # the only source milestone 00 accepts; 01 adds official splits
+SOURCE_KINDS = ('preview', 'finqa')  # reduced preview fixture, or an official FinQA split
 OUTPUT_FILES = ('requests.jsonl', 'labels.jsonl', 'summary.json')
 MAX_DIAGNOSTICS = 20
-
-
-class OutputError(Exception):
-    """The output directory cannot be written safely."""
 
 
 @dataclass(frozen=True)
@@ -56,8 +50,10 @@ def _jsonl(rows):
     return _encode(''.join(_dumps(row, separators=(',', ':')) + '\n' for row in rows))
 
 
-def prepare(raw, source_name):
+def prepare(raw, source_name, source_kind='preview'):
     """Pure transformation from source bytes to output bytes. Raises InputError."""
+    if source_kind not in SOURCE_KINDS:
+        raise ValueError(f'source_kind must be one of {SOURCE_KINDS}')
     records = load_records(raw)
     errors = validate_records(records)
     if errors:
@@ -65,7 +61,7 @@ def prepare(raw, source_name):
     summary = {
         'source_name': source_name,
         'source_sha256': hashlib.sha256(raw).hexdigest(),
-        'source_kind': SOURCE_KIND,
+        'source_kind': source_kind,
         'record_count': len(records),
         'unique_ids': len({r['id'] for r in records}),
         'answer_tolerance': str(TOLERANCE),
@@ -79,47 +75,8 @@ def prepare(raw, source_name):
 
 
 def write_outputs(out_dir, outputs):
-    """Write into a staging directory beside out_dir, then swap it into place.
-
-    An existing out_dir is replaced only if it holds nothing but our own output files,
-    so a mistyped --out can never delete unrelated work.
-    """
-    out = Path(out_dir)
-    if out.exists() or out.is_symlink():
-        if out.is_symlink() or not out.is_dir():
-            raise OutputError(f'output: {out} exists and is not a directory')
-        unexpected = [p.name for p in out.iterdir() if p.name not in OUTPUT_FILES]
-        if unexpected:
-            raise OutputError(f'output: {out} contains unexpected files; refusing to replace it')
-    out.parent.mkdir(parents=True, exist_ok=True)
-
-    staging = Path(tempfile.mkdtemp(prefix=f'.{out.name}.staging-', dir=out.parent))
-    retired = None
-    try:
-        os.chmod(staging, 0o755)
-        for name, blob in outputs.files().items():
-            with open(staging / name, 'wb') as handle:
-                handle.write(blob)
-                handle.flush()
-                os.fsync(handle.fileno())
-        if out.exists():
-            # A non-empty directory cannot be replaced in one rename on POSIX:
-            # move the old one aside, move the new one in, restore on failure.
-            retired = out.parent / f'.{out.name}.retired-{staging.name.rsplit("-", 1)[-1]}'
-            os.rename(out, retired)
-            try:
-                os.rename(staging, out)
-            except OSError:
-                os.rename(retired, out)
-                retired = None
-                raise
-        else:
-            os.rename(staging, out)
-    finally:
-        if staging.exists():
-            shutil.rmtree(staging, ignore_errors=True)
-        if retired is not None and retired.exists():
-            shutil.rmtree(retired, ignore_errors=True)
+    """Write the three outputs atomically (see outputs.write_dir)."""
+    write_dir(out_dir, outputs.files())
 
 
 def main(argv=None):
@@ -128,6 +85,8 @@ def main(argv=None):
         description='Split FinQA records into inference requests and grading keys.')
     parser.add_argument('--input', required=True, type=Path, help='FinQA JSON array')
     parser.add_argument('--out', required=True, type=Path, help='output directory')
+    parser.add_argument('--source-kind', choices=SOURCE_KINDS, default='preview',
+                        help='recorded in summary.json (default: preview)')
     args = parser.parse_args(argv)
 
     try:
@@ -136,7 +95,7 @@ def main(argv=None):
         print(f'input: cannot read {args.input} ({type(exc).__name__})', file=sys.stderr)
         return 1
     try:
-        outputs = prepare(raw, args.input.name)
+        outputs = prepare(raw, args.input.name, args.source_kind)
     except InputError as exc:
         for line in exc.errors[:MAX_DIAGNOSTICS]:
             print(line, file=sys.stderr)

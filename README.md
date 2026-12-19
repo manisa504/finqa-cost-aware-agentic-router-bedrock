@@ -4,7 +4,8 @@ Owner: Manisha Shah | Senior Data Scientist / ML Engineer
 AgentRoute learns which foundation model on Amazon Bedrock is the cheapest one able to answer a financial question correctly. It routes each question to that model and escalates or abstains when needed. The target metric is cost per correct answer, with no material loss of accuracy.
 
 ## Status (2026-12-19)
-- **Milestone 00 (offline preparation):** built, 18 tests passing, review pending.
+- **Milestone 00 (offline preparation):** done.
+- **Milestone 01 (data audit and splits):** built, review pending. Splits locked in `data/splits/`.
 - **Data:** full official FinQA splits are in place and verified against upstream. See `data/DATA_STATUS.md`.
 - **Results:** none yet. No model results, AWS resources or benchmark numbers exist, and no synthetic results are shown as real.
 

@@ -142,20 +142,21 @@ class SwapRollbackTests(unittest.TestCase):
 
     def test_failed_swap_restores_previous_output(self):
         from unittest import mock
+        from src.agentroute import outputs as out_mod
         from src.agentroute import prepare as prep
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'preview'
             self.assertEqual(run_cli('--input', PREVIEW, '--out', out).returncode, 0)
             before = snapshot(out)
             new = prep.Outputs(b'new\n', b'new\n', b'new\n')
-            real_rename = prep.os.rename
+            real_rename = out_mod.os.rename
 
             def flaky(src, dst):
                 if Path(src).name.startswith('.preview.staging-'):
                     raise OSError('simulated rename failure')
                 return real_rename(src, dst)
 
-            with mock.patch.object(prep.os, 'rename', side_effect=flaky):
+            with mock.patch.object(out_mod.os, 'rename', side_effect=flaky):
                 with self.assertRaises(OSError):
                     prep.write_outputs(out, new)
             self.assertEqual(snapshot(out), before)

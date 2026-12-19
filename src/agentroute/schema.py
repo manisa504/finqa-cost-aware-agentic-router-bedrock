@@ -81,7 +81,8 @@ def _is_str_list(value):
     return isinstance(value, list) and all(isinstance(x, str) for x in value)
 
 
-def _record_errors(rec):
+def record_errors(rec):
+    """Rule violations for one record (no index or ID prefix); empty means valid."""
     if not isinstance(rec, dict):
         return ['record must be an object']
     errors = []
@@ -136,7 +137,7 @@ def validate_records(records):
     for index, rec in enumerate(records):
         rid = rec.get('id') if isinstance(rec, dict) else None
         prefix = f'record {index} id={display_id(rid)}'
-        errors.extend(f'{prefix}: {rule}' for rule in _record_errors(rec))
+        errors.extend(f'{prefix}: {rule}' for rule in record_errors(rec))
         if isinstance(rid, str) and rid.strip():
             if rid in first_seen:
                 errors.append(f'{prefix}: duplicate id (first at record {first_seen[rid]})')

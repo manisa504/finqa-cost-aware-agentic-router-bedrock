@@ -1,0 +1,220 @@
+{
+  "duplicate_page_questions": 73,
+  "files": [
+    {
+      "bad_filenames": 0,
+      "field_presence": {
+        "qa": {
+          "ann_table_rows": 6251,
+          "ann_text_rows": 6251,
+          "answer": 6251,
+          "exe_ans": 6251,
+          "explanation": 6251,
+          "gold_inds": 6251,
+          "model_input": 6251,
+          "program": 6251,
+          "program_re": 6251,
+          "question": 6251,
+          "steps": 6251,
+          "tfidftopn": 6251
+        },
+        "top": {
+          "filename": 6251,
+          "id": 6251,
+          "post_text": 6251,
+          "pre_text": 6251,
+          "qa": 6251,
+          "table": 6251,
+          "table_ori": 6251,
+          "table_retrieved": 6251,
+          "table_retrieved_all": 6251,
+          "text_retrieved": 6251,
+          "text_retrieved_all": 6251
+        }
+      },
+      "file": "train.json",
+      "groups": 741,
+      "invalid_records": 0,
+      "labeled": true,
+      "pages": 2110,
+      "records": 6251,
+      "repeated_ids": [],
+      "sha256_matches_manifest": true,
+      "unique_ids": 6251
+    },
+    {
+      "bad_filenames": 0,
+      "field_presence": {
+        "qa": {
+          "ann_table_rows": 883,
+          "ann_text_rows": 883,
+          "answer": 883,
+          "exe_ans": 883,
+          "explanation": 883,
+          "gold_inds": 883,
+          "model_input": 883,
+          "program": 883,
+          "program_re": 883,
+          "question": 883,
+          "steps": 883,
+          "tfidftopn": 883
+        },
+        "top": {
+          "filename": 883,
+          "id": 883,
+          "post_text": 883,
+          "pre_text": 883,
+          "qa": 883,
+          "table": 883,
+          "table_ori": 883,
+          "table_retrieved": 883,
+          "table_retrieved_all": 883,
+          "text_retrieved": 883,
+          "text_retrieved_all": 883
+        }
+      },
+      "file": "dev.json",
+      "groups": 224,
+      "invalid_records": 0,
+      "labeled": true,
+      "pages": 299,
+      "records": 883,
+      "repeated_ids": [],
+      "sha256_matches_manifest": true,
+      "unique_ids": 883
+    },
+    {
+      "bad_filenames": 0,
+      "field_presence": {
+        "qa": {
+          "ann_table_rows": 1147,
+          "ann_text_rows": 1147,
+          "answer": 1147,
+          "exe_ans": 1147,
+          "explanation": 1147,
+          "gold_inds": 1147,
+          "model_input": 1147,
+          "program": 1147,
+          "program_re": 1147,
+          "question": 1147,
+          "steps": 1147,
+          "tfidftopn": 1147
+        },
+        "top": {
+          "filename": 1147,
+          "id": 1147,
+          "post_text": 1147,
+          "pre_text": 1147,
+          "qa": 1147,
+          "table": 1147,
+          "table_ori": 1147,
+          "table_retrieved": 1147,
+          "table_retrieved_all": 1147,
+          "text_retrieved": 1147,
+          "text_retrieved_all": 1147
+        }
+      },
+      "file": "test.json",
+      "groups": 278,
+      "invalid_records": 0,
+      "labeled": true,
+      "pages": 380,
+      "records": 1147,
+      "repeated_ids": [],
+      "sha256_matches_manifest": true,
+      "unique_ids": 1147
+    },
+    {
+      "bad_filenames": 0,
+      "field_presence": {
+        "qa": {
+          "question": 919
+        },
+        "top": {
+          "filename": 919,
+          "id": 919,
+          "post_text": 919,
+          "pre_text": 919,
+          "qa": 919,
+          "table": 919,
+          "table_ori": 919
+        }
+      },
+      "file": "private_test.json",
+      "groups": 234,
+      "invalid_records": 919,
+      "labeled": false,
+      "pages": 303,
+      "records": 919,
+      "repeated_ids": [],
+      "sha256_matches_manifest": true,
+      "unique_ids": 919
+    }
+  ],
+  "labeled_pool": {
+    "files": [
+      "train.json",
+      "dev.json",
+      "test.json"
+    ],
+    "groups": 799,
+    "records": 8281
+  },
+  "overlap": [
+    {
+      "a": "train.json",
+      "b": "dev.json",
+      "groups": 197,
+      "ids": 0,
+      "pages": 0
+    },
+    {
+      "a": "train.json",
+      "b": "test.json",
+      "groups": 243,
+      "ids": 0,
+      "pages": 0
+    },
+    {
+      "a": "train.json",
+      "b": "private_test.json",
+      "groups": 209,
+      "ids": 0,
+      "pages": 0
+    },
+    {
+      "a": "dev.json",
+      "b": "test.json",
+      "groups": 93,
+      "ids": 0,
+      "pages": 0
+    },
+    {
+      "a": "dev.json",
+      "b": "private_test.json",
+      "groups": 80,
+      "ids": 0,
+      "pages": 0
+    },
+    {
+      "a": "test.json",
+      "b": "private_test.json",
+      "groups": 234,
+      "ids": 726,
+      "pages": 303
+    }
+  ],
+  "quarantine": {
+    "Q1_empty_answer": 74,
+    "Q2_answer_mismatch": 456,
+    "Q3_duplicate_question": 73,
+    "total": 598
+  },
+  "rules_version": "01.1",
+  "splits": {
+    "heldout": 500,
+    "pilot": 50,
+    "train": 1000,
+    "validation": 500
+  }
+}

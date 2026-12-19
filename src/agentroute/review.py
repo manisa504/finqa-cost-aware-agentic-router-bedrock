@@ -1,6 +1,6 @@
 """Flag label-quality issues for human review. Nothing here rewrites a label."""
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from .schema import is_finite_number
 
@@ -32,6 +32,18 @@ def answers_disagree(answer, exe_ans):
     except InvalidOperation:
         return True
     return abs(diff) > TOLERANCE
+
+
+def rounding_explains(answer, exe_ans):
+    """True when exe_ans rounded (half up) to the answer's decimal places equals the answer."""
+    if not is_finite_number(exe_ans):
+        return False
+    try:
+        stated = Decimal(answer.strip())
+        return Decimal(str(exe_ans)).quantize(Decimal(1).scaleb(stated.as_tuple().exponent),
+                                              rounding=ROUND_HALF_UP) == stated
+    except (InvalidOperation, AttributeError):
+        return False
 
 
 def review_records(records):

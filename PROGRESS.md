@@ -2,10 +2,10 @@
 
 ## Current status
 - Milestone 00: **done** (reviewed, gaps G1, G3 and G4 fixed), 22 tests green.
-- Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream. Audit (01) not started.
+- Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream.
 - AWS: nothing provisioned, no paid calls made.
-- Milestone 01: SPEC drafted (specs/01-data-audit.md), **awaiting acceptance**.
-- Next prompt: `Accept spec 01. BUILD 01 only.` (answer the decisions in the spec first)
+- Milestone 01: built, 38 tests green, **REVIEW 01 pending**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50).
+- Next prompt: `REVIEW 01.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -43,3 +43,12 @@ Next prompt: REVIEW 00.
 Review: 00-A to 00-E all met on a fresh clone (byte-identical outputs, hashes as recorded; 18 tests on 3.12 and 3.11). The real dev split (883 records) projects to exact allowlist requests.
 Gaps fixed (tests first; 4 of 5 new checks failed before the fix): G1 Unicode line breaks in an ID could split a diagnostic line, so IDs must now be printable and display_id replaces every non-printable character; G3 IDs with leading or trailing whitespace are rejected; G4 tests added for swap rollback (the code was already correct) and the 20-line cap. G2 (source_kind fixed to "preview") is deferred to SPEC 01.
 Results: 22 tests OK on 3.12.13 and 3.11.5; train/dev/test still pass validation with 0 errors; preview output hashes unchanged (requests 20e0358b, labels 32f57bc5, summary d14834c4).
+
+## 2026-12-19 | BUILD 01 | Done, REVIEW 01 pending
+Accepted with decisions 1A (held-out from official test only), 2 quarantine Q2, 3 commit data/splits.
+Tests first: 16 new tests (test_audit, test_splits, test_audit_cli, source-kind). All failed before implementation. 4 of them use the real data and skip if data/finqa is absent.
+Files: src/agentroute/audit.py (new), outputs.py (staged swap moved out of prepare.py, shared), schema.record_errors made public, review.rounding_explains, prepare --source-kind {preview,finqa} (G2).
+Results: 38 tests OK on 3.12.13 and 3.11.5. `audit --data data/finqa --out data/splits --seed 20261219` → exit 0; train 1000, validation 500, heldout 500, pilot 50. Rerun and a 3.11 run are byte-identical.
+Audit: 799 company-year groups, 8,281 labeled. Quarantine 598 records (Q1 74, Q2 456, Q3 73, Q4 0). Exclusions: private_test 919, train/dev in held-out groups 1,283, unused test 568, unused development 3,832. Overlap and duplicate counts match the spec's facts.
+Assumption: unused questions in chosen groups are left out, never moved to another split.
+Next prompt: REVIEW 01.
