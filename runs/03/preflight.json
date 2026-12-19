@@ -4,11 +4,27 @@
   "region": "us-east-2",
   "caller": "assumed-role/AccountFullAccessRole (account ending 1790)",
   "account_alias": "unavailable: iam:ListAccountAliases explicitly denied by an organization SCP",
-  "inference_profiles_active": ["us.amazon.nova-micro-v1:0", "us.anthropic.claude-haiku-5-5", "us.anthropic.claude-sonnet-5-5"],
+  "inference_profiles_active": [
+    "us.amazon.nova-micro-v1:0",
+    "us.anthropic.claude-haiku-5-5",
+    "us.anthropic.claude-sonnet-5-5"
+  ],
   "model_availability": {
-    "amazon.nova-micro-v1:0": {"authorization": "AUTHORIZED", "agreement": "AVAILABLE", "region": "AVAILABLE"},
-    "anthropic.claude-haiku-5-5": {"authorization": "AUTHORIZED", "agreement": "NOT_AVAILABLE", "region": "AVAILABLE"},
-    "anthropic.claude-sonnet-5-5": {"authorization": "AUTHORIZED", "agreement": "NOT_AVAILABLE", "region": "AVAILABLE"}
+    "amazon.nova-micro-v1:0": {
+      "authorization": "AUTHORIZED",
+      "agreement": "AVAILABLE",
+      "region": "AVAILABLE"
+    },
+    "anthropic.claude-haiku-5-5": {
+      "authorization": "AUTHORIZED",
+      "agreement": "AVAILABLE (accepted 2026-12-19)",
+      "region": "AVAILABLE"
+    },
+    "anthropic.claude-sonnet-5-5": {
+      "authorization": "AUTHORIZED",
+      "agreement": "AVAILABLE (accepted 2026-12-19)",
+      "region": "AVAILABLE"
+    }
   },
-  "note": "All Anthropic models checked (haiku-4-5, sonnet-4-6, sonnet-5, haiku-5-5, sonnet-5-5) show agreement NOT_AVAILABLE. Read-only calls only; no model invocations."
+  "note": "Use-case form submitted by Manisha in the console; Anthropic agreement offers for haiku-5-5 and sonnet-5-5 accepted via create-foundation-model-agreement (PENDING -> AVAILABLE in ~1 min). No model invocations."
 }
