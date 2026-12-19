@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: phase A ran (approved, ceiling $5): Nova Micro 47/47 answered (22 correct, 24 wrong, 1 abstain), est. $0.002. **Both Claude models: AccessDenied "not available for this account"** (47/47 each, not billed). Claude still blocked.
-- Next prompt: `Retry Claude pilot` (after access works), into a new run dir.
+- Milestone 03: phase A **done with the all-Nova swap** (Claude blocked, deferred). Pilot report runs/03-pilot-nova/report.md **awaiting Manisha's review (03-L3)**. Est. spend so far $0.053 total. Phase B not approved.
+- Next prompt: `Reviewed pilot report. Approve phase B: Nova Micro/Lite/Pro, dev matrix, ceiling $<N>.` (worst case $13.99, expected $1.54)
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -96,3 +96,12 @@ Run: runs/03-pilot (experiment c22a54f129e5b5ea), status complete, 141 calls, es
 One manual 5-token Converse to Haiku 5.5 reproduced: AccessDeniedException "anthropic.claude-haiku-5-5 is not available for this account", although the agreement shows AVAILABLE and the use-case form is on file.
 Claude rows in runs/03-pilot are final; a Claude retry needs a new run dir (e.g. runs/03-pilot-claude).
 Retry at 14:44 PST (~20 min after agreements became AVAILABLE): 5-token Converse to haiku-5-5 and sonnet-5-5 still AccessDeniedException "not available for this account". No Claude pilot run. Not billed.
+
+## 2026-12-19 | BUILD 03 phase A, all-Nova swap (03-L2) | Done; 03-L3 review pending
+Manisha approved the swap (spec 03 change log): us.amazon.nova-micro-v1:0 / nova-lite-v1:0 / nova-pro-v1:0, ceiling $5, prices v2 snapshot.
+Run runs/03-pilot-nova (experiment b2bd4f915490fdeb): complete, 141 calls, 0 errors, 0 retries, all end_turn, est. $0.0508.
+Accuracy (of 47): Micro 21 (0.447), Lite 27 (0.574), Pro 34 (0.723). Format compliance 0.979 / 1.0 / 1.0. Cost per correct $0.000094 / $0.000126 / $0.001335. Latency p50 377 / 390 / 431 ms.
+Headroom: some model correct on 38/47; only Pro correct on 8. Micro gave 22 correct in runs/03-pilot vs 21 here at temperature 0 (noise of 1-2 tasks).
+Phase B re-estimate from actual tokens (1,428 tasks x 3 Nova models): expected $1.54, worst case $13.99.
+Report: runs/03-pilot-nova/report.md (outcomes, latency, cost, 10 wrong/invalid per model). responses.jsonl kept local (git-ignored).
+Open: 03-L3 review, phase B approval, 03-L4 billing reconciliation on or after 2026-12-20, Claude access.
