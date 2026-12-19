@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: spec accepted (profile research, us-east-2, Nova Micro / latest Haiku / latest Sonnet, phase A ceiling $5). BUILD 03 offline part **done** (78 tests green, commit 056cb54). Live part **blocked**: the AWS session for profile `research` has expired. No paid calls made.
-- Next prompt: (after running `aws login --profile research`) `Continue BUILD 03: preflight, price snapshot, dry run, stop before paid calls.`
+- Milestone 03: BUILD 03 offline **done**; preflight, price snapshot and dry run **done**. **Awaiting approval** for phase A (pilot, 3 models, max exposure $1.44, ceiling $5). Claude 5.5 models show agreement NOT_AVAILABLE. No paid calls made.
+- Next prompt: `Approve phase A: account …1790, us-east-2, nova-micro + haiku-5-5 + sonnet-5-5, ceiling $5.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -82,3 +82,8 @@ Tests: test_bedrock (stub client: request mapping, SDK retries off, error mappin
 Fix during build: a model with zero completed tasks under budget_stop crashed the summary (int total); _usd now coerces to Decimal.
 03-L1 preflight: blocked. `aws sts get-caller-identity` (profile research, us-east-2) → "Your session has expired. Please reauthenticate using 'aws login'." No other AWS calls succeeded; nothing was billed.
 Remaining: preflight (03-L1), price snapshot, dry run, then explicit approval before phase A (03-L2/L3). Phase B and billing reconciliation (03-L4) come later.
+
+## 2026-12-19 | BUILD 03 preflight (03-L1) + dry run | Done; awaiting phase A approval
+Remote `aws login --profile research` succeeded. Read-only calls only: sts identity (AccountFullAccessRole, account …1790); iam list-account-aliases denied by an org SCP (no alias exists to show); list-inference-profiles: us.amazon.nova-micro-v1:0, us.anthropic.claude-haiku-5-5, us.anthropic.claude-sonnet-5-5 ACTIVE; get-foundation-model-availability: Nova Micro fully available; all Anthropic models AUTHORIZED but agreement NOT_AVAILABLE. Saved to runs/03/preflight.json.
+Prices (AWS Price List API, us-east-2, standard regional tier, per 1M in/out): Nova Micro 0.035/0.14; Haiku 5.5 0.11/0.55; Sonnet 5.5 2.20/11.00. Snapshot: data/pricing/bedrock_us-east-2_2026-12-19.json (sha 031596ef…).
+Dry run (pilot, 47 tasks × 3 models, maxTokens 512, 2 retries): 141 first attempts, up to 423 calls; first-attempt exposure $0.48; max exposure $1.44 vs ceiling $5. No run dir created, no model calls.
