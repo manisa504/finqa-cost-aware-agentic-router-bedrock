@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: SPEC drafted (specs/03-bedrock-pilot.md), **awaiting 3 decisions**: AWS profile, models, pilot ceiling. First paid milestone; nothing called yet.
-- Next prompt: `Decisions: profile <name>, models yes, ceiling $5. Accept spec 03. BUILD 03 only.`
+- Milestone 03: spec accepted (profile research, us-east-2, Nova Micro / latest Haiku / latest Sonnet, phase A ceiling $5). BUILD 03 offline part **done** (78 tests green, commit 056cb54). Live part **blocked**: the AWS session for profile `research` has expired. No paid calls made.
+- Next prompt: (after running `aws login --profile research`) `Continue BUILD 03: preflight, price snapshot, dry run, stop before paid calls.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -75,3 +75,10 @@ Carried to SPEC 03: write each call to disk as it completes, and resume without 
 
 ## 2026-12-19 | SPEC 03 | Drafted
 Read the amazon-bedrock skill references (model selection, Converse SDK). Local check only, no AWS calls: AWS CLI 2.37.12, profiles research/default/awsnew (us-east-2), boto3 not installed. Pilot = 47 scored tasks, ~60.6k input tokens per model. Planning estimate at assumed (unverified) list prices: pilot worst case ~$2.20, expected ~$0.35. Phase B (dev matrix) needs separate approval.
+
+## 2026-12-19 | BUILD 03 (offline part) | Done; live part blocked
+Files: src/agentroute/{providers_bedrock,pricing}.py (new); bench.py rewritten (plan_run dry run, fsynced journal with intent before each call, per-call worst-case reservation against the ceiling, budget_stop, resume without re-billing, uncertain calls refuse until --mark-uncertain-as-error, backoff with jitter, live guards); providers.py adds wall_latency_ms; requirements.txt (boto3 1.45.5); .gitignore adds runs/**/responses.jsonl.
+Tests: test_bedrock (stub client: request mapping, SDK retries off, error mapping), test_live_bench (pricing provenance, budget stop, missing usage charged at reservation, resume/no re-bill, experiment mismatch, backoff, dry run, guards, CLI dry run makes no calls). 78 tests OK on 3.12.13 and 3.11.5. The offline demo bench is unchanged and deterministic (cmp identical).
+Fix during build: a model with zero completed tasks under budget_stop crashed the summary (int total); _usd now coerces to Decimal.
+03-L1 preflight: blocked. `aws sts get-caller-identity` (profile research, us-east-2) → "Your session has expired. Please reauthenticate using 'aws login'." No other AWS calls succeeded; nothing was billed.
+Remaining: preflight (03-L1), price snapshot, dry run, then explicit approval before phase A (03-L2/L3). Phase B and billing reconciliation (03-L4) come later.
