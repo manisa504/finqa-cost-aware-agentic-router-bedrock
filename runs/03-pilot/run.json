@@ -1,0 +1,73 @@
+{
+  "calls": 141,
+  "ceiling_usd": "5.000000000000",
+  "experiment_id": "c22a54f129e5b5ea",
+  "grader_version": "02.2",
+  "max_retries": 2,
+  "max_tokens": 512,
+  "models": {
+    "us.amazon.nova-micro-v1:0": {
+      "accuracy": "0.4681",
+      "correct": 22,
+      "cost_per_correct": "0.000090121818",
+      "est_usd_total": "0.001982680000",
+      "format_compliance": "0.9574",
+      "outcomes": {
+        "abstain": 1,
+        "correct": 22,
+        "wrong": 24
+      },
+      "strict_accuracy": "0.4255",
+      "strict_correct": 20,
+      "tasks": 47,
+      "usage_incomplete_tasks": 0
+    },
+    "us.anthropic.claude-haiku-5-5": {
+      "accuracy": "0.0000",
+      "correct": 0,
+      "cost_per_correct": null,
+      "est_usd_total": "0.000000000000",
+      "format_compliance": "0.0000",
+      "outcomes": {
+        "error": 47
+      },
+      "strict_accuracy": "0.0000",
+      "strict_correct": 0,
+      "tasks": 47,
+      "usage_incomplete_tasks": 0
+    },
+    "us.anthropic.claude-sonnet-5-5": {
+      "accuracy": "0.0000",
+      "correct": 0,
+      "cost_per_correct": null,
+      "est_usd_total": "0.000000000000",
+      "format_compliance": "0.0000",
+      "outcomes": {
+        "error": 47
+      },
+      "strict_accuracy": "0.0000",
+      "strict_correct": 0,
+      "tasks": 47,
+      "usage_incomplete_tasks": 0
+    }
+  },
+  "models_summary_note": "accuracy counts abstain, invalid and error as incorrect; cost_per_correct is null when undefined; spent_usd counts the full reservation for calls without usage",
+  "prices_label": "Bedrock on-demand list prices, us-east-2, standard tier (regional/geo, not global), retrieved from the AWS Price List API",
+  "prices_retrieved": "2026-12-19",
+  "prices_sha256": "031596eff938414ef68a212f3e196f1391912bfe581e27ee48dc5470a6b94f11",
+  "prompt_version": "v1",
+  "provider": "bedrock",
+  "provider_config_sha256": "cedb3ed3fef6ccacad58c9bbdca7a90657a5a4631f6f8a738d6105850093bbff",
+  "region": "us-east-2",
+  "retry_on": [
+    "throttled",
+    "transient"
+  ],
+  "spent_usd": "0.001982680000",
+  "split": "pilot",
+  "status": "complete",
+  "tasks_completed": 47,
+  "tasks_excluded": 3,
+  "tasks_in_split": 50,
+  "tasks_run": 47
+}

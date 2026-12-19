@@ -1,6 +1,7 @@
 # Runtime dependencies (milestone 03+). Install: uv pip install --python .venv/bin/python -r requirements.txt
 boto3==1.45.5
-botocore==1.45.5
+botocore[crt]==1.45.5
+awscrt==0.38.0
 jmespath==1.1.0
 python-dateutil==4.0.0
 s3transfer==0.19.4

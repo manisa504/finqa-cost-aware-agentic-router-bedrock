@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: BUILD 03 offline **done**; preflight, price snapshot and dry run **done**. **Awaiting approval** for phase A (pilot, 3 models, max exposure $1.44, ceiling $5). Claude agreements now AVAILABLE. No paid calls made.
-- Next prompt: `Approve phase A: account …1790, us-east-2, nova-micro + haiku-5-5 + sonnet-5-5, ceiling $5.`
+- Milestone 03: phase A ran (approved, ceiling $5): Nova Micro 47/47 answered (22 correct, 24 wrong, 1 abstain), est. $0.002. **Both Claude models: AccessDenied "not available for this account"** (47/47 each, not billed). Claude still blocked.
+- Next prompt: `Retry Claude pilot` (after access works), into a new run dir.
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -88,3 +88,10 @@ Remote `aws login --profile research` succeeded. Read-only calls only: sts ident
 Prices (AWS Price List API, us-east-2, standard regional tier, per 1M in/out): Nova Micro 0.035/0.14; Haiku 5.5 0.11/0.55; Sonnet 5.5 2.20/11.00. Snapshot: data/pricing/bedrock_us-east-2_2026-12-19.json (sha 031596ef…).
 Dry run (pilot, 47 tasks × 3 models, maxTokens 512, 2 retries): 141 first attempts, up to 423 calls; first-attempt exposure $0.48; max exposure $1.44 vs ceiling $5. No run dir created, no model calls.
 Access: CLI use-case submission rejected ("Invalid form data", likely empty website); Manisha submitted the form in the console. Agreement offers for haiku-5-5 and sonnet-5-5 accepted (pay-as-you-go Marketplace subscriptions, no upfront fee); status AVAILABLE at 14:25 PST. Still no model calls.
+
+## 2026-12-19 | BUILD 03 phase A (03-L2) | Partial: Nova only, Claude blocked
+Approved scope: account …1790, us-east-2, us.amazon.nova-micro-v1:0 + us.anthropic.claude-haiku-5-5 + us.anthropic.claude-sonnet-5-5, ceiling $5.
+First attempt failed before any call: boto3 needs botocore[crt] for `aws login` credentials. Installed awscrt 0.38.0, pinned in requirements.txt.
+Run: runs/03-pilot (experiment c22a54f129e5b5ea), status complete, 141 calls, est. spend $0.00198. Nova Micro: 22 correct / 24 wrong / 1 abstain of 47. Haiku 5.5 and Sonnet 5.5: 47/47 access_denied each (not retried, zero tokens).
+One manual 5-token Converse to Haiku 5.5 reproduced: AccessDeniedException "anthropic.claude-haiku-5-5 is not available for this account", although the agreement shows AVAILABLE and the use-case form is on file.
+Claude rows in runs/03-pilot are final; a Claude retry needs a new run dir (e.g. runs/03-pilot-claude).
