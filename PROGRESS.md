@@ -113,3 +113,14 @@ Train accuracy: Micro 277/946 (0.293), Lite 542 (0.573), Pro 630 (0.666); some m
 Cost per correct (train): Micro $0.000147, Lite $0.000129, Pro $0.00148. Lite is cheaper per correct than Micro on the dev matrix.
 Pilot vs dev: Micro 0.447 on the 47-question pilot vs ~0.30 on dev, so the pilot overstated Micro; small samples mislead.
 Bedrock est. spend for the day: about $1.67 (pilot runs $0.053 + phase B $1.62). Estimates only; reconcile with billing on or after 2026-12-20.
+
+## 2026-12-19 | REVIEW 03 | Done; gaps G1-G5 open
+Checks: full suite 78 OK; 03 tests via discover OK (running `tests.test_live_bench` by module name fails only on the `_support` import path). Journals: intents = attempts = tasks in all three runs (141 / 2,838 / 1,446), so no uncertain calls. responses.jsonl not tracked in Git. Prompts carry no IDs or labels.
+Met: 03-A, 03-B, 03-C, 03-D, 03-E (dry run prints counts and exposure), 03-F, 03-L2 (via the swap run runs/03-pilot-nova).
+Gaps:
+- G1 (medium) 03-L3: no explicit record that Manisha reviewed the pilot report before phase B; the approval message did not mention it.
+- G2 (medium) spec drift: the swap entry still says "proposed"; evidence paths name runs/03-pilot (the Claude-blocked run), not runs/03-pilot-nova and runs/03-dev-*.
+- G3 (low) 03-L1 partial: account alias is denied by an SCP (recorded); availability was checked with get-foundation-model-availability instead of list-foundation-models. The dry run does not print the alias as the design says.
+- G4 (low) two manual 5-token Claude probes via the AWS CLI were outside the journal (both denied, zero tokens).
+- G5 (low) report.md commits gold answers and response excerpts for up to 30 pilot items; public FinQA, but raw-data policy says keep raw text out of Git.
+Pending by design: 03-L4 billing reconciliation on or after 2026-12-20.
