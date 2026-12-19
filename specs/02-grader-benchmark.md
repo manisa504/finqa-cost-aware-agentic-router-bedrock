@@ -71,3 +71,4 @@ Tests per ID → grader.py → exclusions → prompt.py → providers.py (interf
 
 ## Change log
 - 2026-12-19: drafted.
+- 2026-12-19: decision 2 made: accept both percent scales (93.5 and 0.935), report strict-scale accuracy as a secondary metric. In train+validation, 22 of 894 percent golds are under 1%, where the two scales could collide. Decisions 1 and 3 still open.
