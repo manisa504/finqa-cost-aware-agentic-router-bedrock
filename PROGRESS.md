@@ -6,8 +6,8 @@
 - AWS: nothing provisioned, no paid calls made.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
-- Milestone 03: phase A and phase B **done** (all-Nova swap; Claude blocked, deferred). Dev matrix: 1,428 questions x 3 models, est. $1.62 of $5. Remaining: 03-L4 billing reconciliation on or after 2026-12-20, then REVIEW 03.
-- Next prompt: `REVIEW 03` (and on/after 2026-12-20: `Reconcile 03 billing`).
+- Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
+- Next prompt: `Reconcile 03 billing` (on or after 2026-12-20), or `SPEC 04`.
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -124,3 +124,11 @@ Gaps:
 - G4 (low) two manual 5-token Claude probes via the AWS CLI were outside the journal (both denied, zero tokens).
 - G5 (low) report.md commits gold answers and response excerpts for up to 30 pilot items; public FinQA, but raw-data policy says keep raw text out of Git.
 Pending by design: 03-L4 billing reconciliation on or after 2026-12-20.
+
+## 2026-12-19 | REVIEW 03 gap fixes | Done
+G1: Manisha confirmed she reviewed the pilot report (runs/03-pilot-nova/report.md) before phase B; 03-L3 met.
+G2: spec 03 swap marked accepted; evidence paths point to runs/03-pilot-nova and runs/03-dev-*; phase B approval logged.
+G3: spec now takes the alias from the preflight (SCP-denied, recorded) and names get-foundation-model-availability; the dry run stays AWS-free.
+G4: the two manual Claude probes are disclosed in the spec; 03-L2 covers harness calls.
+G5: committed report.md drops gold answers and response text; full version in git-ignored report_local.md. The earlier commit e47c598 still holds the old version in history (not rewritten).
+Suite: 78 OK.

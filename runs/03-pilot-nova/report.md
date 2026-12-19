@@ -32,50 +32,50 @@ Claude Haiku 5.5 / Sonnet 5.5 were the planned balanced and premium tiers; both 
 
 ## Wrong or invalid responses (up to 10 per model, for review)
 
-Gold is shown for review only; it is never sent to a model or used as a router feature. Responses are truncated to 220 characters.
+Failure list without gold answers or response text, to keep raw data out of Git. The full version (gold and response excerpts) is in report_local.md, which is git-ignored and was reviewed by Manisha on 2026-12-19.
 
 ### us.amazon.nova-micro-v1:0
 
-| Task | Outcome | Parsed | Unit | Gold | Response (truncated) |
-|---|---|---|---|---|---|
-| AAPL/2012/page_38.pdf-2 | wrong | 28300000000 | number | 28.3 | {"answer": 28300000000,"unit":"number"} |
-| AES/2015/page_117.pdf-4 | wrong | 21.32 | percent | 19% | {"answer": 21.32, "unit": "percent"} |
-| APTV/2014/page_46.pdf-4 | wrong | 8.5 | percent | 8.53% | {"answer":8.5,"unit":"percent"} |
-| APTV/2018/page_36.pdf-1 | wrong | 15.47 | percent | -19.53% | {"answer": 15.47, "unit": "percent"} |
-| BDX/2018/page_82.pdf-4 | wrong | 363 | number | 388 | {"answer": 363, "unit": "number"} |
-| BLK/2016/page_35.pdf-4 | wrong | 10.6 | percent | 5.0% | {"answer": 10.6, "unit": "percent"} |
-| CB/2008/page_144.pdf-3 | wrong | 1444 | number | 14448.7 | {"answer": 1444, "unit": "number"} |
-| CB/2008/page_216.pdf-2 | wrong | -32.55 | percent | -30.2% | {"answer": -32.55, "unit": "percent"} |
-| ETR/2004/page_261.pdf-2 | wrong | 2.1 | number | 1.2 | {"answer": 2.1, "unit": "number"} |
-| ETR/2004/page_86.pdf-2 | wrong | 142673 | number | 742.7 | {"answer":142673,"unit":"number"} |
+| Task | Outcome | Parsed | Unit |
+|---|---|---|---|
+| AAPL/2012/page_38.pdf-2 | wrong | 28300000000 | number |
+| AES/2015/page_117.pdf-4 | wrong | 21.32 | percent |
+| APTV/2014/page_46.pdf-4 | wrong | 8.5 | percent |
+| APTV/2018/page_36.pdf-1 | wrong | 15.47 | percent |
+| BDX/2018/page_82.pdf-4 | wrong | 363 | number |
+| BLK/2016/page_35.pdf-4 | wrong | 10.6 | percent |
+| CB/2008/page_144.pdf-3 | wrong | 1444 | number |
+| CB/2008/page_216.pdf-2 | wrong | -32.55 | percent |
+| ETR/2004/page_261.pdf-2 | wrong | 2.1 | number |
+| ETR/2004/page_86.pdf-2 | wrong | 142673 | number |
 
 ### us.amazon.nova-lite-v1:0
 
-| Task | Outcome | Parsed | Unit | Gold | Response (truncated) |
-|---|---|---|---|---|---|
-| AAPL/2012/page_38.pdf-2 | wrong | 51.7 | percent | 28.3 | {"answer": 51.7, "unit": "percent"} |
-| AMT/2005/page_56.pdf-1 | wrong | 35.7 | number | 35.6 | {"answer": 35.7, "unit": "number"} |
-| APTV/2018/page_36.pdf-1 | wrong | 19.53 | percent | -19.53% | {"answer": 19.53, "unit": "percent"} |
-| BDX/2018/page_82.pdf-4 | wrong | 488 | number | 388 | {"answer": 488, "unit": "number"} |
-| BLK/2016/page_35.pdf-4 | wrong | 4.9 | percent | 5.0% | {"answer": 4.9, "unit": "percent"} |
-| CB/2008/page_144.pdf-3 | wrong | 14447 | number | 14448.7 | {"answer": 14447, "unit": "number"} |
-| ETR/2004/page_86.pdf-2 | wrong | 1023827 | number | 742.7 | {"answer": 1023827, "unit": "number"} |
-| EW/2014/page_68.pdf-1 | wrong | 23.7 | number | -23.7 | {"answer": 23.7, "unit": "number"} |
-| GIS/2019/page_53.pdf-1 | wrong | -2.5 | number | -4.5 | {"answer": -2.5, "unit": "number"} |
-| GPN/2010/page_41.pdf-1 | wrong | 0.933 | ratio | 92.6% | {"answer": 0.933, "unit": "ratio"} |
+| Task | Outcome | Parsed | Unit |
+|---|---|---|---|
+| AAPL/2012/page_38.pdf-2 | wrong | 51.7 | percent |
+| AMT/2005/page_56.pdf-1 | wrong | 35.7 | number |
+| APTV/2018/page_36.pdf-1 | wrong | 19.53 | percent |
+| BDX/2018/page_82.pdf-4 | wrong | 488 | number |
+| BLK/2016/page_35.pdf-4 | wrong | 4.9 | percent |
+| CB/2008/page_144.pdf-3 | wrong | 14447 | number |
+| ETR/2004/page_86.pdf-2 | wrong | 1023827 | number |
+| EW/2014/page_68.pdf-1 | wrong | 23.7 | number |
+| GIS/2019/page_53.pdf-1 | wrong | -2.5 | number |
+| GPN/2010/page_41.pdf-1 | wrong | 0.933 | ratio |
 
 ### us.amazon.nova-pro-v1:0
 
-| Task | Outcome | Parsed | Unit | Gold | Response (truncated) |
-|---|---|---|---|---|---|
-| AMT/2005/page_56.pdf-1 | wrong | 35.7 | number | 35.6 | {"answer": 35.7, "unit": "number"} |
-| APTV/2018/page_36.pdf-1 | wrong | 10.33 | percent | -19.53% | {"answer": 10.33, "unit": "percent"} |
-| BLK/2016/page_35.pdf-4 | wrong | 5.5 | percent | 5.0% | {"answer": 5.5, "unit": "percent"} |
-| ETR/2004/page_160.pdf-2 | wrong | 14.14 | percent | 17.8% | {"answer": 14.14, "unit": "percent"} |
-| ETR/2004/page_86.pdf-2 | wrong | 742733 | number | 742.7 | {"answer": 742733, "unit": "number"} |
-| GPN/2015/page_83.pdf-1 | wrong | 28 | number | -172 | {"answer": 28, "unit": "number"} |
-| INTC/2013/page_86.pdf-2 | wrong | -29 | number | -31 | {"answer": -29, "unit": "number"} |
-| LMT/2010/page_39.pdf-1 | abstain | None | percent | -5.3% | {"answer": null, "unit": "percent"} |
-| MAS/2018/page_60.pdf-1 | wrong | 271 | number | 273 | {"answer": 271, "unit": "number"} |
-| MMM/2005/page_36.pdf-1 | wrong | 24.6 | percent | 25.45% | {"answer": 24.6, "unit": "percent"} |
+| Task | Outcome | Parsed | Unit |
+|---|---|---|---|
+| AMT/2005/page_56.pdf-1 | wrong | 35.7 | number |
+| APTV/2018/page_36.pdf-1 | wrong | 10.33 | percent |
+| BLK/2016/page_35.pdf-4 | wrong | 5.5 | percent |
+| ETR/2004/page_160.pdf-2 | wrong | 14.14 | percent |
+| ETR/2004/page_86.pdf-2 | wrong | 742733 | number |
+| GPN/2015/page_83.pdf-1 | wrong | 28 | number |
+| INTC/2013/page_86.pdf-2 | wrong | -29 | number |
+| LMT/2010/page_39.pdf-1 | abstain | None | percent |
+| MAS/2018/page_60.pdf-1 | wrong | 271 | number |
+| MMM/2005/page_36.pdf-1 | wrong | 24.6 | percent |
 

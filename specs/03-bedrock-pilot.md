@@ -51,7 +51,7 @@ Manisha approves it before any call. A model missing from the snapshot → stop 
 - Response text goes to `responses.jsonl`, which is not in Git, for failure review.
 
 **Dry run.** `--dry-run` makes no calls and prints:
-- the account alias, region and model IDs
+- the profile, region and model IDs (the account alias and model availability come from the read-only preflight, runs/03/preflight.json; the dry run itself makes no AWS calls)
 - the price snapshot
 - the number of calls
 - the maximum exposure per model and in total, against the ceiling
@@ -94,9 +94,9 @@ Assumed per million tokens:
 **Live checks** (need approval; a mock cannot satisfy them):
 | ID | Then | Evidence |
 |---|---|---|
-| 03-L1 | Read-only checks: account alias, region, and model/profile IDs confirmed in the account (sts, iam list-account-aliases, list-foundation-models, list-inference-profiles) | runs/03/preflight.json |
-| 03-L2 | Phase A complete within the ceiling; 141 (task, model) rows; every call journaled | runs/03-pilot/run.json |
-| 03-L3 | Pilot failure report reviewed by Manisha before phase B | runs/03-pilot/report.md |
+| 03-L1 | Read-only checks: caller identity, account alias (or the reason it is unavailable), region, and model/profile IDs confirmed in the account (sts, iam list-account-aliases, list-inference-profiles, get-foundation-model-availability) | runs/03/preflight.json |
+| 03-L2 | Phase A complete within the ceiling; 141 (task, model) rows; every harness call journaled | runs/03-pilot-nova/run.json (Claude attempt: runs/03-pilot) |
+| 03-L3 | Pilot failure report reviewed by Manisha before phase B | runs/03-pilot-nova/report.md; review recorded in PROGRESS.md |
 | 03-L4 | Estimated cost vs. Cost Explorer, recorded separately ≥ 24 h later | PROGRESS.md |
 
 ## Ordered tasks
@@ -115,4 +115,6 @@ Assumed per million tokens:
 ## Change log
 - 2026-12-19: drafted.
 - 2026-12-19: accepted. Decisions: profile `research`, region us-east-2 with `us.` inference profiles; models Nova Micro / latest Claude Haiku / latest Claude Sonnet (IDs pinned at preflight); phase A ceiling $5. Phase B needs separate approval.
-- 2026-12-19 (proposed, awaiting approval): Claude Haiku 5.5 and Sonnet 5.5 return AccessDenied "not available for this account" despite the use-case form and accepted agreements. Temporary swap, Claude deferred: economy `us.amazon.nova-micro-v1:0`, balanced `us.amazon.nova-lite-v1:0`, premium `us.amazon.nova-pro-v1:0` (all first-party, no Marketplace agreement). Prices: data/pricing/bedrock_us-east-2_2026-12-19_v2.json. Fresh run dir runs/03-pilot-nova (all three models in one experiment). Dry run: max exposure $0.49, ceiling $5 unchanged. Limitation: one model family, so the quality spread may be narrower than with Claude.
+- 2026-12-19 (accepted by Manisha, "Approve Nova pilot"): Claude Haiku 5.5 and Sonnet 5.5 return AccessDenied "not available for this account" despite the use-case form and accepted agreements. Temporary swap, Claude deferred: economy `us.amazon.nova-micro-v1:0`, balanced `us.amazon.nova-lite-v1:0`, premium `us.amazon.nova-pro-v1:0` (all first-party, no Marketplace agreement). Prices: data/pricing/bedrock_us-east-2_2026-12-19_v2.json. Fresh run dir runs/03-pilot-nova (all three models in one experiment). Dry run: max exposure $0.49, ceiling $5 unchanged. Limitation: one model family, so the quality spread may be narrower than with Claude.
+- 2026-12-19: phase B approved (Nova Micro/Lite/Pro, train + validation, total ceiling $5) and run: runs/03-dev-train, runs/03-dev-validation. No pilot rows were reused: the pilot is a separate split from train and validation.
+- 2026-12-19 (REVIEW 03 fixes): the alias comes from the preflight, where it is denied by an organization SCP; the dry run makes no AWS calls. Model access is checked with get-foundation-model-availability. Two manual 5-token Claude probes via the AWS CLI (both AccessDenied, zero tokens) ran outside the harness journal; 03-L2 covers harness calls. The committed pilot report omits gold answers and response text; the full version is git-ignored.
