@@ -95,3 +95,4 @@ First attempt failed before any call: boto3 needs botocore[crt] for `aws login` 
 Run: runs/03-pilot (experiment c22a54f129e5b5ea), status complete, 141 calls, est. spend $0.00198. Nova Micro: 22 correct / 24 wrong / 1 abstain of 47. Haiku 5.5 and Sonnet 5.5: 47/47 access_denied each (not retried, zero tokens).
 One manual 5-token Converse to Haiku 5.5 reproduced: AccessDeniedException "anthropic.claude-haiku-5-5 is not available for this account", although the agreement shows AVAILABLE and the use-case form is on file.
 Claude rows in runs/03-pilot are final; a Claude retry needs a new run dir (e.g. runs/03-pilot-claude).
+Retry at 14:44 PST (~20 min after agreements became AVAILABLE): 5-token Converse to haiku-5-5 and sonnet-5-5 still AccessDeniedException "not available for this account". No Claude pilot run. Not billed.
