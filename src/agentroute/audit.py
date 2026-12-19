@@ -20,9 +20,10 @@ from .outputs import OutputError, write_dir
 from .review import answers_disagree, classify_answer, rounding_explains
 from .schema import InputError, load_records, record_errors
 
-RULES_VERSION = '01.1'
+RULES_VERSION = '01.2'
 TARGETS = {'heldout': 500, 'validation': 500, 'train': 1000}
 PILOT = 50
+GROUP_CAP = 20  # max questions one company-year may contribute to a split (spec 02 decision 1)
 DEVELOPMENT_FILES = ('train.json', 'dev.json')
 HELDOUT_FILE = 'test.json'
 FILE_ORDER = ('train.json', 'dev.json', 'test.json', 'private_test.json')
@@ -206,8 +207,8 @@ def profile(datasets, pool_files, entries):
     }
 
 
-def _take(ids_by_group, rng, target, label):
-    """Whole shuffled groups until the target is reached, then an exact sample."""
+def _take(ids_by_group, rng, target, label, cap):
+    """Shuffled groups (at most `cap` questions each) until the target is reached, then an exact sample."""
     order = sorted(ids_by_group)
     rng.shuffle(order)
     chosen, pool = [], []
@@ -215,13 +216,14 @@ def _take(ids_by_group, rng, target, label):
         if len(pool) >= target:
             break
         chosen.append(group)
-        pool.extend(ids_by_group[group])
+        ids = sorted(ids_by_group[group])
+        pool.extend(ids if len(ids) <= cap else rng.sample(ids, cap))
     if len(pool) < target:
         raise AuditError(f'{label}: need {target} clean questions, only {len(pool)} available')
     return set(chosen), sorted(rng.sample(sorted(pool), target))
 
 
-def build_splits(datasets, pool_files, entries, seed, targets, pilot):
+def build_splits(datasets, pool_files, entries, seed, targets, pilot, cap):
     excluded_rows = {e['row_key'] for e in entries}
     clean = defaultdict(lambda: defaultdict(list))  # file -> group -> ids
     for name in pool_files:
@@ -230,7 +232,7 @@ def build_splits(datasets, pool_files, entries, seed, targets, pilot):
                 clean[name][group_key(rec['filename'])].append(rec['id'])
 
     heldout_groups, heldout = _take(clean[HELDOUT_FILE], random.Random(f'{seed}:heldout'),
-                                    targets['heldout'], 'heldout')
+                                    targets['heldout'], 'heldout', cap)
     development = defaultdict(list)
     in_heldout_groups = 0
     for name in DEVELOPMENT_FILES:
@@ -240,9 +242,9 @@ def build_splits(datasets, pool_files, entries, seed, targets, pilot):
             else:
                 development[group].extend(ids)
     validation_groups, validation = _take(development, random.Random(f'{seed}:validation'),
-                                          targets['validation'], 'validation')
+                                          targets['validation'], 'validation', cap)
     remaining = {g: ids for g, ids in development.items() if g not in validation_groups}
-    _, train = _take(remaining, random.Random(f'{seed}:train'), targets['train'], 'train')
+    _, train = _take(remaining, random.Random(f'{seed}:train'), targets['train'], 'train', cap)
     if pilot > len(train):
         raise AuditError(f'pilot: need {pilot} questions, train has {len(train)}')
     pilot_ids = sorted(random.Random(f'{seed}:pilot').sample(train, pilot))
@@ -264,7 +266,7 @@ def _dumps(obj):
     return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + '\n').encode('utf-8')
 
 
-def run_audit(data_dir, seed, targets=TARGETS, pilot=PILOT):
+def run_audit(data_dir, seed, targets=TARGETS, pilot=PILOT, group_cap=GROUP_CAP):
     """Pure audit from a data directory to {output name: bytes}. Raises AuditError."""
     datasets, source = load_verified(data_dir)
     pool_files = [n for n in datasets if n in (*DEVELOPMENT_FILES, HELDOUT_FILE)]
@@ -274,13 +276,16 @@ def run_audit(data_dir, seed, targets=TARGETS, pilot=PILOT):
                           for n in unlabeled])
     entries = quarantine(datasets, pool_files)
     audit = profile(datasets, pool_files, entries)
-    splits, exclusions = build_splits(datasets, pool_files, entries, seed, targets, pilot)
+    if group_cap < 1:
+        raise AuditError('group_cap must be positive')
+    splits, exclusions = build_splits(datasets, pool_files, entries, seed, targets, pilot, group_cap)
     manifest = {
         'rules_version': RULES_VERSION,
         'seed': seed,
         'source_commit': source['commit'],
         'source_sha256': source['sha256'],
         'group_key': GROUP_KEY_DOC,
+        'group_cap': group_cap,
         'targets': dict(targets, pilot=pilot),
         'counts': {name: len(ids) for name, ids in splits.items()},
         'exclusions': exclusions,
@@ -303,13 +308,14 @@ def main(argv=None):
     parser.add_argument('--validation', type=int, default=TARGETS['validation'])
     parser.add_argument('--train', type=int, default=TARGETS['train'])
     parser.add_argument('--pilot', type=int, default=PILOT)
+    parser.add_argument('--group-cap', type=int, default=GROUP_CAP)
     args = parser.parse_args(argv)
     targets = {'heldout': args.heldout, 'validation': args.validation, 'train': args.train}
     if min(*targets.values(), args.pilot) < 1:
         parser.error('targets and pilot must be positive')
 
     try:
-        files = run_audit(args.data, args.seed, targets, args.pilot)
+        files = run_audit(args.data, args.seed, targets, args.pilot, args.group_cap)
         write_dir(args.out, files)
     except AuditError as exc:
         for line in exc.errors[:20]:

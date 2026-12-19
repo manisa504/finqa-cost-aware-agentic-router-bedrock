@@ -24,7 +24,8 @@ Rebuild from nothing: `unzip -oqj data/raw/FinQA-main.zip 'FinQA-main/dataset/*.
 
 ## Splits (milestone 01)
 `.venv/bin/python -m src.agentroute.audit --data data/finqa --out data/splits --seed 20261219`
-- Locked: train 1,000 / validation 500 / held-out 500 (official test only) / pilot 50 (from train). No company-year appears in more than one of these.
+- Locked: train 1,000 / validation 500 / held-out 500 (official test only) / pilot 50 (from train). No company-year appears in more than one of these, and each contributes at most 20 questions to a split (re-locked 2026-12-19, rules 01.2).
+- Grader exclusions (`data/grading/grader_exclusions.json`, by rule from labels only): train 54, validation 18, held-out 23. See docs/02-grader.md.
 - Quarantined 598 records (`data/splits/quarantine.jsonl`, with reasons): 74 empty answers, 456 answer mismatches beyond rounding, 73 duplicate questions on the same page. Some records hit two rules.
 - Excluded: all 919 private_test records; 1,283 clean train/dev questions that share a company-year with the held-out groups.
 - `data/splits/` is in Git and holds IDs, counts and hashes only.

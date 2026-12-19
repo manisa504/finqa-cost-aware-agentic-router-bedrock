@@ -29,6 +29,12 @@ def check_invariants(test, manifest, sources, targets, pilot, quarantined):
     test.assertEqual(len(used), sum(targets.values()))
     for name, ids in s.items():
         test.assertEqual(ids, sorted(ids), name)
+    cap = manifest['group_cap']
+    for name in ('train', 'validation', 'heldout'):
+        per_group = {}
+        for i in s[name]:
+            per_group[sources[i][1]] = per_group.get(sources[i][1], 0) + 1
+        test.assertLessEqual(max(per_group.values()), cap, name)
 
 
 def sources_of(files):
@@ -67,6 +73,16 @@ class SplitTests(unittest.TestCase):
         # private_test shares 726 IDs with test; those may appear only as official test records
         self.assertFalse((used - set(manifest['splits']['heldout'])) & private)
 
+    def test_group_cap(self):
+        """02-F: no company-year contributes more than group_cap questions to a split."""
+        files = split_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            data = write_dataset(Path(tmp) / 'd', files)
+            out = run_audit(data, seed=1, targets=SMALL_TARGETS, pilot=SMALL_PILOT, group_cap=2)
+        manifest = json.loads(out['split_manifest.json'])
+        self.assertEqual(manifest['group_cap'], 2)
+        check_invariants(self, manifest, sources_of(files), SMALL_TARGETS, SMALL_PILOT, set())
+
     def test_insufficient_data(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = write_dataset(Path(tmp) / 'd', split_fixture())
@@ -95,7 +111,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(m['seed'], 7)
         self.assertEqual(m['source_commit'], 'abc123')
         self.assertEqual(set(m['source_sha256']), set(files))
-        self.assertIn('rules_version', m)
+        self.assertEqual(m['rules_version'], '01.2')
+        self.assertEqual(m['group_cap'], 20)
         self.assertEqual(m['group_key'], 'COMPANY/YYYY from filename COMPANY/YYYY/page_N.pdf')
         self.assertEqual(m['targets'], dict(SMALL_TARGETS, pilot=SMALL_PILOT))
         self.assertIn('quarantined', m['exclusions'])

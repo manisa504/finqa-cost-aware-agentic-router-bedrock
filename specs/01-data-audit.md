@@ -76,3 +76,4 @@ Tests per ID → src/agentroute/audit.py (integrity, profile, quarantine) → sp
 - 2026-12-19: drafted.
 - 2026-12-19: accepted with decisions 1A (held-out from official test only), 2 quarantine Q2, 3 commit data/splits. Targets and pilot size are parameters of the library (CLI uses 1,000/500/500/50) so unit tests can use small fixtures.
 - 2026-12-19 REVIEW 01 fixes: malformed (list-valued) id/filename no longer crash the audit; non-object records are quarantined as Q4 instead of marking the file unlabeled; repeated-ID row keys use true file indices; real-data test asserts private_test is unlabeled. Locked splits unchanged (byte-identical). 40 tests.
+- 2026-12-19 (via spec 02 decision 1): each company-year capped at 20 questions per split; rules version 01.2; splits re-locked. Counts unchanged at 1,000/500/500/50. Largest train group 71 → 20; top-5 train share 26% → 10%.

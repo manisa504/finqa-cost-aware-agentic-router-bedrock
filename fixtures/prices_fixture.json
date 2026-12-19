@@ -1,0 +1,9 @@
+{
+  "label": "FIXTURE - not real pricing. For offline tests of the cost arithmetic only.",
+  "currency": "USD",
+  "models": {
+    "fake-economy": {"input_per_million": "0.10", "output_per_million": "0.40"},
+    "fake-balanced": {"input_per_million": "1.00", "output_per_million": "4.00"},
+    "fake-premium": {"input_per_million": "3.00", "output_per_million": "15.00"}
+  }
+}

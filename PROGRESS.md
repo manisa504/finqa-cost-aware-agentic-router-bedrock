@@ -4,9 +4,9 @@
 - Milestone 00: **done** (reviewed, gaps G1, G3 and G4 fixed), 22 tests green.
 - Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream.
 - AWS: nothing provisioned, no paid calls made.
-- Milestone 01: **done** (reviewed, gaps fixed), 40 tests green. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50).
-- Milestone 02: SPEC drafted (specs/02-grader-benchmark.md), **awaiting decisions and acceptance**.
-- Next prompt: see the Decisions section in specs/02-grader-benchmark.md
+- Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
+- Milestone 02: built, 58 tests green, **REVIEW 02 pending**.
+- Next prompt: `REVIEW 02.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -57,3 +57,12 @@ Next prompt: REVIEW 01.
 ## 2026-12-19 | REVIEW 01 + gap fixes | Done
 Review: a fresh clone reproduces data/splits byte for byte, and the suite passes. Probes: a list-valued id/filename crashed the audit with a traceback (G1, medium); a non-object train record was misreported as an unlabeled file (G2, low); the real-data test did not assert private_test unlabeled (G3, low). All fixed test-first (3 new checks failed before the fix). 40 tests OK on 3.12 and 3.11; locked splits unchanged.
 Design concern raised as a decision for 02: train concentration (largest company-year contributes 71 of 1,000; top 5 groups 26%). Held-out is spread across 125 groups, max 18.
+
+## 2026-12-19 | BUILD 02 | Done, REVIEW 02 pending
+Decisions: 1 cap 20 per company-year (splits re-locked, rules 01.2); 2 the model declares a unit, both scales accepted only as a fallback, strict accuracy and format compliance reported; 3 half-unit tolerance.
+Files: src/agentroute/{grader,exclusions,prompt,providers,bench}.py; audit.py cap; fixtures/{prices_fixture,fake_script_demo}.json; data/grading/grader_exclusions.json; docs/02-grader.md.
+Tests: 18 new (test_grader, test_exclusions, test_prompt, test_bench, cap). The exclusions, prompt and bench tests failed before implementation. The grader tests were written before the code but not run red first. 58 tests OK on 3.12.13 and 3.11.5.
+Results: splits re-locked at 1,000/500/500/50; largest train group 71 → 20. Grader exclusions: train 54, validation 18, held-out 23. Demo bench on the pilot (fake provider, always abstains, FIXTURE prices): 47 tasks run (3 excluded) × 2 models = 94 calls; deterministic (cmp identical); held-out refused with exit 1.
+Bug found by the demo and fixed test-first: the prescribed abstain JSON was counted as non-compliant.
+Correction: earlier notes called PNC "3044%" a likely lost decimal point. It is consistent (36197/1189 = 30.44 as a ratio = 3,044%), and the grader treats it as valid.
+Next prompt: REVIEW 02.

@@ -1,0 +1,4 @@
+{
+  "note": "FIXTURE - the fake provider always abstains. Demonstrates the harness mechanics only; not model performance.",
+  "default": {"text": "{\"answer\": null, \"unit\": \"none\"}", "input_tokens": 1500, "output_tokens": 20, "latency_ms": 800, "stop_reason": "end_turn", "error_type": null}
+}

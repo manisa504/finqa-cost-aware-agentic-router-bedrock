@@ -5,7 +5,8 @@ AgentRoute learns which foundation model on Amazon Bedrock is the cheapest one a
 
 ## Status (2026-12-19)
 - **Milestone 00 (offline preparation):** done.
-- **Milestone 01 (data audit and splits):** built, review pending. Splits locked in `data/splits/`.
+- **Milestone 01 (data audit and splits):** done. Splits locked in `data/splits/`.
+- **Milestone 02 (grader and offline benchmark):** built, review pending. Rules in `docs/02-grader.md`.
 - **Data:** full official FinQA splits are in place and verified against upstream. See `data/DATA_STATUS.md`.
 - **Results:** none yet. No model results, AWS resources or benchmark numbers exist, and no synthetic results are shown as real.
 
