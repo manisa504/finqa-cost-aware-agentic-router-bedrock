@@ -1,0 +1,61 @@
+"""08-G: handoff docs exist, and their key numbers equal what the committed run files say."""
+import unittest
+
+from _support import ROOT
+from src.agentroute import dashboard_data as dd
+
+DOCS = {name: ROOT / path for name, path in {
+    'readme': 'README.md', 'card': 'docs/MODEL_CARD.md', 'reproduce': 'docs/REPRODUCE.md', 'runbook': 'docs/RUNBOOK.md'}.items()}
+
+
+class HandoffDocTests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = {k: p.read_text(encoding='utf-8') for k, p in DOCS.items()}
+        cls.d = dd.load_all(ROOT)
+
+    def expect(self, doc, *strings):
+        for s in strings:
+            with self.subTest(doc=doc, value=s):
+                self.assertIn(s, self.text[doc])
+
+    def test_gate_numbers(self):
+        g = self.d['gates']['value']
+        lo, hi = g['G1']['reduction_ci']
+        g1 = [f"{g['G1']['reduction']:.1%}", f'{lo:.1%}', f'{hi:.1%}']
+        g2 = [f"{abs(g['G2']['difference']) * 100:.2f} pp", f"{abs(g['G2']['ci'][0]) * 100:.2f}"]
+        g3 = [f"{g['G3']['policy_p95_ms']:,.0f} ms", f"{g['G3']['premium_p95_ms']} ms"]
+        for doc in ('readme', 'card'):
+            self.expect(doc, *g1, *g2, *g3)
+        self.expect('card', str(g['G2']['policy_accuracy']), str(g['G2']['premium_accuracy']))
+
+    def test_model_and_live_numbers(self):
+        acc = {(r['split'], r['model'].split('.')[-1].split('-v1')[0]): r['accuracy']
+               for r in dd.model_summary(self.d['tasks']['value'])}
+        held = [f"{acc[('heldout', m)]:.3f}" for m in ('nova-micro', 'nova-lite', 'nova-pro')]
+        self.expect('readme', *held)
+        self.expect('card', *held, *[f"{acc[('validation', m)]:.3f}" for m in ('nova-micro', 'nova-lite', 'nova-pro')])
+        live = self.d['live']['value']
+        pro, lite = live['final_models']['us.amazon.nova-pro-v1:0'], live['final_models']['us.amazon.nova-lite-v1:0']
+        self.expect('readme', f'{pro} of {live["n"]}', f'{lite} to Lite')
+        self.expect('card', f"{live['statuses']['answered']} answered", f"{live['statuses']['abstained']} abstained")
+        self.expect('readme', f"${float(self.d['spend']['value']['total_usd']):.2f}")
+        chosen = self.d['selection']['value']['chosen']
+        self.expect('card', f"{chosen['accuracy']:.3f}", f"{chosen['vs_premium']['cost_ratio']:.3f}")
+
+    def test_calibration_numbers(self):
+        for info in self.d['calibration']['value'].values():
+            self.expect('card', f"{info['learner_metrics']['brier_fold_mean']:.4f}", f"{info['baseline']['brier']:.4f}")
+
+    def test_not_executed_and_honesty(self):
+        for word in ('Claude', 'SageMaker', 'Production', 'SEC', 'Billing reconciliation'):
+            self.expect('card', word)
+        self.expect('readme', 'negative result', 'pending')
+        self.expect('card', 'Limitations', '**Not intended**')
+        self.expect('runbook', 'torn down', 'teardown', 'blocked')
+        self.expect('reproduce', 'fresh_check.sh', 'skip', 'approval')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>AgentRoute summary</title><style>body{font-family:system-ui;margin:1rem;max-width:56rem}table{border-collapse:collapse;margin:.5rem 0}td,th{border:1px solid #ccc;padding:.25rem .5rem;text-align:right}th:first-child,td:first-child{text-align:left}.k{color:#666;font-size:.85em}</style></head><body><h1>AgentRoute: cost-aware routing for financial QA</h1>
+<h2>Held-out verdict: FAILED</h2><p class="k">G1 and G2 from the paired replay; G3 from measured latency</p><table><tr><th>Gate</th><th>Result</th><th>Value</th><th>95% CI</th></tr>
+<tr><td>G1 cost per success ≥30% lower (replayed)</td><td>FAIL</td><td>2.11%</td><td>[0.009437, 0.034648]</td></tr>
+<tr><td>G2 accuracy within −2 pp (replayed)</td><td>PASS</td><td>-0.0021</td><td>[-0.0065079459, 0.0]</td></tr>
+<tr><td>G3 p95 ≤ 1.2× premium (measured)</td><td>FAIL</td><td>3044.0 vs 840 ms</td><td>-</td></tr></table>
+<h2>Single models (measured matrix)</h2><table><tr><th>Split / model</th><th>n</th><th>Accuracy</th><th>Cost per correct (estimated USD)</th><th>p95 ms</th></tr>
+<tr><td>heldout / nova-lite</td><td>477</td><td>0.541</td><td>0.000136153</td><td>610</td></tr>
+<tr><td>heldout / nova-micro</td><td>477</td><td>0.289</td><td>0.000148199</td><td>721</td></tr>
+<tr><td>heldout / nova-pro</td><td>477</td><td>0.673</td><td>0.001456050</td><td>843</td></tr>
+<tr><td>train / nova-lite</td><td>946</td><td>0.573</td><td>0.000128652</td><td>953</td></tr>
+<tr><td>train / nova-micro</td><td>946</td><td>0.293</td><td>0.000146589</td><td>1015</td></tr>
+<tr><td>train / nova-pro</td><td>946</td><td>0.666</td><td>0.001476262</td><td>1013</td></tr>
+<tr><td>validation / nova-lite</td><td>482</td><td>0.527</td><td>0.000153195</td><td>871</td></tr>
+<tr><td>validation / nova-micro</td><td>482</td><td>0.303</td><td>0.000155146</td><td>1020</td></tr>
+<tr><td>validation / nova-pro</td><td>482</td><td>0.697</td><td>0.001542552</td><td>1010</td></tr>
+</table>
+<h2>Live frozen policy on held-out (measured)</h2><p>317/477 correct; statuses {&#x27;abstained&#x27;: 11, &#x27;answered&#x27;: 466}; routed to {&#x27;nova-pro&#x27;: 463, &#x27;nova-lite&#x27;: 14}; p50/p95 591.8/3048.7 ms; 93 requests over 2 s.</p>
+<h2>Spend</h2><p>Total estimated $2.663424900000 (estimated from tokens at list price). Billing: pending.</p>
+<h2>Not executed</h2><ul><li><b>Claude Haiku/Sonnet 5.5 on Bedrock</b>: AccessDenied for this account; AWS case 179780868900005 open</li><li><b>SageMaker reproduction (04 phase L)</b>: deferred; needs separate approval</li><li><b>Production deployment</b>: blocked: the 06 held-out verdict failed (G1, G3)</li><li><b>SEC or other non-FinQA evaluation</b>: out of scope; would be a separate study</li><li><b>Billing reconciliation (03, 06, 07)</b>: pending: usage matches logs; billed cost not yet posted</li></ul>
+<p class="k">Generated from committed run files by src/agentroute/dashboard_data.py. Labels: measured = observed in a run; replayed = recomputed from recorded responses; estimated = list-price arithmetic.</p></body></html>

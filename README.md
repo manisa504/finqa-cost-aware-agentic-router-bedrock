@@ -1,35 +1,68 @@
 # AgentRoute — AWS Cost-Aware Agent Router
 Owner: Manisha Shah | Senior Data Scientist / ML Engineer
 
-AgentRoute learns which foundation model on Amazon Bedrock is the cheapest one able to answer a financial question correctly. It routes each question to that model and escalates or abstains when needed. The target metric is cost per correct answer, with no material loss of accuracy.
+AgentRoute asks whether a learned router can send each financial question (FinQA) to the cheapest Amazon Bedrock
+model that answers it correctly, so that cost per correct answer drops without losing quality.
 
-## Status (2026-12-19)
-- **Milestone 00 (offline preparation):** done.
-- **Milestone 01 (data audit and splits):** done. Splits locked in `data/splits/`.
-- **Milestone 02 (grader and offline benchmark):** built, review pending. Rules in `docs/02-grader.md`.
-- **Data:** full official FinQA splits are in place and verified against upstream. See `data/DATA_STATUS.md`.
-- **Results:** none yet. No model results, AWS resources or benchmark numbers exist, and no synthetic results are shown as real.
+## Result: a pre-registered negative result
+On 477 held-out questions, the frozen policy learned(0.75) was compared with always using Amazon Nova Pro, on
+identical recorded responses (paired replay) and in a separate live run.
+
+| Gate (pre-registered) | Needed | Result |
+|---|---|---|
+| G1 cost per correct answer (replayed) | ≥ 30% lower than Pro | **2.1% lower** (95% CI 0.9% to 3.5%): FAIL |
+| G2 accuracy (replayed) | lower 95% bound > −2 pp | **−0.21 pp** (CI −0.65 to 0.00): PASS |
+| G3 p95 latency (measured live) | ≤ 1.2 × Pro | **3,044 ms vs 840 ms**: FAIL |
+
+Why the router saved so little:
+- The success predictors are only weakly informative (Brier slightly below the base-rate baseline).
+- Nova Pro is the only model near the quality bar: held-out accuracy is Micro 0.289, Lite 0.541 and Pro 0.673 (matrix, grader).
+- So the validation-selected policy sends almost everything to Pro: live, 463 of 477 requests went to Pro and 14 to Lite.
+
+The verdict is **failed**. Following the pre-registration, nothing was retuned on held-out.
+
+Details: [docs/MODEL_CARD.md](docs/MODEL_CARD.md) · [runs/06/report.md](runs/06/report.md) ·
+[docs/REPRODUCE.md](docs/REPRODUCE.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [PROGRESS.md](PROGRESS.md)
+
+## What was built
+- **Data:** a leakage-safe FinQA pipeline. Splits are grouped by company-year (train 1,000 / validation 500 / held-out 500). The grader has frozen unit rules.
+- **Benchmark:** a Bedrock harness with budget reservations, an fsynced journal, resume without rebilling, and refusal of uncertain calls.
+- **Models:** per-model success predictors (logistic and boosted trees, grouped CV, Platt calibration). A label-free answer validator. 32 routing policies selected on validation.
+- **Study:** a sealed held-out study with pre-registered gates, a paired company-year bootstrap, and a live run.
+- **AWS staging:** a SAM stack with an IAM-auth async API, Lambda, Step Functions, DynamoDB conditional budget, private S3 and alarms. It was deployed, checked (smoke, security, timeout, alarms, rollback) and torn down. Promotion is blocked because the study failed.
+- **Handoff:** a Streamlit dashboard, a static summary and a three-minute demo, all built from recorded runs.
+
+Estimated Bedrock spend for all experiments is about $2.66 at list price. Billing reconciliation is pending.
 
 ## Quick start
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m src.agentroute.prepare --input data/sample/finqa_dev_preview.json --out build/preview
-.venv/bin/python scripts/inspect_data.py
+uv pip install --python .venv/bin/python -r requirements.txt -r requirements-dashboard.txt
+.venv/bin/python -m unittest discover -s tests                    # offline; no paid calls
+.venv/bin/python -m src.agentroute.demo                           # three-minute demo from recorded runs
+.venv/bin/streamlit run app/dashboard.py                          # dashboard (local)
+.venv/bin/python -m src.agentroute.dashboard_data --out runs/08   # dashboard.json + summary.html
+scripts/fresh_check.sh                                            # fresh-copy check
 ```
-Use `.venv/bin/python`. The system Python on this machine is 3.10, and the project needs 3.11 or newer.
+Use Python 3.11 or newer (`.venv` is 3.12).
 
 ## Layout
 | Path | Purpose |
 |---|---|
-| `CLAUDE.md`, `START_HERE.md` | Working rules and the prompts used to drive milestones |
-| `PROGRESS.md` | Current status and a log of each milestone, with evidence |
-| `specs/` | Roadmap, one spec per milestone, and the spec template |
-| `src/agentroute/` | Library code |
-| `tests/` | Offline tests (stdlib `unittest`) |
-| `docs/` | Milestone walkthroughs, AWS checklist, project blueprint (background) |
-| `data/` | Preview fixture, official FinQA splits (not in Git), provenance |
+| `specs/` | Roadmap and one accepted spec per milestone (00–08) |
+| `PROGRESS.md` | Status and a dated log of every milestone, with commands and results |
+| `src/agentroute/` | Library: data, grader, bench, features, train, validator, policy, replay, study, AWS handlers, deploy, dashboard |
+| `tests/` | Offline unittest suite |
+| `runs/` | Committed run records (attempts, tasks, reports, AWS evidence). Response text stays local |
+| `policies/`, `models/04/` | Frozen policy, held-out seal, predictor metrics and calibration |
+| `infra/template.json` | SAM template (staging only) |
+| `app/dashboard.py` | Streamlit dashboard |
+| `docs/` | Model card, reproduce guide, runbook, milestone walkthroughs |
 
 ## Data rules
-FinQA supplies questions, report context and reference answers. The Bedrock measurements (tokens, latency, correctness, cost) will be produced by this project, not taken from FinQA. Answer fields (`qa.answer`, `qa.exe_ans`, `qa.program`, `qa.gold_inds` and other annotations or retrieval outputs) never enter model prompts or router features. Test labels stay sealed until the held-out study.
+FinQA supplies the questions, report context and reference answers. The Bedrock measurements (tokens, latency,
+correctness, cost) were produced by this project. Answer fields (`qa.answer`, `qa.exe_ans`, `qa.program`,
+`qa.gold_inds`) never enter prompts or router features. The held-out split was sealed until the frozen policy
+unsealed it once (policies/heldout_seal.json).
 
-Source: Chen et al., *FinQA: A Dataset of Numerical Reasoning over Financial Data* (EMNLP 2021), https://github.com/czyssrs/FinQA. The licence is in `data/FINQA_LICENSE.txt`.
+Source: Chen et al., *FinQA: A Dataset of Numerical Reasoning over Financial Data* (EMNLP 2021),
+https://github.com/czyssrs/FinQA. The licence is in `data/FINQA_LICENSE.txt`.

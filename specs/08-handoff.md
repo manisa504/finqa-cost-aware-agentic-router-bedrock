@@ -1,4 +1,4 @@
-# 08 | Dashboard and handoff | Draft
+# 08 | Dashboard and handoff | Accepted
 
 ## User outcome and decision supported
 - A reviewer (hiring manager, DS/MLE peer) can open one dashboard and see what the router cost, how good it was,
@@ -86,7 +86,7 @@ Excluded:
 | 08-A | committed runs | load_all | rows for 03 train/val, 06 matrix and 06 live; counts equal the run.json counts (1,428 x 3 dev; 477 x 3 matrix; 477 live); every metric labelled with a source and a kind | test_dashboard_data (offline) | tests |
 | 08-B | data layer | headline metrics | they equal the committed reports exactly: 06 gates (G1 reduction 0.02106, G2 Δ −0.0021, G3 p95 3044 vs 840 ms), 05 validation selection, 03 per-model accuracy | test_dashboard_data::test_matches_reports | tests |
 | 08-C | a missing or corrupt run file | load_all | "not available" for that section; no zeros; schema mismatch raises | test_dashboard_data::test_missing | tests |
-| 08-D | slices | by unit, evidence type and question length | descriptive only; each slice states n; slices with n < 20 are flagged | test_dashboard_data::test_slices | tests |
+| 08-D | slices | by outcome, declared unit, company-year and models-correct-per-task (coverage) | descriptive only; each slice states n; slices with n < 20 are flagged | test_dashboard_data::test_slices | tests |
 | 08-E | demo | run with and without local response files | three cases (success, abstention, escalation) by the fixed rule; escalation labelled non-frozen; no model or AWS calls (fake guards) | test_demo (offline) | tests |
 | 08-F | Streamlit app | `streamlit run app/dashboard.py` (headless smoke) | every page renders without exceptions (Streamlit AppTest) | test_dashboard_app (skips if Streamlit is absent; required in fresh_check) | tests |
 | 08-G | docs | review | model card, reproduce, runbook, limitations and README exist; every number in them comes from a run file (a test checks the key numbers); the not-executed list covers Claude, SageMaker, prod, SEC data and pending billing | test_docs::test_handoff_docs | tests |
@@ -105,3 +105,4 @@ Excluded:
 
 ## Change log
 - 2026-12-20: drafted.
+- 2026-12-20: accepted with decisions 1-3 as recommended (Streamlit plus a static HTML summary; labelled cascade replay for escalation; fresh check skips the real-data tests and says so). Slices use fields in committed runs only (outcome, declared unit, company-year, coverage); evidence type and question length need raw FinQA, so they are shown only when data/finqa is present.
