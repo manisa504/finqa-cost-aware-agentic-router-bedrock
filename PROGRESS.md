@@ -13,8 +13,8 @@
 - Claude: still AccessDenied ("not available for this account"). AWS case 179780868900005 (Account and billing, Marketplace) opened 2026-12-20; likely Marketplace payment method (check the org payer account).
 - Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
 - Milestone 07: **done and reviewed**, gaps fixed; torn down. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
-- Milestone 08: SPEC drafted (specs/08-handoff.md), **awaiting 3 decisions**. $0, no AWS.
-- Next prompt: `Decisions 1-3 as recommended. Accept spec 08. BUILD 08 only.`
+- Milestone 08: **built**: dashboard (Streamlit and static summary), demo, model card, reproduce, runbook; fresh-copy check PASS. $0.
+- Next prompt: `REVIEW 08`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -327,3 +327,20 @@ Facts used:
 - Streamlit not installed.
 - Raw FinQA and joblib models git-ignored (4 real-data tests skip without the raw files).
 - The frozen policy never escalated on held-out.
+
+## 2026-12-20 | BUILD 08 | Done; awaiting review
+Spec 08 accepted (Streamlit plus static summary; labelled cascade replay for escalation; fresh check skips the real-data tests).
+Code:
+- src/agentroute/dashboard_data.py: committed runs only; every section labelled with source and kind; missing → "not available"; schema mismatch raises.
+- app/dashboard.py: 6 pages.
+- src/agentroute/demo.py: success AES/2002/page_128.pdf-1 (Lite, live); abstention AMT/2007/page_29.pdf-3 (Pro, a range answer); escalation AAPL/2018/page_23.pdf-3 (the micro>lite>pro cascade replayed on validation, labelled not the frozen policy).
+- scripts/fresh_check.sh.
+Docs: README rewritten (the old one said "no results"); docs/MODEL_CARD.md (with limitations and not-executed), docs/REPRODUCE.md, docs/RUNBOOK.md.
+Requirements: requirements-dashboard.txt (streamlit 1.68.0 + 27 more; no existing pin changed).
+Tests: test_dashboard_data, test_demo, test_dashboard_app (AppTest, 6 pages), test_handoff_docs (doc numbers recomputed from run files).
+Results:
+- 173 OK on 3.12. 3.11: OK, skipped 1 (no streamlit there).
+- `dashboard_data --out runs/08` is deterministic.
+- `scripts/fresh_check.sh` at 21a7edc: PASS. Python 3.12.13, 173 OK, 5 skipped (4 real-data, 1 local-text demo), app smoke ran, dashboard.json byte-identical to committed, demo ran. Output in runs/08/fresh_check.txt.
+Slip: while checking REPRODUCE commands I ran `scripts/download_finqa.py --help`. The script takes no flags, so it re-downloaded public FinQA into data/finqa and rewrote data/finqa/manifest.json. All 4 raw files verified byte-identical to the committed sha256; the committed manifest was restored with git checkout. REPRODUCE now warns that the downloader takes no flags.
+Note: held-out single-model accuracy differs slightly between the matrix (grader only; Lite 0.541) and the replay (schema-failed answers abstain; Lite 0.539). The model card states both definitions.
