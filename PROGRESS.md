@@ -9,10 +9,11 @@
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
 - Milestone 04: offline **done and reviewed**, gaps fixed, artifact 04.2. Predictors beat the base rate weakly (AUC 0.57-0.61). Phase L (SageMaker, ≤ $2) needs separate approval.
 - Milestone 05: **done and reviewed**, gaps fixed. Frozen policy learned(0.75): −0.8 pp vs Pro at 0.970 cost (near-negative).
-- 03-L4 billing: usage reconciles to the token; billed cost $0.00 so far (estimated by AWS). Recheck on or after 2026-12-21.
+- 03-L4 / 06-L4 billing: usage reconciles to the token; billed cost $0.00 (estimated) so far; 06 usage not posted yet. Daily recheck scheduled (session-only).
 - Claude: still AccessDenied ("not available for this account").
-- Milestone 06: SPEC drafted (specs/06-heldout-study.md), **awaiting 3 decisions**. Power says the cost gate will almost surely fail. Expected spend ~$1.10, ceilings $3 + $2. Held-out still sealed.
-- Next prompt: `Decisions 1-3 as recommended. Accept spec 06. BUILD 06 only.`
+- Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
+- Milestone 07: SPEC drafted (specs/07-aws-staging.md), **awaiting 3 decisions**. Staging only; promotion blocked by 06. Ceiling $2.
+- Next prompt: `Decisions 1-3 as recommended. Accept spec 07. BUILD 07 only.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -260,3 +261,9 @@ One Cost Explorer query (≈ $0.01), Dec 19-20, by usage type:
 - 2026-12-20 (06): no Nova usage posted yet (Cost Explorer lag).
 Estimates (kept separate): 03 $1.6730 at list price; 06 $0.9792.
 A daily recheck is scheduled (session-only cron, 09:17 local) until 06 usage posts and the cost is non-zero or final.
+
+## 2026-12-20 | SPEC 07 | Drafted; awaiting decisions
+specs/07-aws-staging.md: SAM (JSON template), IAM-auth HTTP API, Submit/Status/Route Lambdas (arm64 zip), Step Functions Standard, DynamoDB ledger and store, private S3, CloudWatch alarms. Staging only: promotion is blocked because 06 failed.
+Acceptance: 07-A to 07-G offline; 07-L1 to 07-L8 live (deploy, smoke, security, timeout and alarms, rollback, teardown, billing).
+Ceiling $2; teardown the same day. Local facts: SAM CLI and cfn-lint missing (to install into .tools/); Docker not running (not needed for the zip).
+No AWS calls made.
