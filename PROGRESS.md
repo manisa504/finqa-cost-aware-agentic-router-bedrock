@@ -229,3 +229,18 @@ Approved scope: account …1790, us-east-2, profile research, Nova Micro/Lite/Pr
 - Reading: learned(0.75) routes almost everything to Pro, so it is close to Pro on cost and quality. A negative result.
 - Total est. spend for 06: $0.979. Billing reconciliation pending (on or after 2026-12-21, with 03-L4).
 Next: "REVIEW 06".
+
+## 2026-12-20 | REVIEW 06 | Read-only; 4 gaps, none changes the verdict
+Checks: `unittest discover -s tests` 124 OK on 3.12 and 3.11; test_study 5 OK; runs/06*/run.json, the journal header and report.md inspected.
+Met:
+- 06-A, 06-B, 06-C, 06-D.
+- 06-L1: matrix 1431 calls, $0.523 ≤ $3; journal header has policy sha f8ee9cbf and unsealed_at.
+- 06-L2: 477 live results, measured latency, $0.456 ≤ $2.
+- 06-L3: gates.json and report.md, verdict failed (G1, G3), CIs shown.
+Blocked: 06-L4 billing reconciliation (on or after 2026-12-21).
+Gaps:
+- G1 (Medium): the seal is not pinned. The spec says that after unsealing, bench refuses held-out for any other policy sha. In code, any self-consistent policy.json with matching versions can unseal into a new run dir. Untested.
+- G2 (Medium): live does not record each call's attempts, latency or cost (spec: "records each call, wall latency end to end and cost"). Only the model list and totals are kept, so the G3 failure (93 of 477 at about 3 s) cannot be diagnosed.
+- G3 (Low): the unseal check covers the policy sha and the policy/validator/feature versions, but not artifact 04.2, prompt v1, grader 02.2 or the split manifest at bench time. Mitigated: study checks the artifact manifest sha, and run.json records prompt v1 and grader 02.2.
+- G4 (Low): the live dir is runs/06-live; the spec and the study docstring say runs/06-heldout-live.
+Next: "Fix REVIEW 06 gaps" (code only; no held-out rerun).
