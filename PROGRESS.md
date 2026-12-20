@@ -344,3 +344,18 @@ Results:
 - `scripts/fresh_check.sh` at 21a7edc: PASS. Python 3.12.13, 173 OK, 5 skipped (4 real-data, 1 local-text demo), app smoke ran, dashboard.json byte-identical to committed, demo ran. Output in runs/08/fresh_check.txt.
 Slip: while checking REPRODUCE commands I ran `scripts/download_finqa.py --help`. The script takes no flags, so it re-downloaded public FinQA into data/finqa and rewrote data/finqa/manifest.json. All 4 raw files verified byte-identical to the committed sha256; the committed manifest was restored with git checkout. REPRODUCE now warns that the downloader takes no flags.
 Note: held-out single-model accuracy differs slightly between the matrix (grader only; Lite 0.541) and the replay (schema-failed answers abstain; Lite 0.539). The model card states both definitions.
+
+## 2026-12-20 | REVIEW 08 | Read-only; 6 gaps (2 Medium, 4 Low); no wrong number found
+Checks:
+- 173 OK on 3.12 (3.11: 1 skip, streamlit absent).
+- runs/08/fresh_check.txt committed: PASS at 21a7edc.
+- Numbers in docs that no test covers were checked by hand and match the run files: train accuracies 0.293/0.573/0.666; held-out cost per correct $0.000148/$0.000136/$0.001456; 93 of 477 live requests over 2 s; 23 held-out exclusions; validation −0.8 pp (CI −1.75 to −0.19); Lite replayed 0.539; spend $1.62 / $0.98 / $2.66.
+Met: 08-A, 08-B, 08-E, 08-F, 08-H, 08-I. Partly met: 08-C, 08-D, 08-G.
+Gaps:
+- G1 (Medium): numbers typed into prose, against the spec rule "recomputed from run files, never typed in": app overview "about 2%"; app latency "about 2 s above the rest"; demo context "2.1% cheaper", "the gate needed 30%". Correct today, but they would not follow the data.
+- G2 (Medium, 08-D): slices the spec promised are missing: evidence type and question length (spec change log: "shown when data/finqa is present"), answer type, and validator rejections (spec Inputs). Only outcome, declared unit, company-year and coverage exist.
+- G3 (Low): the spec's task-row schema (latency_label, has_table_answer, unit) differs from the code (declared_unit; latency labelled per section).
+- G4 (Low, 08-A): not every table has its own source caption (the latency page's matrix table; the not-executed table).
+- G5 (Low, 08-C): a corrupt JSON line raises JSONDecodeError (app crash), not DataError or "not available"; only rows with missing fields are tested.
+- G6 (Low, 08-G): the doc test covers the headline numbers only; the hand-checked numbers above have no test.
+Next: "Fix REVIEW 08 gaps".
