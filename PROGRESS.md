@@ -299,3 +299,14 @@ Approved: account …1790, us-east-2, Nova Micro/Lite/Pro, $2 ceiling (Bedrock l
 Est. Bedrock spend about $0.013 (smoke $0.0112 plus one post-rollback request); the deadline and fault requests made no model calls. Infrastructure (a few hours) is estimated at a few cents. Billing is separate (07-L8, on or after 2026-12-21).
 Claude: 5-token retests still AccessDenied (not billed). The Support API needs a paid plan, so Manisha opened console case 179780868900005 (Marketplace). Leading cause: Marketplace payment method (check the org payer account).
 Next: REVIEW 07.
+
+## 2026-12-20 | REVIEW 07 | Read-only; 5 gaps (1 Medium, 4 Low), none changes a live result
+Checks: `unittest discover -s tests` 155 OK; `sam validate --lint` valid; evidence pass flags true for smoke, security, ops and rollback. Read-only `iam list-roles` finds no agentroute roles left. Pins in requirements-lambda.txt equal requirements.txt (awscrt left out on purpose).
+Met: 07-A, 07-B, 07-C, 07-D, 07-E, 07-F, 07-G, 07-L1 to 07-L7. Blocked: 07-L8 billing (on or after 2026-12-21).
+Gaps:
+- G1 (Medium): ops.json records `fault_injection_after: 'off'` as a constant, not read from the stack (the stack read is unused). The fact holds (the ops log shows the FaultInjection=off update succeeded), but evidence must be measured.
+- G2 (Low): no test keeps requirements-lambda.txt pinned to requirements.txt (07-F says "match requirements.txt"); they match today only by hand.
+- G3 (Low): teardown's direct resource checks (and the IAM role check) were run by hand, not in `deploy teardown`. A rerun would only do the tag query.
+- G4 (Low): spec wording. 07-E says "prints the change set plan", but a change set needs AWS calls; plan lists the template's resources. 07-L1 mentions `sam build`, but a prebuilt zip is deployed.
+- G5 (Nit): handler tests print JSON log lines into the test output.
+Next: "Fix REVIEW 07 gaps" (code and spec wording only; no redeploy needed).
