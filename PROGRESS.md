@@ -242,7 +242,7 @@ Gaps:
 - G1 (Medium): the seal is not pinned. The spec says that after unsealing, bench refuses held-out for any other policy sha. In code, any self-consistent policy.json with matching versions can unseal into a new run dir. Untested.
 - G2 (Medium): live does not record each call's attempts, latency or cost (spec: "records each call, wall latency end to end and cost"). Only the model list and totals are kept, so the G3 failure (93 of 477 at about 3 s) cannot be diagnosed.
 - G3 (Low): the unseal check covers the policy sha and the policy/validator/feature versions, but not artifact 04.2, prompt v1, grader 02.2 or the split manifest at bench time. Mitigated: study checks the artifact manifest sha, and run.json records prompt v1 and grader 02.2.
-- G4 (Low): the live dir is runs/06-heldout-live; the spec and the study docstring say runs/06-heldout-live.
+- G4 (Low): the live dir is runs/06-live; the spec and the study docstring say runs/06-heldout-live.
 Next: "Fix REVIEW 06 gaps" (code only; no held-out rerun).
 
 ## 2026-12-20 | Fix REVIEW 06 gaps G1-G4 | Done; no paid calls, no held-out rerun
