@@ -10,10 +10,10 @@
 - Milestone 04: offline **done and reviewed**, gaps fixed, artifact 04.2. Predictors beat the base rate weakly (AUC 0.57-0.61). Phase L (SageMaker, ≤ $2) needs separate approval.
 - Milestone 05: **done and reviewed**, gaps fixed. Frozen policy learned(0.75): −0.8 pp vs Pro at 0.970 cost (near-negative).
 - 03-L4 / 06-L4 billing: usage reconciles to the token; billed cost $0.00 (estimated) so far; 06 usage not posted yet. Daily recheck scheduled (session-only).
-- Claude: still AccessDenied ("not available for this account").
+- Claude: still AccessDenied ("not available for this account"). AWS case 179780868900005 (Account and billing, Marketplace) opened 2026-12-20; likely Marketplace payment method (check the org payer account).
 - Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
-- Milestone 07: SPEC drafted (specs/07-aws-staging.md), **awaiting 3 decisions**. Staging only; promotion blocked by 06. Ceiling $2.
-- Next prompt: `Decisions 1-3 as recommended. Accept spec 07. BUILD 07 only.`
+- Milestone 07: **built and run live; torn down**. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
+- Next prompt: `REVIEW 07`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -286,3 +286,16 @@ Commands and results:
 - `aws_checks preflight` (read-only): account …1790, AccountFullAccessRole, the 3 Nova profiles ACTIVE, no agentroute or SAM-managed stack yet.
 Not yet verified: the arm64 package on Linux (Docker not running); 07-L3 parity covers it.
 Met offline: 07-A to 07-G. Live 07-L1 is half done (preflight); 07-L2 to L8 need approval.
+
+## 2026-12-20 | BUILD 07 live (07-L1 to L7) | Done; stack torn down
+Approved: account …1790, us-east-2, Nova Micro/Lite/Pro, $2 ceiling (Bedrock ledger $0.50). Evidence is in runs/07-aws/ (account masked).
+- L1: preflight OK (read-only), plus the dry run above.
+- L2: `deploy deploy --stage staging`: CREATE_COMPLETE. IAM roles were allowed. Stack outputs are in stack.json.
+- L3: `aws_checks smoke --n 10` (validation only): 10/10 terminal, 7 correct (graded locally after return), est. $0.0112. Deployed vs local predictor max |Δp| = 0.0; policy sha f8ee9cbf.
+- L4: `aws_checks security`: unsigned POST and GET → 403; all 4 public-access blocks on; Logs Insights found 0 matches for question text. A control query found 30 events, so the logs were searched.
+- L5: `aws_checks ops`: 200 ms deadline → `deadline`; injected fault → `failed`; the ExecutionsFailed and RouteErrors alarms reached ALARM; injection set back to off (stack update).
+- L6: `aws_checks rollback`: RouteMemoryMb=20000 update failed → UPDATE_ROLLBACK_COMPLETE; the next request was answered.
+- L7: `deploy teardown`: stack and SAM-managed deploy stack deleted; tag query empty. Direct checks found no stacks, log groups, tables, buckets, functions, state machines, alarms or APIs left.
+Est. Bedrock spend about $0.013 (smoke $0.0112 plus one post-rollback request); the deadline and fault requests made no model calls. Infrastructure (a few hours) is estimated at a few cents. Billing is separate (07-L8, on or after 2026-12-21).
+Claude: 5-token retests still AccessDenied (not billed). The Support API needs a paid plan, so Manisha opened console case 179780868900005 (Marketplace). Leading cause: Marketplace payment method (check the org payer account).
+Next: REVIEW 07.

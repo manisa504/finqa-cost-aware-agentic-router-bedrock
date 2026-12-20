@@ -1,0 +1,123 @@
+{
+  "correct": 7,
+  "deployed_policy_sha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98",
+  "est_cost_usd": "0.011247",
+  "function_error": null,
+  "n": 10,
+  "parity_max_abs_delta": 0.0,
+  "parity_ok": true,
+  "pass": true,
+  "requests": [
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_23.pdf-2",
+      "status": "answered",
+      "wall_s": 7.69
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": false,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_26.pdf-1",
+      "status": "answered",
+      "wall_s": 2.55
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_26.pdf-2",
+      "status": "answered",
+      "wall_s": 2.92
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_26.pdf-3",
+      "status": "answered",
+      "wall_s": 2.66
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": false,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_26.pdf-4",
+      "status": "answered",
+      "wall_s": 2.62
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_63.pdf-1",
+      "status": "answered",
+      "wall_s": 2.49
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_63.pdf-2",
+      "status": "answered",
+      "wall_s": 2.44
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": false,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_63.pdf-3",
+      "status": "answered",
+      "wall_s": 2.54
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2002/page_63.pdf-4",
+      "status": "answered",
+      "wall_s": 2.73
+    },
+    {
+      "calls": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "correct": true,
+      "cost_usd": "0.…0000",
+      "final_model": "us.amazon.nova-pro-v1:0",
+      "request_id": "s07-AAPL/2010/page_42.pdf-1",
+      "status": "answered",
+      "wall_s": 2.62
+    }
+  ],
+  "terminal": 10
+}

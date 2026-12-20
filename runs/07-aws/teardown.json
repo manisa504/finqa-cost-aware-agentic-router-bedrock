@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-20T15:22:35-0800",
+  "bucket_emptied": true,
+  "direct_checks": {
+    "agentroute-staging": "absent",
+    "alarms": [],
+    "apis": [],
+    "aws-sam-cli-managed-default": "absent",
+    "buckets": [],
+    "functions": [],
+    "log_groups": [],
+    "state_machines": [],
+    "tables": []
+  },
+  "sam_managed_stack": "deleted (created by 07)",
+  "stack_deleted": true,
+  "tagged_resources_left": []
+}

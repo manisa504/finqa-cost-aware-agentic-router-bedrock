@@ -1,0 +1,26 @@
+{
+  "created": "2026-12-20 23:12:31.053000+00:00",
+  "outputs": {
+    "Alarms": "agentroute-staging-RouteErrorsAlarm-QOFSqheETOcO,agentroute-staging-ExecutionsFailedAlarm-Fw1l4eajMcRS,agentroute-staging-BudgetAlarm-pq95FQDfVBH4",
+    "ApiUrl": "https://dovet9lh39.execute-api.us-east-2.amazonaws.com",
+    "DataBucket": "agentroute-staging-databucket-icd4xrljt5zq",
+    "LedgerTable": "agentroute-staging-LedgerTable-920AAZYEH5UV",
+    "RouteFunction": "agentroute-staging-route",
+    "StateMachineArn": "arn:aws:states:us-east-2:…1790:stateMachine:agentroute-staging",
+    "TasksTable": "agentroute-staging-TasksTable-10X2VCKM32033"
+  },
+  "parameters": {
+    "BudgetUsd": "0.50",
+    "DeadlineMs": "30000",
+    "FaultInjection": "off",
+    "PolicySha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98",
+    "RouteMemoryMb": "1536",
+    "Stage": "staging"
+  },
+  "stack": "agentroute-staging",
+  "status": "CREATE_COMPLETE",
+  "tags": {
+    "project": "agentroute",
+    "stage": "staging"
+  }
+}

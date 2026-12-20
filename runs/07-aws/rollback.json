@@ -1,0 +1,6 @@
+{
+  "pass": true,
+  "request_after": "answered",
+  "stack_status": "UPDATE_ROLLBACK_COMPLETE",
+  "update_failed": true
+}

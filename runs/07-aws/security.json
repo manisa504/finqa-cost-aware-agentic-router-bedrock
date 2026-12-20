@@ -1,0 +1,17 @@
+{
+  "control_query_event_counts": {
+    "/aws/lambda/agentroute-staging-route": 20,
+    "/aws/lambda/agentroute-staging-submit": 10
+  },
+  "log_matches_for_question_text": 0,
+  "log_query_status": "Complete",
+  "pass": true,
+  "public_access_block": {
+    "BlockPublicAcls": true,
+    "BlockPublicPolicy": true,
+    "IgnorePublicAcls": true,
+    "RestrictPublicBuckets": true
+  },
+  "unsigned_get": 403,
+  "unsigned_post": 403
+}
