@@ -178,3 +178,13 @@ Validation (482 tasks, 75 groups): Pro alone 0.697 at $0.518. Chosen learned(0.7
 Validator v1 on train accepts 94-98% of correct and 85-87% of wrong responses: weak, as the spec predicted.
 Train-to-validation drift: τ=0.65 looked Pro-level on train OOF (0.669 vs 0.666) but is −3.5 pp on validation; Pro itself is 0.697 on validation vs 0.666 on train.
 Reading: with Nova-only models and pre-call features (AUC ~0.6), routing cannot cut cost much without losing accuracy. The 06 gate (≥30% cheaper, lower CI > −2 pp) will very likely fail with this policy. A negative result is valid.
+
+## 2026-12-20 | REVIEW 05 | Done; gaps G1-G4 open
+Checks: suite 112 OK, tree clean. Policy decisions are label-free (replay passes response text and pre-call p only; label-flip test). Held-out refused. Selection reran byte-identical. Only validation outcomes were used to choose τ/family.
+Met: 05-A, 05-B, 05-C, 05-D, 05-E, 05-F.
+Probes and gaps:
+- G1 (medium) the executor retries throttled/transient calls back-to-back with no backoff; spec says "retries follow bench rules", which include 2 s / 4 s + jitter. Live throttling would be retried instantly.
+- G2 (low) an internal exception (e.g. a missing p95 entry) is stored as a permanent `error` result for that request_id, so a client retry never re-executes. Only terminal outcomes should be stored; a crash should release the claim.
+- G3 (low) select-time guards are untested: artifact hash mismatch, parity mismatch, run provenance mismatch, missing stored response.
+- G4 (nit) the module name `select` matches a standard-library module; harmless with package imports, but `selection` would be clearer.
+Result reading unchanged: the frozen policy saves ~3% at −0.8 pp; a near-negative result.
