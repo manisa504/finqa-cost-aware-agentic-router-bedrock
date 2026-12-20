@@ -8,7 +8,8 @@
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
 - Milestone 04: offline **done and reviewed**, gaps fixed, artifact 04.2. Predictors beat the base rate weakly (AUC 0.57-0.61). Phase L (SageMaker, ≤ $2) needs separate approval.
-- Next prompt: `Reconcile 03 billing` (later today), then `SPEC 05` (or approve phase L first).
+- Milestone 05: SPEC drafted (specs/05-routing-policy.md), **awaiting 3 decisions**. Cost $0, no AWS.
+- Next prompt: `Decisions 1-3 as recommended. Accept spec 05. BUILD 05 only.` 03-L4 billing: after 15:00 today, needs approval (Cost Explorer API $0.01 per request).
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -163,3 +164,7 @@ G1: train requires run.json beside the outcomes with status complete, split trai
 G2: strict_correct must be boolean. G3: every learner gets its own usefulness verdict; the selected one is labelled as best-of-2. G4: an ID in no split is tested.
 Artifact bumped to 04.2 (models/04 refreshed). Scores unchanged; cost curve byte-identical to 04.1. Verdicts: all six learner/model pairs pass, but Pro boosted only barely (gain 0.0013, SE 0.0010).
 Suite 91 OK on 3.12 and 3.11.
+
+## 2026-12-20 | SPEC 05 | Drafted
+Probes on train (descriptive, used only for design): a one-step arithmetic support check accepts most answers (Micro 558/669 wrong pass; 17/277 correct fail), so its rejection is informative but rare. Agreement: Lite=Pro on 62% of tasks, Lite then correct 80.6%; Micro=Lite on 36%, 64.6%. Micro+Lite, Pro on disagreement: 0.652 at $0.719 vs Pro 0.666 at $0.930.
+Spec: validator v1 (schema, unit cue, one-step typed arithmetic, agreement), six policy families replayed on 03 traces, selection on validation (eligible if accuracy ≥ Pro − 1 pp; min cost per correct; bootstrap CI reported), frozen policies/05/policy.json, executor with ledger, deadline, idempotency and fail-closed uncertain calls. No paid calls.
