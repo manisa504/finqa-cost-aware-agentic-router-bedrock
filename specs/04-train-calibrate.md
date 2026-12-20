@@ -1,4 +1,4 @@
-# 04 | Train and calibrate success predictors | Draft
+# 04 | Train and calibrate success predictors | Accepted
 User outcome and decision supported: for each model, a calibrated estimate P(correct | question) made before any call. These estimates feed the routing policy in 05. The decision this supports is whether pre-call features predict success well enough to route at all. A model no better than the per-model base rate is a valid, reportable negative result.
 
 ## Dependencies and evidence from previous phase
@@ -113,3 +113,5 @@ Units: probabilities in [0, 1]; costs in USD as Decimal strings, from 03 `est_us
 
 ## Change log
 - 2026-12-19: drafted.
+- 2026-12-19: accepted with decisions 1-3 as recommended (validation unused in 04; SageMaker as phase L with separate approval; label = correct).
+- 2026-12-19 (BUILD): scikit-learn 1.10 renames logistic C to alpha = 1/C; the code uses alpha when available (same model), C on older versions. Committed evidence in models/04/ (no model binaries); full outputs in build/04/04.1.

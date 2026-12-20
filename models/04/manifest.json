@@ -1,0 +1,79 @@
+{
+  "artifact_version": "04.1",
+  "feature_schema_sha256": "7ad89c97a87d6bd289bd56fda628e34eedc20709e26eb137dfe97e1d12ced73f",
+  "feature_version": "f1",
+  "files": {
+    "cost_curve.json": "0bb20227e3dad30e4c9701f106ad1ff32875fb63ae4e6f860c6b6a9dc6baa6cd",
+    "cv_predictions.jsonl": "38c1b17625a296eb88a00c82503241bfd9cd53ac00b21a17ccf4b1a06a232e51",
+    "feature_schema.json": "6dab7d035cfb19597fe20a294da84295dd66c70664bbce6486e0cc5e583ffda5",
+    "features_train.csv": "9dc72729fea49b6b5055114b521fc305a053779a3b232e632c7bdec58512979f",
+    "metrics.json": "094c5cd40ae63cee5d1d2cb19e0d9e4800dc4a4acebcb91f9cbe01eb09b5a3e0",
+    "model_us-amazon-nova-lite-v1-0_boosted.joblib": "fa447dbf3a7c25e83e954a699799b8686f2f4589839014280b5b6cd47d95b945",
+    "model_us-amazon-nova-lite-v1-0_logistic.joblib": "6963ef3f19dd37bebf014efe43f5934335ec44a2c0ee868fe90c66e750ace0fa",
+    "model_us-amazon-nova-micro-v1-0_boosted.joblib": "1b92cdc24e144f887e1cf8d9dd1c739df314a713a54a664b623f53e2e2a1aa63",
+    "model_us-amazon-nova-micro-v1-0_logistic.joblib": "ae9e50f93ec248a81d96b97f6ef85a5fc64cf3d1ece8b4b20fafe1c85822152a",
+    "model_us-amazon-nova-pro-v1-0_boosted.joblib": "3835a712c3b2b74fb86fb796f6b76aff85db16eb65149c2f987f7420bf8abbe2",
+    "model_us-amazon-nova-pro-v1-0_logistic.joblib": "44ab2e37efb22209f0175be7f0fc5bda02c8a8b95485c36de3ceef2f7345fc8a",
+    "parity_fixture.json": "807053b02ff19e4c65a09224a00b20ed7c02c9118c493f450dc215b844300b09",
+    "reliability.json": "fff27507af506e174252ed4ab5969abd49512b82dba84409338a08baee9ea77e",
+    "reliability_us-amazon-nova-lite-v1-0.svg": "d129359c12d6aec93a758e794904bcf043466959f6183161afc7ab07d4d2a218",
+    "reliability_us-amazon-nova-micro-v1-0.svg": "e06d16b137112329e2cc66fb80d9fa68c61d8db9701424b2253ccae3d532b8e8",
+    "reliability_us-amazon-nova-pro-v1-0.svg": "03f94e8b5aca648456ad0b5a39fd017b82ef799eabab7af90693b7a8c7ee5e6d"
+  },
+  "grader_version": "02.2",
+  "learners": {
+    "calibration": "platt (sigmoid) on inner out-of-fold",
+    "cv": "GroupKFold by company-year",
+    "grid": "full",
+    "grids": {
+      "boosted": [
+        {
+          "max_depth": 2,
+          "max_iter": 100
+        },
+        {
+          "max_depth": 2,
+          "max_iter": 300
+        },
+        {
+          "max_depth": 3,
+          "max_iter": 100
+        },
+        {
+          "max_depth": 3,
+          "max_iter": 300
+        }
+      ],
+      "logistic": [
+        {
+          "C": 0.1
+        },
+        {
+          "C": 1.0
+        },
+        {
+          "C": 10.0
+        }
+      ]
+    },
+    "inner_folds": 4,
+    "outer_folds": 5
+  },
+  "models_by_cost": [
+    "us.amazon.nova-micro-v1:0",
+    "us.amazon.nova-lite-v1:0",
+    "us.amazon.nova-pro-v1:0"
+  ],
+  "outcomes_sha256": "9fdf2408d29f6b73ffb51064cdce5245199d69abf3c11cec34014cbb5d368000",
+  "packages": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "prompt_version": "v1",
+  "python": "3.12.13",
+  "seed": 20261219,
+  "split_manifest_sha256": "225e01551faa5c3220ea6a10dda925a83ac201bbdeab19c11a9524353e675a73"
+}

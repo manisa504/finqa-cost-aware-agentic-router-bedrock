@@ -1,0 +1,440 @@
+{
+  "us.amazon.nova-lite-v1:0": {
+    "boosted": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": 0.2690158789,
+        "n": 13,
+        "observed": 0.3846153846
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": 0.360258255,
+        "n": 17,
+        "observed": 0.4117647059
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": 0.4694560268,
+        "n": 120,
+        "observed": 0.425
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.5543511557,
+        "n": 469,
+        "observed": 0.5351812367
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": 0.6345074879,
+        "n": 271,
+        "observed": 0.6752767528
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": 0.742542245,
+        "n": 46,
+        "observed": 0.8043478261
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": 0.8318494216,
+        "n": 10,
+        "observed": 0.8
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      }
+    ],
+    "logistic": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": 0.0720380549,
+        "n": 2,
+        "observed": 0.5
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": 0.2674134804,
+        "n": 6,
+        "observed": 0.1666666667
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": 0.3521514061,
+        "n": 25,
+        "observed": 0.52
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": 0.4707161382,
+        "n": 104,
+        "observed": 0.3942307692
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.5546993738,
+        "n": 479,
+        "observed": 0.5490605428
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": 0.6382242105,
+        "n": 275,
+        "observed": 0.6763636364
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": 0.729556392,
+        "n": 54,
+        "observed": 0.6851851852
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": 0.8234109373,
+        "n": 1,
+        "observed": 0.0
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      }
+    ]
+  },
+  "us.amazon.nova-micro-v1:0": {
+    "boosted": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": 0.1805913046,
+        "n": 54,
+        "observed": 0.2407407407
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": 0.2577434768,
+        "n": 486,
+        "observed": 0.2201646091
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": 0.3386451207,
+        "n": 348,
+        "observed": 0.3649425287
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": 0.4374419452,
+        "n": 56,
+        "observed": 0.5
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.532796152,
+        "n": 2,
+        "observed": 1.0
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      }
+    ],
+    "logistic": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": 0.0806257629,
+        "n": 4,
+        "observed": 0.25
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": 0.180351668,
+        "n": 40,
+        "observed": 0.175
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": 0.2629186477,
+        "n": 503,
+        "observed": 0.2524850895
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": 0.3343281977,
+        "n": 361,
+        "observed": 0.3407202216
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": 0.4293992653,
+        "n": 32,
+        "observed": 0.53125
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.5364777752,
+        "n": 6,
+        "observed": 0.3333333333
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      }
+    ]
+  },
+  "us.amazon.nova-pro-v1:0": {
+    "boosted": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.5653065826,
+        "n": 38,
+        "observed": 0.6842105263
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": 0.6648681798,
+        "n": 811,
+        "observed": 0.65351418
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": 0.7132495122,
+        "n": 97,
+        "observed": 0.7628865979
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      }
+    ],
+    "logistic": [
+      {
+        "hi": 0.1,
+        "lo": 0.0,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.2,
+        "lo": 0.1,
+        "mean_p": null,
+        "n": 0,
+        "observed": null
+      },
+      {
+        "hi": 0.3,
+        "lo": 0.2,
+        "mean_p": 0.2901818372,
+        "n": 1,
+        "observed": 0.0
+      },
+      {
+        "hi": 0.4,
+        "lo": 0.3,
+        "mean_p": 0.3674863424,
+        "n": 4,
+        "observed": 0.25
+      },
+      {
+        "hi": 0.5,
+        "lo": 0.4,
+        "mean_p": 0.4495705755,
+        "n": 12,
+        "observed": 0.3333333333
+      },
+      {
+        "hi": 0.6,
+        "lo": 0.5,
+        "mean_p": 0.5722530695,
+        "n": 65,
+        "observed": 0.5076923077
+      },
+      {
+        "hi": 0.7,
+        "lo": 0.6,
+        "mean_p": 0.659680358,
+        "n": 618,
+        "observed": 0.6796116505
+      },
+      {
+        "hi": 0.8,
+        "lo": 0.7,
+        "mean_p": 0.7221058446,
+        "n": 243,
+        "observed": 0.6995884774
+      },
+      {
+        "hi": 0.9,
+        "lo": 0.8,
+        "mean_p": 0.8012961874,
+        "n": 2,
+        "observed": 1.0
+      },
+      {
+        "hi": 1.0,
+        "lo": 0.9,
+        "mean_p": 0.9005412611,
+        "n": 1,
+        "observed": 0.0
+      }
+    ]
+  }
+}

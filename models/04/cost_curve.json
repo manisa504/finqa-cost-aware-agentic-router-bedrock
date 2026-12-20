@@ -1,0 +1,321 @@
+{
+  "cascade_perfect_validator": {
+    "accuracy": 0.7378435518,
+    "correct": 698,
+    "cost_per_correct": "0.000655094928",
+    "cost_usd": "0.457256260000",
+    "final_model_share": {
+      "us.amazon.nova-lite-v1:0": 0.3182,
+      "us.amazon.nova-micro-v1:0": 0.2928,
+      "us.amazon.nova-pro-v1:0": 0.389
+    },
+    "uses_labels": true
+  },
+  "models_by_cost": [
+    "us.amazon.nova-micro-v1:0",
+    "us.amazon.nova-lite-v1:0",
+    "us.amazon.nova-pro-v1:0"
+  ],
+  "note": "Descriptive, train out-of-fold predictions and actual 03 costs. No threshold is chosen in 04. Entries marked uses_labels are bounds that a real policy cannot reach.",
+  "oracle_cheapest_correct": {
+    "accuracy": 0.7378435518,
+    "correct": 698,
+    "cost_per_correct": "0.000230202414",
+    "cost_usd": "0.160681285000",
+    "final_model_share": {
+      "us.amazon.nova-lite-v1:0": 0.3182,
+      "us.amazon.nova-micro-v1:0": 0.555,
+      "us.amazon.nova-pro-v1:0": 0.1268
+    },
+    "uses_labels": true
+  },
+  "single_model": {
+    "us.amazon.nova-lite-v1:0": {
+      "accuracy": 0.5729386892,
+      "correct": 542,
+      "cost_per_correct": "0.000128652399",
+      "cost_usd": "0.069729600000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 1.0,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      }
+    },
+    "us.amazon.nova-micro-v1:0": {
+      "accuracy": 0.2928118393,
+      "correct": 277,
+      "cost_per_correct": "0.000146589097",
+      "cost_usd": "0.040605180000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 1.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      }
+    },
+    "us.amazon.nova-pro-v1:0": {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001476261587",
+      "cost_usd": "0.930044800000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 1.0
+      }
+    }
+  },
+  "threshold_policy": [
+    {
+      "accuracy": 0.2928118393,
+      "correct": 277,
+      "cost_per_correct": "0.000146589097",
+      "cost_usd": "0.040605180000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 1.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      },
+      "tau": 0.0
+    },
+    {
+      "accuracy": 0.2928118393,
+      "correct": 277,
+      "cost_per_correct": "0.000146589097",
+      "cost_usd": "0.040605180000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 1.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      },
+      "tau": 0.05
+    },
+    {
+      "accuracy": 0.2928118393,
+      "correct": 277,
+      "cost_per_correct": "0.000146589097",
+      "cost_usd": "0.040605180000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 1.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      },
+      "tau": 0.1
+    },
+    {
+      "accuracy": 0.2928118393,
+      "correct": 277,
+      "cost_per_correct": "0.000146589097",
+      "cost_usd": "0.040605180000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 1.0,
+        "us.amazon.nova-pro-v1:0": 0.0
+      },
+      "tau": 0.15
+    },
+    {
+      "accuracy": 0.3023255814,
+      "correct": 286,
+      "cost_per_correct": "0.000147925227",
+      "cost_usd": "0.042306615000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0571,
+        "us.amazon.nova-micro-v1:0": 0.9429,
+        "us.amazon.nova-pro-v1:0": 0.0
+      },
+      "tau": 0.2
+    },
+    {
+      "accuracy": 0.3752642706,
+      "correct": 355,
+      "cost_per_correct": "0.000141940352",
+      "cost_usd": "0.050388825000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.2579,
+        "us.amazon.nova-micro-v1:0": 0.7389,
+        "us.amazon.nova-pro-v1:0": 0.0032
+      },
+      "tau": 0.25
+    },
+    {
+      "accuracy": 0.4608879493,
+      "correct": 436,
+      "cost_per_correct": "0.000153571904",
+      "cost_usd": "0.066957350000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.5592,
+        "us.amazon.nova-micro-v1:0": 0.4292,
+        "us.amazon.nova-pro-v1:0": 0.0116
+      },
+      "tau": 0.3
+    },
+    {
+      "accuracy": 0.5433403805,
+      "correct": 514,
+      "cost_per_correct": "0.000157518006",
+      "cost_usd": "0.080964255000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.8013,
+        "us.amazon.nova-micro-v1:0": 0.1797,
+        "us.amazon.nova-pro-v1:0": 0.019
+      },
+      "tau": 0.35
+    },
+    {
+      "accuracy": 0.5634249471,
+      "correct": 533,
+      "cost_per_correct": "0.000180010600",
+      "cost_usd": "0.095945650000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.907,
+        "us.amazon.nova-micro-v1:0": 0.0613,
+        "us.amazon.nova-pro-v1:0": 0.0317
+      },
+      "tau": 0.4
+    },
+    {
+      "accuracy": 0.5803382664,
+      "correct": 549,
+      "cost_per_correct": "0.000227939016",
+      "cost_usd": "0.125138520000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.9197,
+        "us.amazon.nova-micro-v1:0": 0.019,
+        "us.amazon.nova-pro-v1:0": 0.0613
+      },
+      "tau": 0.45
+    },
+    {
+      "accuracy": 0.6025369979,
+      "correct": 570,
+      "cost_per_correct": "0.000380939588",
+      "cost_usd": "0.217135565000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.8393,
+        "us.amazon.nova-micro-v1:0": 0.0021,
+        "us.amazon.nova-pro-v1:0": 0.1586
+      },
+      "tau": 0.5
+    },
+    {
+      "accuracy": 0.6236786469,
+      "correct": 590,
+      "cost_per_correct": "0.000687999068",
+      "cost_usd": "0.405919450000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.6195,
+        "us.amazon.nova-micro-v1:0": 0.0011,
+        "us.amazon.nova-pro-v1:0": 0.3795
+      },
+      "tau": 0.55
+    },
+    {
+      "accuracy": 0.6458773784,
+      "correct": 611,
+      "cost_per_correct": "0.001051169525",
+      "cost_usd": "0.642264580000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.3457,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.6543
+      },
+      "tau": 0.6
+    },
+    {
+      "accuracy": 0.6691331924,
+      "correct": 633,
+      "cost_per_correct": "0.001307667204",
+      "cost_usd": "0.827753340000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.1226,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.8774
+      },
+      "tau": 0.65
+    },
+    {
+      "accuracy": 0.6691331924,
+      "correct": 633,
+      "cost_per_correct": "0.001396098799",
+      "cost_usd": "0.883730540000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0592,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.9408
+      },
+      "tau": 0.7
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001443461746",
+      "cost_usd": "0.909380900000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0285,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.9715
+      },
+      "tau": 0.75
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001465438317",
+      "cost_usd": "0.923226140000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0106,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.9894
+      },
+      "tau": 0.8
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001474342254",
+      "cost_usd": "0.928835620000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0021,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 0.9979
+      },
+      "tau": 0.85
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001476261587",
+      "cost_usd": "0.930044800000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 1.0
+      },
+      "tau": 0.9
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001476261587",
+      "cost_usd": "0.930044800000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 1.0
+      },
+      "tau": 0.95
+    },
+    {
+      "accuracy": 0.665961945,
+      "correct": 630,
+      "cost_per_correct": "0.001476261587",
+      "cost_usd": "0.930044800000",
+      "final_model_share": {
+        "us.amazon.nova-lite-v1:0": 0.0,
+        "us.amazon.nova-micro-v1:0": 0.0,
+        "us.amazon.nova-pro-v1:0": 1.0
+      },
+      "tau": 1.0
+    }
+  ]
+}

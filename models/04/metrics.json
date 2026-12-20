@@ -1,0 +1,314 @@
+{
+  "artifact_version": "04.1",
+  "models": {
+    "us.amazon.nova-lite-v1:0": {
+      "ablation": {
+        "boosted": {
+          "question": 0.0088339646,
+          "table": -0.0013123732,
+          "text": 0.0016772017
+        },
+        "logistic": {
+          "question": 0.0075759752,
+          "table": 0.0016478492,
+          "text": 0.0007388284
+        }
+      },
+      "base_rate": 0.5729386892,
+      "baseline": {
+        "auc": 0.4616153959,
+        "brier": 0.2455315982,
+        "ece": 8.9843e-06,
+        "log_loss": 0.6842168651
+      },
+      "learners": {
+        "boosted": {
+          "brier_fold_mean": 0.2352998054,
+          "brier_fold_se": 0.0036394849,
+          "calibrated": {
+            "auc": 0.6124547879,
+            "brier": 0.2352941767,
+            "ece": 0.032678478,
+            "log_loss": 0.6628129349
+          },
+          "chosen_params": [
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            }
+          ],
+          "raw": {
+            "auc": 0.6180035439,
+            "brier": 0.2339547326,
+            "ece": 0.0126280619,
+            "log_loss": 0.6597949282
+          }
+        },
+        "logistic": {
+          "brier_fold_mean": 0.2378225373,
+          "brier_fold_se": 0.005924684,
+          "calibrated": {
+            "auc": 0.6070384714,
+            "brier": 0.2378122983,
+            "ece": 0.0317335056,
+            "log_loss": 0.6690364647
+          },
+          "chosen_params": [
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            }
+          ],
+          "raw": {
+            "auc": 0.6134595009,
+            "brier": 0.2369306608,
+            "ece": 0.0335093677,
+            "log_loss": 0.6686671263
+          }
+        }
+      },
+      "selected_learner": "boosted",
+      "strict_rate": 0.4386892178,
+      "useful": true,
+      "useful_detail": {
+        "mean_gain": 0.010236433,
+        "rule": "mean fold Brier gain over base rate > 1 SE",
+        "se": 0.0012492795
+      }
+    },
+    "us.amazon.nova-micro-v1:0": {
+      "ablation": {
+        "boosted": {
+          "question": 0.0059499375,
+          "table": 0.001258982,
+          "text": 0.0017910008
+        },
+        "logistic": {
+          "question": 0.0030233832,
+          "table": 0.000227143,
+          "text": 0.0012702836
+        }
+      },
+      "base_rate": 0.2928118393,
+      "baseline": {
+        "auc": 0.4842725551,
+        "brier": 0.2071602652,
+        "ece": 4.1338e-06,
+        "log_loss": 0.6048601004
+      },
+      "learners": {
+        "boosted": {
+          "brier_fold_mean": 0.199915858,
+          "brier_fold_se": 0.0038155583,
+          "calibrated": {
+            "auc": 0.6145710231,
+            "brier": 0.1999292479,
+            "ece": 0.0371041819,
+            "log_loss": 0.5886508629
+          },
+          "chosen_params": [
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 3,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 3,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 3,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 3,
+              "max_iter": 100
+            }
+          ],
+          "raw": {
+            "auc": 0.6157689962,
+            "brier": 0.1991432845,
+            "ece": 0.0371885092,
+            "log_loss": 0.5893420602
+          }
+        },
+        "logistic": {
+          "brier_fold_mean": 0.2032736567,
+          "brier_fold_se": 0.0029071084,
+          "calibrated": {
+            "auc": 0.5890493381,
+            "brier": 0.2032844996,
+            "ece": 0.0136630594,
+            "log_loss": 0.5960662486
+          },
+          "chosen_params": [
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            }
+          ],
+          "raw": {
+            "auc": 0.5954007544,
+            "brier": 0.20367188,
+            "ece": 0.0302208123,
+            "log_loss": 0.5990321007
+          }
+        }
+      },
+      "selected_learner": "boosted",
+      "strict_rate": 0.2706131078,
+      "useful": true,
+      "useful_detail": {
+        "mean_gain": 0.0072389468,
+        "rule": "mean fold Brier gain over base rate > 1 SE",
+        "se": 0.00197081
+      }
+    },
+    "us.amazon.nova-pro-v1:0": {
+      "ablation": {
+        "boosted": {
+          "question": 3.29444e-05,
+          "table": -0.000889347,
+          "text": -0.000386384
+        },
+        "logistic": {
+          "question": 0.0032774411,
+          "table": 0.0024391407,
+          "text": 0.0017824675
+        }
+      },
+      "base_rate": 0.665961945,
+      "baseline": {
+        "auc": 0.4426336146,
+        "brier": 0.223704162,
+        "ece": 1.13006e-05,
+        "log_loss": 0.6397939089
+      },
+      "learners": {
+        "boosted": {
+          "brier_fold_mean": 0.2224139828,
+          "brier_fold_se": 0.0068139514,
+          "calibrated": {
+            "auc": 0.529676512,
+            "brier": 0.2224012218,
+            "ece": 0.0195996205,
+            "log_loss": 0.6367376656
+          },
+          "chosen_params": [
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            },
+            {
+              "max_depth": 2,
+              "max_iter": 100
+            }
+          ],
+          "raw": {
+            "auc": 0.5535061282,
+            "brier": 0.2226666756,
+            "ece": 0.0317886746,
+            "log_loss": 0.6369539438
+          }
+        },
+        "logistic": {
+          "brier_fold_mean": 0.2181963677,
+          "brier_fold_se": 0.0067103521,
+          "calibrated": {
+            "auc": 0.5661015672,
+            "brier": 0.2181846364,
+            "ece": 0.026890731,
+            "log_loss": 0.6283355483
+          },
+          "chosen_params": [
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            },
+            {
+              "C": 0.1
+            }
+          ],
+          "raw": {
+            "auc": 0.5731088005,
+            "brier": 0.2181268317,
+            "ece": 0.0327736272,
+            "log_loss": 0.629819222
+          }
+        }
+      },
+      "selected_learner": "logistic",
+      "strict_rate": 0.6014799154,
+      "useful": true,
+      "useful_detail": {
+        "mean_gain": 0.0055203763,
+        "rule": "mean fold Brier gain over base rate > 1 SE",
+        "se": 0.0010394278
+      }
+    }
+  },
+  "n_groups": 123,
+  "n_tasks": 946,
+  "note": "All scores are out-of-fold over company-year groups (nested CV)."
+}

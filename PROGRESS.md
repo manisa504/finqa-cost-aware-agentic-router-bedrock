@@ -7,8 +7,8 @@
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
-- Milestone 04: SPEC drafted (specs/04-train-calibrate.md), **awaiting 3 decisions**. Offline cost $0; optional SageMaker phase L ≤ $2 needs separate approval.
-- Next prompt: `Decisions 1-3 as recommended. Accept spec 04. BUILD 04 only.` (03-L4 billing still due on/after 2026-12-20.)
+- Milestone 04: BUILD (offline) **done**, artifact 04.1. All three predictors beat the base rate, but weakly (AUC 0.57-0.61). Phase L (SageMaker) not started; needs separate approval.
+- Next prompt: `REVIEW 04` (03-L4 billing still due on/after 2026-12-20).
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -137,3 +137,13 @@ Suite: 78 OK.
 ## 2026-12-19 | SPEC 04 | Drafted
 Inspected: 03 train outcomes 946 tasks × 3 (123 company-year groups, max 20, median 6); validation 482 × 3 (75 groups). Train base rates Micro 0.293 / Lite 0.573 / Pro 0.666. Outcome patterns: all wrong 248, all right 236, Lite+Pro 246, Pro only 120, Lite only 55. scikit-learn not in .venv (anaconda 3.11 has 1.4.2).
 Spec: allowlisted pre-call features (f1), per-model logistic and boosted trees, nested 5×4 group CV with Platt calibration on train only, Brier/log loss/AUC/ECE vs base rate, ablations, reliability SVGs, descriptive cost curve, manifest and parity fixture. Phase L SageMaker under separate approval.
+
+## 2026-12-19 | BUILD 04 (offline) | Done; REVIEW 04 pending
+Decisions 1-3 as recommended. Dependencies pinned: numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, joblib 1.6.0, threadpoolctl 3.8.0, narwhals 2.31.0.
+Files: src/agentroute/{features,metrics,train}.py; tests/{test_features,test_metrics,test_train}.py (all failed on import before the code). One test failure during build fixed in code (table_rows counted the header row out; spec says rows).
+Suite: 91 tests OK on 3.12.13 and on 3.11.5 (anaconda, scikit-learn 1.4.2).
+Run: `python -m src.agentroute.train --outcomes runs/03-dev-train/tasks.jsonl --out build/04/04.1` → 946 tasks, 123 groups, ~55 s; rerun byte-identical (metrics, cv predictions, manifest, cost curve, parity).
+Out-of-fold, calibrated (selected learner) vs base-rate Brier: Micro boosted 0.1999 vs 0.2072 (AUC 0.615); Lite boosted 0.2353 vs 0.2455 (AUC 0.612); Pro logistic 0.2182 vs 0.2237 (AUC 0.566). All pass the usefulness rule (gain > 1 SE), but gains are small. ECE 0.02-0.04. Ablation: question features carry most of the signal.
+Cost curve (train OOF, descriptive, no τ chosen): Pro alone 0.666 accuracy, $0.930; Lite alone 0.573, $0.070; τ=0.65 gives 0.669 at $0.828 (11% cheaper than Pro). Label-using bounds: cheapest-correct oracle 0.738 at $0.161; perfect-validator cascade 0.738 at $0.457.
+Committed: models/04/ (metrics, manifest, schema, parity fixture, reliability, cost curve, SVGs). Model binaries git-ignored.
+Correction: spec 03 said the pilot was a separate split; it is a subset of train, so phase B re-ran the 47 pilot tasks (~$0.05 duplicate).

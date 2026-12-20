@@ -1,0 +1,62 @@
+{
+  "groups": {
+    "question": [
+      "q_chars",
+      "q_words",
+      "q_numbers",
+      "q_years",
+      "kw_percent",
+      "kw_change",
+      "kw_ratio",
+      "kw_average",
+      "kw_total",
+      "kw_difference",
+      "kw_portion",
+      "first_what",
+      "first_how",
+      "first_is",
+      "first_did",
+      "first_other"
+    ],
+    "table": [
+      "table_rows",
+      "table_cols",
+      "table_cells",
+      "table_numeric_frac",
+      "table_numbers"
+    ],
+    "text": [
+      "text_chars",
+      "text_sentences",
+      "prompt_chars"
+    ]
+  },
+  "names": [
+    "q_chars",
+    "q_words",
+    "q_numbers",
+    "q_years",
+    "kw_percent",
+    "kw_change",
+    "kw_ratio",
+    "kw_average",
+    "kw_total",
+    "kw_difference",
+    "kw_portion",
+    "first_what",
+    "first_how",
+    "first_is",
+    "first_did",
+    "first_other",
+    "table_rows",
+    "table_cols",
+    "table_cells",
+    "table_numeric_frac",
+    "table_numbers",
+    "text_chars",
+    "text_sentences",
+    "prompt_chars"
+  ],
+  "sha256": "7ad89c97a87d6bd289bd56fda628e34eedc20709e26eb137dfe97e1d12ced73f",
+  "version": "f1"
+}
