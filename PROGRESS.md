@@ -147,3 +147,12 @@ Out-of-fold, calibrated (selected learner) vs base-rate Brier: Micro boosted 0.1
 Cost curve (train OOF, descriptive, no τ chosen): Pro alone 0.666 accuracy, $0.930; Lite alone 0.573, $0.070; τ=0.65 gives 0.669 at $0.828 (11% cheaper than Pro). Label-using bounds: cheapest-correct oracle 0.738 at $0.161; perfect-validator cascade 0.738 at $0.457.
 Committed: models/04/ (metrics, manifest, schema, parity fixture, reliability, cost curve, SVGs). Model binaries git-ignored.
 Correction: spec 03 said the pilot was a separate split; it is a subset of train, so phase B re-ran the 47 pilot tasks (~$0.05 duplicate).
+
+## 2026-12-20 | REVIEW 04 | Done; gaps G1-G4 open
+Checks: suite 91 OK; working tree clean before review. Real run already shown byte-identical on rerun. Features never read id or filename (source check); company-year is used only as the CV group.
+Met: 04-A, 04-B, 04-C, 04-D, 04-E, 04-F, 04-G, 04-H.
+Probes and gaps:
+- G1 (medium) provenance: train does not check the outcomes' run.json (status complete, split train, grader 02.2, prompt v1). manifest.json states grader/prompt versions from code constants, so outcomes from another grader or prompt would be mislabelled.
+- G2 (low) a missing strict_correct silently counts as 0 (affects strict_rate only).
+- G3 (low) the learner is picked on the same outer folds used for the usefulness verdict (best of 2). Verdict holds for both learners on Micro and Lite; for Pro only logistic is clearly useful (boosted 0.2224 vs base 0.2237). Report both learners' verdicts.
+- G4 (low) "ID in no split" is refused correctly (probe) but untested.
