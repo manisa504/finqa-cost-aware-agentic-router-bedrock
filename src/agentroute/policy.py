@@ -146,6 +146,9 @@ def candidates(models):
     return out
 
 
+FROZEN_PROMPT, FROZEN_GRADER = 'v1', '02.2'  # versions behind the 05 selection outcomes
+
+
 class FrozenPolicyError(Exception):
     pass
 
@@ -164,5 +167,15 @@ def load_frozen(path):
     for key, value in want.items():
         if body.get(key) != value:
             raise FrozenPolicyError(f'policy.json {key} is {body.get(key)!r}; this code is {value!r}')
+    from .grader import GRADER_VERSION
+    from .prompt import PROMPT_VERSION
+    from .train import ARTIFACT_VERSION
+    if (body.get('artifact') or {}).get('version') != ARTIFACT_VERSION:
+        raise FrozenPolicyError(f"policy.json artifact version is {(body.get('artifact') or {}).get('version')!r}; "
+                                f'this code is {ARTIFACT_VERSION!r}')
+    # the policy was selected on outcomes from prompt v1 graded by 02.2 (spec 06); held-out must use the same
+    for name, code, frozen in (('prompt', PROMPT_VERSION, FROZEN_PROMPT), ('grader', GRADER_VERSION, FROZEN_GRADER)):
+        if code != frozen:
+            raise FrozenPolicyError(f'this code has {name} {code!r}; the frozen policy needs {frozen!r}')
     body['sha256'] = sha
     return body

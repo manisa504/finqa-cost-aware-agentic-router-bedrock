@@ -27,7 +27,7 @@ from pathlib import Path  # noqa: E402
 import numpy as np  # noqa: E402
 
 from .audit import AuditError  # noqa: E402
-from .bench import _usd, reservation  # noqa: E402
+from .bench import SEAL_PATH, BenchError, _attempt_cost, _usd, read_seal, reservation  # noqa: E402
 from .exclusions import load_split_context  # noqa: E402
 from .grader import GRADER_VERSION, AmbiguousLabel, grade, make_gold  # noqa: E402
 from .policy import FrozenPolicyError, Policy, load_frozen  # noqa: E402
@@ -64,6 +64,41 @@ def _append(path, record):
         handle.write(json.dumps(record, sort_keys=True) + '\n')
         handle.flush()
         os.fsync(handle.fileno())
+
+
+def _require_seal(seal_path, policy):
+    """Held-out phases 2 and 3 run only for the policy that unsealed it (spec 06, REVIEW 06 G1)."""
+    try:
+        if not read_seal(seal_path, policy['sha256']):
+            raise StudyError(f'held-out is not unsealed (no seal at {seal_path}); run phase 1 first')
+    except BenchError as exc:
+        raise StudyError(str(exc)) from None
+
+
+class _Recorder:
+    """Wraps a provider and logs every attempt (model, attempt, error, latency, tokens, cost) before returning."""
+
+    def __init__(self, inner, path, prices, clock):
+        self.inner, self.path, self.prices, self.clock = inner, path, prices, clock
+        self.name = getattr(inner, 'name', 'unknown')
+
+    def invoke(self, model_id, prompt, *, task_id, attempt):
+        t0 = self.clock()
+        try:
+            response = self.inner.invoke(model_id, prompt, task_id=task_id, attempt=attempt)
+        except Exception as exc:
+            _append(self.path, {'request_id': task_id, 'model_id': model_id, 'attempt': attempt,
+                                'error_type': 'exception', 'exception': type(exc).__name__,
+                                'wall_latency_ms': round((self.clock() - t0) * 1000, 1), 'latency_ms': None,
+                                'input_tokens': None, 'output_tokens': None, 'stop_reason': None, 'est_usd': None})
+            raise
+        cost = _attempt_cost(response, self.prices[model_id])
+        _append(self.path, {'request_id': task_id, 'model_id': model_id, 'attempt': attempt,
+                            'error_type': response.error_type, 'wall_latency_ms': round((self.clock() - t0) * 1000, 1),
+                            'latency_ms': response.latency_ms, 'input_tokens': response.input_tokens,
+                            'output_tokens': response.output_tokens, 'stop_reason': response.stop_reason,
+                            'est_usd': format(cost, 'f') if cost is not None else None})
+        return response
 
 
 def _predictor(policy, artifact):
@@ -155,8 +190,9 @@ def _summary(result):
             'latency_p95_ms_replayed': result['latency_p95_ms']}
 
 
-def run_replay(policy_path, artifact, matrix_run, data_dir, splits, out):
+def run_replay(policy_path, artifact, matrix_run, data_dir, splits, out, seal_path=None):
     policy = load_frozen(policy_path)
+    _require_seal(seal_path, policy)
     trace, run = load_traces(matrix_run, data_dir, splits, 'heldout', _predictor(policy, artifact), policy['sha256'])
     pol = Policy.from_params(policy['params'])
     results = {'policy': replay(pol, trace), 'premium': replay(Policy('single', pol.models, order=(len(pol.models) - 1,)), trace)}
@@ -188,9 +224,10 @@ def _heldout_tasks(data_dir, splits, exclusions):
 
 def run_live(policy_path, artifact, data_dir, splits, prices_path, live_dir, providers, ceiling,
              deadline_ms=DEADLINE_MS, exclusions=None, mark_uncertain_as_error=False, clock=time.monotonic,
-             sleep=time.sleep):
+             sleep=time.sleep, seal_path=None):
     """Run the frozen policy on held-out requests, one at a time; resumable; graded after routing."""
     policy = load_frozen(policy_path)
+    _require_seal(seal_path, policy)
     pol = Policy.from_params(policy['params'])
     is_live = getattr(providers, 'name', 'fake') != 'fake'
     prices = load_prices(prices_path, live=is_live)
@@ -210,7 +247,11 @@ def run_live(policy_path, artifact, data_dir, splits, prices_path, live_dir, pro
     spent0 = sum((Decimal(r['cost_usd']) for r in store.results().values() if r.get('cost_usd')), Decimal(0))
     spent0 += sum((Decimal(r['charge_usd']) for r in _jsonl(live_dir / 'live.jsonl') if r.get('charge_usd')), Decimal(0))
     ledger = Ledger(Decimal(ceiling) - spent0)
-    router = Router(pol, providers, ledger, store, prices['models'], policy['executor']['p95_latency_ms'], predictor,
+    if isinstance(providers, dict):
+        recorded = {m: _Recorder(p, live_dir / 'attempts.jsonl', prices['models'], clock) for m, p in providers.items()}
+    else:
+        recorded = _Recorder(providers, live_dir / 'attempts.jsonl', prices['models'], clock)
+    router = Router(pol, recorded, ledger, store, prices['models'], policy['executor']['p95_latency_ms'], predictor,
                     clock=clock, sleep=sleep)
     status = 'complete'
     for task_id, record in tasks:
@@ -267,6 +308,21 @@ def run_live(policy_path, artifact, data_dir, splits, prices_path, live_dir, pro
 
 # ---------- report ----------
 
+def _attempt_summary(path):
+    """Per-attempt telemetry of the live run (descriptive), or None if the run did not record it."""
+    rows = _jsonl(path)
+    if not rows:
+        return None
+    errors = {}
+    for r in rows:
+        errors[r['error_type'] or 'none'] = errors.get(r['error_type'] or 'none', 0) + 1
+    walls = [r['wall_latency_ms'] for r in rows if r.get('wall_latency_ms') is not None]
+    return {'attempts': len(rows), 'requests': len({r['request_id'] for r in rows}),
+            'retried_requests': len({r['request_id'] for r in rows if r['attempt'] > 1}),
+            'error_types': dict(sorted(errors.items())),
+            'attempt_wall_p50_ms': _percentile(walls, 0.5), 'attempt_wall_p95_ms': _percentile(walls, 0.95)}
+
+
 def run_report(policy_path, matrix_run, replay_json, live_dir, out):
     policy = load_frozen(policy_path)
     rep = json.loads(Path(replay_json).read_text())
@@ -297,7 +353,8 @@ def run_report(policy_path, matrix_run, replay_json, live_dir, out):
                         'statuses': {s: sum(r['status'] == s for r in lines) for s in sorted({r['status'] for r in lines})}},
         'replay_policy': rep['summary']['policy'], 'replay_premium': rep['summary']['premium'],
         'single_models_replayed': rep['single_models'],
-        'premium_wall_p50_ms_measured': _percentile(pro_wall, 0.5)}
+        'premium_wall_p50_ms_measured': _percentile(pro_wall, 0.5),
+        'live_attempts': _attempt_summary(Path(live_dir) / 'attempts.jsonl')}
     gates['policy'] = {'name': policy['name'], 'sha256': policy['sha256']}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -330,6 +387,12 @@ def run_report(policy_path, matrix_run, replay_json, live_dir, out):
     for m, s in sec['single_models_replayed'].items():
         md.append(f"- Single {m} (replayed): accuracy {s['accuracy']}, strict {s['strict_accuracy']}, "
                   f"cost ${s['cost_usd']}, cost per success ${s['cost_per_correct']}.")
+    att = sec['live_attempts']
+    md.append(f"- Live attempts (measured): {att['attempts']} attempts for {att['requests']} requests, "
+              f"{att['retried_requests']} requests retried, error types {att['error_types']}, per-attempt wall "
+              f"p50/p95 {att['attempt_wall_p50_ms']}/{att['attempt_wall_p95_ms']} ms." if att else
+              '- Live attempts: not recorded (this live run predates per-attempt logging), so retries cannot be '
+              'separated from slow single calls.')
     md += ['', f"Phases: {phases}. Accuracy counts every task; failures, abstentions, stops and uncertain calls are incorrect. "
            'Estimated costs only; billing is reconciled separately.']
     (out / 'report.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
@@ -345,6 +408,7 @@ def main(argv=None):
     common.add_argument('--policy', type=Path, default=Path('policies/05/policy.json'))
     common.add_argument('--data', type=Path, default=Path('data/finqa'))
     common.add_argument('--splits', type=Path, default=Path('data/splits/split_manifest.json'))
+    common.add_argument('--seal', type=Path, default=SEAL_PATH)
     r = sub.add_parser('replay', parents=[common])
     r.add_argument('--artifact', type=Path, required=True)
     r.add_argument('--matrix', type=Path, required=True)
@@ -368,7 +432,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.cmd == 'replay':
-            doc = run_replay(args.policy, args.artifact, args.matrix, args.data, args.splits, args.out)
+            doc = run_replay(args.policy, args.artifact, args.matrix, args.data, args.splits, args.out,
+                             seal_path=args.seal)
             s = doc['summary']
             print(f"replayed {doc['tasks']} held-out tasks: policy {s['policy']['accuracy']} at ${s['policy']['cost_usd']}; "
                   f"premium {s['premium']['accuracy']} at ${s['premium']['cost_usd']}")
@@ -377,6 +442,7 @@ def main(argv=None):
                 raise StudyError('--ceiling-usd must be a positive amount')
             if args.dry_run:
                 policy = load_frozen(args.policy)
+                _require_seal(args.seal, policy)
                 prices = load_prices(args.prices, live=True)
                 if prices['region'] != args.region:
                     raise StudyError(f'price snapshot is for {prices["region"]}, not {args.region}')
@@ -396,7 +462,8 @@ def main(argv=None):
                 raise StudyError(f'price snapshot is for {prices["region"]}, not {args.region}')
             provider = BedrockProvider.from_profile(args.profile, args.region)
             doc = run_live(args.policy, args.artifact, args.data, args.splits, args.prices, args.live_dir, provider,
-                           args.ceiling_usd, args.deadline_ms, args.exclusions, args.mark_uncertain_as_error)
+                           args.ceiling_usd, args.deadline_ms, args.exclusions, args.mark_uncertain_as_error,
+                           seal_path=args.seal)
             print(f"live: status {doc['status']}, {doc['completed']} of {doc['tasks']} requests, spent (est.) ${doc['spent_usd']}")
             return 0 if doc['status'] == 'complete' else 3
         else:

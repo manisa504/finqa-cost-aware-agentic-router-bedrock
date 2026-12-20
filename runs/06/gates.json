@@ -46,6 +46,7 @@
     "sha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98"
   },
   "secondary": {
+    "live_attempts": null,
     "live_policy": {
       "accuracy": 0.66457,
       "correct": 317,

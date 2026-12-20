@@ -17,5 +17,6 @@ G1 and G2 use the paired replay of the frozen policy on the held-out matrix (ide
 - Single us.amazon.nova-lite-v1:0 (replayed): accuracy 0.538784, strict 0.410901, cost $0.035127600000, cost per success $0.000136683268.
 - Single us.amazon.nova-micro-v1:0 (replayed): accuracy 0.285115, strict 0.243187, cost $0.020451480000, cost per success $0.000150378529.
 - Single us.amazon.nova-pro-v1:0 (replayed): accuracy 0.672956, strict 0.616352, cost $0.467392000000, cost per success $0.001456049844.
+- Live attempts: not recorded (this live run predates per-attempt logging), so retries cannot be separated from slow single calls.
 
 Phases: {'matrix': 'complete', 'live': 'complete'}. Accuracy counts every task; failures, abstentions, stops and uncertain calls are incorrect. Estimated costs only; billing is reconciled separately.

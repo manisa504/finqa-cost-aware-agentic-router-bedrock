@@ -34,6 +34,7 @@ from .schema import project_request
 
 SPLITS = ('train', 'validation', 'pilot', 'heldout')
 SEALED = ('heldout',)
+SEAL_PATH = Path('policies/heldout_seal.json')  # committed: the one policy allowed to see held-out (spec 06)
 MAX_RETRIES = 2
 DEFAULT_MAX_TOKENS = 512
 CHARS_PER_TOKEN_FLOOR = Decimal('2.5')  # conservative: real prompts average ~3.5 chars per token
@@ -101,6 +102,33 @@ def _check_request(split, prices, models, unseal_policy=None):
         raise BenchError(f'unknown model or missing price: {", ".join(missing) or "(none given)"}')
 
 
+def read_seal(seal_path, policy_sha):
+    """True if held-out is already unsealed for this policy; refuses any other policy. Never writes."""
+    if seal_path is None:
+        raise BenchError('unsealing held-out needs a seal file (default policies/heldout_seal.json)')
+    seal_path = Path(seal_path)
+    if not seal_path.exists():
+        return False
+    sealed = json.loads(seal_path.read_text(encoding='utf-8')).get('policy_sha256')
+    if sealed != policy_sha:
+        raise BenchError(f'heldout: already unsealed for policy {str(sealed)[:12]}; refusing policy {policy_sha[:12]}')
+    return True
+
+
+def _write_seal(seal_path, policy_sha, experiment_id, unsealed_at):
+    seal_path = Path(seal_path)
+    seal_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = seal_path.with_suffix('.tmp')
+    tmp.write_text(json.dumps({'policy_sha256': policy_sha, 'experiment_id': experiment_id,
+                               'unsealed_at': unsealed_at}, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    os.replace(tmp, seal_path)
+
+
+def _check_unseal(unseal_policy, hashes):
+    if unseal_policy is not None and unseal_policy.get('split_manifest_sha256') != hashes['split_manifest']:
+        raise BenchError('the frozen policy was selected on a different split manifest')
+
+
 def _load_tasks(data_dir, split_manifest_path, exclusions_path, split):
     """Checksum-verified (task_id, gold, prompt) triples for a split, minus grader exclusions."""
     try:
@@ -130,10 +158,13 @@ def _load_tasks(data_dir, split_manifest_path, exclusions_path, split):
 
 
 def plan_run(data_dir, split_manifest_path, exclusions_path, split, prices, models,
-             max_tokens=DEFAULT_MAX_TOKENS, max_retries=MAX_RETRIES, unseal_policy=None):
+             max_tokens=DEFAULT_MAX_TOKENS, max_retries=MAX_RETRIES, unseal_policy=None, seal_path=None):
     """Dry run: every first attempt with its reservation, and the maximum exposure. Makes no calls."""
     _check_request(split, prices, models, unseal_policy)
-    tasks, _, _ = _load_tasks(data_dir, split_manifest_path, exclusions_path, split)
+    if unseal_policy is not None:
+        read_seal(seal_path, unseal_policy['sha256'])
+    tasks, _, hashes = _load_tasks(data_dir, split_manifest_path, exclusions_path, split)
+    _check_unseal(unseal_policy, hashes)
     calls = [{'task_id': t, 'model_id': m, 'reservation_usd': reservation(p, prices['models'][m], max_tokens)}
              for t, _, p in tasks for m in models]
     per_model = {}
@@ -193,7 +224,7 @@ def _from_journal(record):
 
 def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, prices, models,
               max_retries=MAX_RETRIES, *, run_dir=None, ceiling=None, mark_uncertain_as_error=False,
-              sleep=None, unseal_policy=None):
+              sleep=None, unseal_policy=None, seal_path=None):
     """Run every (task, model) of a split. Returns {output name: bytes}; with run_dir also writes them there."""
     live = _is_live(provider)
     if live:
@@ -205,7 +236,9 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
             raise BenchError('a live provider needs a cost ceiling')
     _check_request(split, prices, models, unseal_policy)
     policy_sha = unseal_policy['sha256'] if unseal_policy else None
+    sealed = read_seal(seal_path, policy_sha) if policy_sha else None
     tasks, split_size, hashes = _load_tasks(data_dir, split_manifest_path, exclusions_path, split)
+    _check_unseal(unseal_policy, hashes)
     max_tokens = getattr(provider, 'max_tokens', DEFAULT_MAX_TOKENS)
     experiment_id = hashlib.sha256(json.dumps({
         'split': split, 'models': models, 'prompt': PROMPT_VERSION, 'grader': GRADER_VERSION,
@@ -215,12 +248,14 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
         **({'heldout_policy': policy_sha} if policy_sha else {}),
     }, sort_keys=True).encode()).hexdigest()[:16]
     journal = None
+    unsealed_at = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+    if policy_sha and not sealed:  # first unseal: pin this policy before any call is made
+        _write_seal(seal_path, policy_sha, experiment_id, unsealed_at)
     if run_dir is not None:
         journal = Journal(run_dir, {'type': 'header', 'experiment_id': experiment_id, 'split': split,
                                     'models': models, 'ceiling_usd': _usd(ceiling) if ceiling is not None else None,
                                     'prices_sha256': prices['sha256'],
-                                    **({'heldout_policy_sha256': policy_sha,
-                                        'unsealed_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+                                    **({'heldout_policy_sha256': policy_sha, 'unsealed_at': unsealed_at}
                                        if policy_sha else {})})
     spent = sum((_from_journal(r)['_charge'] or Decimal(0)
                  for r in (journal.records if journal else []) if r['type'] == 'attempt'), Decimal(0))
@@ -413,6 +448,7 @@ def main(argv=None):
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--mark-uncertain-as-error', action='store_true')
     parser.add_argument('--unseal-heldout', type=Path, help='frozen policy.json (06 only)')
+    parser.add_argument('--seal', type=Path, default=SEAL_PATH, help='held-out seal file (committed)')
     parser.add_argument('--data', type=Path, default=Path('data/finqa'))
     parser.add_argument('--splits', type=Path, default=Path('data/splits/split_manifest.json'))
     parser.add_argument('--exclusions', type=Path, default=Path('data/grading/grader_exclusions.json'))
@@ -443,7 +479,8 @@ def main(argv=None):
             raise BenchError(f'price snapshot is for {prices["region"]}, not {args.region}')
         if args.dry_run:
             _print_plan(plan_run(args.data, args.splits, args.exclusions, args.split, prices, models,
-                                 max_retries=args.max_retries, unseal_policy=unseal), args, prices, args.ceiling_usd)
+                                 max_retries=args.max_retries, unseal_policy=unseal, seal_path=args.seal),
+                        args, prices, args.ceiling_usd)
             return 0
         if live:
             from .providers_bedrock import BedrockProvider
@@ -453,7 +490,7 @@ def main(argv=None):
         files = run_bench(args.data, args.splits, args.exclusions, args.split, provider, prices, models,
                           args.max_retries, run_dir=args.run_dir, ceiling=args.ceiling_usd,
                           mark_uncertain_as_error=args.mark_uncertain_as_error,
-                          sleep=time.sleep if live else None, unseal_policy=unseal)
+                          sleep=time.sleep if live else None, unseal_policy=unseal, seal_path=args.seal)
         if args.run_dir is None:
             write_dir(args.out, files)
     except (BenchError, PricingError) as exc:

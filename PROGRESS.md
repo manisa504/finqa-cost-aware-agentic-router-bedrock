@@ -242,5 +242,14 @@ Gaps:
 - G1 (Medium): the seal is not pinned. The spec says that after unsealing, bench refuses held-out for any other policy sha. In code, any self-consistent policy.json with matching versions can unseal into a new run dir. Untested.
 - G2 (Medium): live does not record each call's attempts, latency or cost (spec: "records each call, wall latency end to end and cost"). Only the model list and totals are kept, so the G3 failure (93 of 477 at about 3 s) cannot be diagnosed.
 - G3 (Low): the unseal check covers the policy sha and the policy/validator/feature versions, but not artifact 04.2, prompt v1, grader 02.2 or the split manifest at bench time. Mitigated: study checks the artifact manifest sha, and run.json records prompt v1 and grader 02.2.
-- G4 (Low): the live dir is runs/06-live; the spec and the study docstring say runs/06-heldout-live.
+- G4 (Low): the live dir is runs/06-heldout-live; the spec and the study docstring say runs/06-heldout-live.
 Next: "Fix REVIEW 06 gaps" (code only; no held-out rerun).
+
+## 2026-12-20 | Fix REVIEW 06 gaps G1-G4 | Done; no paid calls, no held-out rerun
+- G1: the seal is now pinned. bench writes policies/heldout_seal.json (committed) on the first unseal, before any call, and refuses any other policy sha (real run and dry run). A dry run never writes the seal. study replay and live also require the seal. The seal was written from the 06 journal header: f8ee9cbf, experiment 05d26d700032f0fb, 2026-12-20T14:18:46-0800.
+- G2: study live now logs every attempt to attempts.jsonl through a recorder that wraps the provider (model, attempt, error type, wall and provider latency, tokens, est. cost). The report adds a "live attempts" summary. The 06 live run predates this; the report says so. No rerun.
+- G3: load_frozen also checks the artifact version (04.2) and pins prompt v1 and grader 02.2. bench refuses a policy selected on a different split manifest.
+- G4: runs/06-live renamed to runs/06-heldout-live, as the spec says.
+- Tests (red first): test_study::test_seal_pins_one_policy, ::test_unseal_checks_pipeline_versions; test_pipeline extended (attempt log, seal refusal for replay and live). `unittest discover -s tests` 126 OK on 3.12 and 3.11.
+- Report regenerated: gates.json identical apart from the new live_attempts (null); verdict still failed (G1, G3).
+Next: billing reconciliation for 03 and 06 on or after 2026-12-21 (06-L4).

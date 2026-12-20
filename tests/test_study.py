@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from _support import ROOT
-from src.agentroute.bench import BenchError, run_bench
+from src.agentroute.bench import BenchError, plan_run, run_bench
 from src.agentroute.features import FEATURE_VERSION
 from src.agentroute.outputs import write_dir
 from src.agentroute.policy import POLICY_VERSION, FrozenPolicyError, load_frozen
@@ -20,8 +20,10 @@ GOOD = {'text': '{"answer": 7, "unit": "number"}', 'input_tokens': 1000, 'output
         'latency_ms': 100, 'wall_latency_ms': 120, 'stop_reason': 'end_turn', 'error_type': None}
 
 
-def freeze(path, models, artifact_sha='0' * 64, tau=0.75, **overrides):
-    body = {'policy_version': POLICY_VERSION, 'validator_version': VALIDATOR_VERSION,
+def freeze(path, models, artifact_sha='0' * 64, tau=0.75, split_manifest=None, **overrides):
+    body = {'split_manifest_sha256': hashlib.sha256(Path(split_manifest).read_bytes()).hexdigest()
+            if split_manifest else None,
+            'policy_version': POLICY_VERSION, 'validator_version': VALIDATOR_VERSION,
             'feature_version': FEATURE_VERSION, 'name': f'learned({tau:.2f})',
             'params': {'family': 'learned', 'models': list(models), 'order': [], 'tau': tau, 'pair': [],
                        'fallback': []},
@@ -51,11 +53,12 @@ class UnsealTests(unittest.TestCase):
             data, manifest, excl, _ = setup_data(tmp)
             models = ['fake-economy', 'fake-premium']
             prices = load_prices(ROOT / 'fixtures' / 'prices_fixture.json')
+            seal = Path(tmp) / 'seal.json'
             run = lambda **kw: run_bench(data, manifest, excl, 'heldout', FakeProvider({'default': GOOD}),
-                                         prices, models, **kw)
+                                         prices, models, **{'seal_path': seal, **kw})
             with self.assertRaisesRegex(BenchError, 'sealed'):
                 run()
-            good = freeze(Path(tmp) / 'p.json', models)
+            good = freeze(Path(tmp) / 'p.json', models, split_manifest=manifest)
             tampered = Path(tmp) / 't.json'
             doc = json.loads(good.read_text())
             doc['params']['tau'] = 0.5
@@ -65,13 +68,55 @@ class UnsealTests(unittest.TestCase):
             with self.assertRaises(FrozenPolicyError):
                 load_frozen(freeze(Path(tmp) / 'v.json', models, validator_version='v0'))
             with self.assertRaisesRegex(BenchError, 'models'):
-                run(unseal_policy=load_frozen(freeze(Path(tmp) / 'm.json', ['fake-economy', 'other'])))
+                run(unseal_policy=load_frozen(freeze(Path(tmp) / 'm.json', ['fake-economy', 'other'],
+                                                     split_manifest=manifest)))
             out = run(unseal_policy=load_frozen(good), run_dir=Path(tmp) / 'r')
             policy_sha = json.loads(good.read_text())['sha256']
             self.assertEqual(json.loads(out['run.json'])['heldout_policy_sha256'], policy_sha)
             header = json.loads((Path(tmp) / 'r' / 'journal.jsonl').read_text().splitlines()[0])
             self.assertEqual(header['heldout_policy_sha256'], policy_sha)
             self.assertIn('unsealed_at', header)
+            self.assertEqual(json.loads(seal.read_text())['policy_sha256'], policy_sha)
+
+    def test_seal_pins_one_policy(self):
+        """06-A (REVIEW 06 G1): after unsealing, held-out refuses any other policy sha."""
+        from test_bench import setup_data
+        with tempfile.TemporaryDirectory() as tmp:
+            data, manifest, excl, _ = setup_data(tmp)
+            models = ['fake-economy', 'fake-premium']
+            prices = load_prices(ROOT / 'fixtures' / 'prices_fixture.json')
+            seal = Path(tmp) / 'seal.json'
+            first = load_frozen(freeze(Path(tmp) / 'a.json', models, split_manifest=manifest))
+            other = load_frozen(freeze(Path(tmp) / 'b.json', models, tau=0.5, split_manifest=manifest))
+            run = lambda pol, d, **kw: run_bench(data, manifest, excl, 'heldout', FakeProvider({'default': GOOD}),
+                                                 prices, models, run_dir=Path(tmp) / d, unseal_policy=pol, **kw)
+            with self.assertRaisesRegex(BenchError, 'seal'):
+                run(first, 'r0')                                       # no seal path given
+            plan_run(data, manifest, excl, 'heldout', prices, models, unseal_policy=first, seal_path=seal)
+            self.assertFalse(seal.exists())                            # a dry run does not unseal
+            run(first, 'r1', seal_path=seal)
+            run(first, 'r1', seal_path=seal)                           # resume of the same policy is allowed
+            for call in (lambda: run(other, 'r2', seal_path=seal),
+                         lambda: plan_run(data, manifest, excl, 'heldout', prices, models, unseal_policy=other,
+                                          seal_path=seal)):
+                with self.assertRaisesRegex(BenchError, 'already unsealed'):
+                    call()
+
+    def test_unseal_checks_pipeline_versions(self):
+        """06-A (REVIEW 06 G3): artifact version and split manifest must match."""
+        from test_bench import setup_data
+        with tempfile.TemporaryDirectory() as tmp:
+            data, manifest, excl, _ = setup_data(tmp)
+            models = ['fake-economy', 'fake-premium']
+            with self.assertRaisesRegex(FrozenPolicyError, 'artifact'):
+                load_frozen(freeze(Path(tmp) / 'a.json', models, split_manifest=manifest,
+                                   artifact={'version': '04.1', 'manifest_sha256': '0' * 64}))
+            wrong = Path(tmp) / 'other_manifest.json'
+            wrong.write_text('{}')
+            with self.assertRaisesRegex(BenchError, 'split manifest'):
+                plan_run(data, manifest, excl, 'heldout', load_prices(ROOT / 'fixtures' / 'prices_fixture.json'),
+                         models, unseal_policy=load_frozen(freeze(Path(tmp) / 'w.json', models, split_manifest=wrong)),
+                         seal_path=Path(tmp) / 'seal.json')
 
 
 def rows(n, correct, cost, group_size=5):
@@ -128,31 +173,45 @@ class PipelineTests(unittest.TestCase):
             write_dir(tmp / 'artifact', run_train(data, splits, write_outcomes(tmp, man['splits']['train']),
                                                   grid='test'))
             art_sha = hashlib.sha256((tmp / 'artifact' / 'manifest.json').read_bytes()).hexdigest()
-            policy = freeze(tmp / 'policy.json', MODELS, artifact_sha=art_sha, tau=0.5)
+            policy = freeze(tmp / 'policy.json', MODELS, artifact_sha=art_sha, tau=0.5, split_manifest=splits)
+            seal = tmp / 'seal.json'
             prices = prices_file(tmp, MODELS)
             matrix = tmp / 'matrix'
             run_bench(data, splits, excl, 'heldout', FakeProvider({'default': GOOD}), load_prices(prices), MODELS,
-                      run_dir=matrix, unseal_policy=load_frozen(policy))
+                      run_dir=matrix, unseal_policy=load_frozen(policy), seal_path=seal)
             out = tmp / 'study'
-            replay_doc = run_replay(policy, tmp / 'artifact', matrix, data, splits, out)
+            replay_doc = run_replay(policy, tmp / 'artifact', matrix, data, splits, out, seal_path=seal)
             self.assertEqual(replay_doc['latency_label'], 'replayed')
             provider = FakeProvider({'default': GOOD})
             live_dir = tmp / 'live'
             live = run_live(policy, tmp / 'artifact', data, splits, prices, live_dir, provider,
-                            ceiling=Decimal('1'), deadline_ms=30_000)
+                            ceiling=Decimal('1'), deadline_ms=30_000, seal_path=seal)
             n = len(man['splits']['heldout'])
             self.assertEqual((live['status'], live['completed']), ('complete', n))
             calls = provider.calls
             again = run_live(policy, tmp / 'artifact', data, splits, prices, live_dir, provider,
-                             ceiling=Decimal('1'), deadline_ms=30_000)
+                             ceiling=Decimal('1'), deadline_ms=30_000, seal_path=seal)
             self.assertEqual(provider.calls, calls)                    # resume: nothing re-called
             self.assertEqual(again['completed'], n)
             routed = [json.loads(x) for x in (live_dir / 'router_results.jsonl').read_text().splitlines()]
             self.assertFalse(any('correct' in r for r in routed))     # grading happens after routing
+            attempts = [json.loads(x) for x in (live_dir / 'attempts.jsonl').read_text().splitlines()]
+            self.assertEqual(len(attempts), calls)                     # REVIEW 06 G2: every call is logged
+            for key in ('request_id', 'model_id', 'attempt', 'error_type', 'wall_latency_ms', 'latency_ms',
+                        'input_tokens', 'output_tokens', 'est_usd'):
+                self.assertIn(key, attempts[0])
+            from src.agentroute.study import StudyError
+            other = freeze(tmp / 'other.json', MODELS, artifact_sha=art_sha, tau=0.6, split_manifest=splits)
+            with self.assertRaisesRegex(StudyError, 'seal'):
+                run_live(other, tmp / 'artifact', data, splits, prices, tmp / 'live2', provider,
+                         ceiling=Decimal('1'), deadline_ms=30_000, seal_path=seal)
+            with self.assertRaisesRegex(StudyError, 'seal'):
+                run_replay(other, tmp / 'artifact', matrix, data, splits, tmp / 'o2', seal_path=seal)
             gates = run_report(policy, matrix, out / 'replay.json', live_dir, out)
             self.assertIn(gates['verdict'], ('pass', 'failed', 'inconclusive'))
             report = (out / 'report.md').read_text()
-            for word in ('G1', 'G2', 'G3', 'replayed', 'measured'):
+            self.assertIn('live_attempts', gates['secondary'])
+            for word in ('G1', 'G2', 'G3', 'replayed', 'measured', 'attempts'):
                 self.assertIn(word, report)
             # a dangling intent (a crash mid-call) blocks resume until marked
             with open(live_dir / 'live.jsonl', encoding='utf-8') as fh:
@@ -160,10 +219,9 @@ class PipelineTests(unittest.TestCase):
             (live_dir / 'live.jsonl').write_text('\n'.join(lines[:-1]) + '\n')
             results = (live_dir / 'router_results.jsonl').read_text().splitlines()
             (live_dir / 'router_results.jsonl').write_text('\n'.join(results[:-1]) + '\n')
-            from src.agentroute.study import StudyError
             with self.assertRaisesRegex(StudyError, 'uncertain'):
                 run_live(policy, tmp / 'artifact', data, splits, prices, live_dir, provider,
-                         ceiling=Decimal('1'), deadline_ms=30_000)
+                         ceiling=Decimal('1'), deadline_ms=30_000, seal_path=seal)
 
 
 if __name__ == '__main__':
