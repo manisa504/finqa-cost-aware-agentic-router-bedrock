@@ -114,7 +114,7 @@ class BenchTests(unittest.TestCase):
             data, manifest, excl, pilot = setup_data(tmp)
             provider = FakeProvider({'default': GOOD})
             for split, models, message in (('pilot', ['fake-economy', 'nope'], 'unknown model or missing price: nope'),
-                                           ('heldout', ['fake-economy'], 'heldout: sealed until milestone 06')):
+                                           ('heldout', ['fake-economy'], 'heldout: sealed; unseal only with the frozen policy')):
                 with self.subTest(split=split):
                     with self.assertRaises(BenchError) as ctx:
                         run_bench(data, manifest, excl, split, provider, load_prices(PRICES), models)

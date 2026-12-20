@@ -58,16 +58,18 @@ def replay(policy, trace):
             'latency_p50_ms': _percentile(lat, 0.5), 'latency_p95_ms': _percentile(lat, 0.95)}
 
 
-def load_traces(run_dir, data_dir, splits_path, split, predictor=None):
-    """Tasks of one 03 run with request, group, final response text per model, cost, latency and labels."""
+def load_traces(run_dir, data_dir, splits_path, split, predictor=None, heldout_policy_sha=None):
+    """Tasks of one 03/06 run with request, group, final response text per model, cost, latency and labels.
+
+    Held-out traces load only for the frozen policy that unsealed them (06)."""
     run_dir = Path(run_dir)
     run = json.loads((run_dir / 'run.json').read_bytes())
     want = {'status': 'complete', 'split': split, 'grader_version': GRADER_VERSION, 'prompt_version': PROMPT_VERSION}
     for key, value in want.items():
         if run.get(key) != value:
             raise ReplayError(f'{run_dir}/run.json: {key} is {run.get(key)!r}, expected {value!r}')
-    if split == 'heldout':
-        raise ReplayError('held-out is sealed until 06')
+    if split == 'heldout' and (heldout_policy_sha is None or run.get('heldout_policy_sha256') != heldout_policy_sha):
+        raise ReplayError('held-out traces load only with the frozen policy that unsealed them')
     try:
         _, manifest, by_id = load_split_context(data_dir, splits_path)
     except AuditError as exc:

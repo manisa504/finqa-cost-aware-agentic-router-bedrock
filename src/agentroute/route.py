@@ -62,6 +62,14 @@ class Store:
                 rec = json.loads(line)
                 self._results[rec['request_id']] = rec
 
+    def get(self, request_id):
+        with self._lock:
+            return self._results.get(request_id)
+
+    def results(self):
+        with self._lock:
+            return dict(self._results)
+
     def claim(self, request_id):
         """('done', result) if known (waiting for an in-flight twin), else ('mine', None)."""
         while True:

@@ -87,11 +87,15 @@ def _is_live(provider):
     return getattr(provider, 'name', 'fake') != 'fake'
 
 
-def _check_request(split, prices, models):
+def _check_request(split, prices, models, unseal_policy=None):
     if split not in SPLITS:
         raise BenchError(f'unknown split: {split}')
-    if split in SEALED:
-        raise BenchError(f'{split}: sealed until milestone 06')
+    if unseal_policy is not None and split not in SEALED:
+        raise BenchError('--unseal-heldout applies to the held-out split only')
+    if split in SEALED and unseal_policy is None:
+        raise BenchError(f'{split}: sealed; unseal only with the frozen policy (--unseal-heldout policy.json)')
+    if unseal_policy is not None and not set(unseal_policy['params']['models']) <= set(models):
+        raise BenchError('the frozen policy uses models that are not in --models')
     missing = [m for m in models if m not in prices['models']]
     if missing or not models:
         raise BenchError(f'unknown model or missing price: {", ".join(missing) or "(none given)"}')
@@ -126,9 +130,9 @@ def _load_tasks(data_dir, split_manifest_path, exclusions_path, split):
 
 
 def plan_run(data_dir, split_manifest_path, exclusions_path, split, prices, models,
-             max_tokens=DEFAULT_MAX_TOKENS, max_retries=MAX_RETRIES):
+             max_tokens=DEFAULT_MAX_TOKENS, max_retries=MAX_RETRIES, unseal_policy=None):
     """Dry run: every first attempt with its reservation, and the maximum exposure. Makes no calls."""
-    _check_request(split, prices, models)
+    _check_request(split, prices, models, unseal_policy)
     tasks, _, _ = _load_tasks(data_dir, split_manifest_path, exclusions_path, split)
     calls = [{'task_id': t, 'model_id': m, 'reservation_usd': reservation(p, prices['models'][m], max_tokens)}
              for t, _, p in tasks for m in models]
@@ -189,7 +193,7 @@ def _from_journal(record):
 
 def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, prices, models,
               max_retries=MAX_RETRIES, *, run_dir=None, ceiling=None, mark_uncertain_as_error=False,
-              sleep=None):
+              sleep=None, unseal_policy=None):
     """Run every (task, model) of a split. Returns {output name: bytes}; with run_dir also writes them there."""
     live = _is_live(provider)
     if live:
@@ -199,7 +203,8 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
             raise BenchError('a live provider needs --run-dir (journal)')
         if ceiling is None:
             raise BenchError('a live provider needs a cost ceiling')
-    _check_request(split, prices, models)
+    _check_request(split, prices, models, unseal_policy)
+    policy_sha = unseal_policy['sha256'] if unseal_policy else None
     tasks, split_size, hashes = _load_tasks(data_dir, split_manifest_path, exclusions_path, split)
     max_tokens = getattr(provider, 'max_tokens', DEFAULT_MAX_TOKENS)
     experiment_id = hashlib.sha256(json.dumps({
@@ -207,12 +212,16 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
         'prices': prices['sha256'], 'provider': getattr(provider, 'name', 'unknown'),
         'provider_config': getattr(provider, 'fingerprint', None), 'exclusions': hashes['exclusions'],
         'max_retries': max_retries, 'split_manifest': hashes['split_manifest'],
+        **({'heldout_policy': policy_sha} if policy_sha else {}),
     }, sort_keys=True).encode()).hexdigest()[:16]
     journal = None
     if run_dir is not None:
         journal = Journal(run_dir, {'type': 'header', 'experiment_id': experiment_id, 'split': split,
                                     'models': models, 'ceiling_usd': _usd(ceiling) if ceiling is not None else None,
-                                    'prices_sha256': prices['sha256']})
+                                    'prices_sha256': prices['sha256'],
+                                    **({'heldout_policy_sha256': policy_sha,
+                                        'unsealed_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+                                       if policy_sha else {})})
     spent = sum((_from_journal(r)['_charge'] or Decimal(0)
                  for r in (journal.records if journal else []) if r['type'] == 'attempt'), Decimal(0))
     jitter = random.Random()
@@ -278,6 +287,7 @@ def run_bench(data_dir, split_manifest_path, exclusions_path, split, provider, p
         'prices_retrieved': prices.get('retrieved'),
         'ceiling_usd': _usd(ceiling) if ceiling is not None else None, 'spent_usd': _usd(spent),
         'max_retries': max_retries, 'retry_on': list(RETRYABLE_ERRORS),
+        **({'heldout_policy_sha256': policy_sha} if policy_sha else {}),
         'tasks_in_split': split_size, 'tasks_excluded': split_size - len(tasks), 'tasks_run': len(tasks),
         'tasks_completed': len({r['task_id'] for r in task_rows}), 'calls': len(attempts_rows),
         'models_summary_note': ('accuracy counts abstain, invalid and error as incorrect; cost_per_correct is null '
@@ -402,6 +412,7 @@ def main(argv=None):
     parser.add_argument('--ceiling-usd', type=Decimal)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--mark-uncertain-as-error', action='store_true')
+    parser.add_argument('--unseal-heldout', type=Path, help='frozen policy.json (06 only)')
     parser.add_argument('--data', type=Path, default=Path('data/finqa'))
     parser.add_argument('--splits', type=Path, default=Path('data/splits/split_manifest.json'))
     parser.add_argument('--exclusions', type=Path, default=Path('data/grading/grader_exclusions.json'))
@@ -421,11 +432,18 @@ def main(argv=None):
     models = [m.strip() for m in args.models.split(',') if m.strip()]
     try:
         prices = load_prices(args.prices, live=live)
+        unseal = None
+        if args.unseal_heldout:
+            from .policy import FrozenPolicyError, load_frozen
+            try:
+                unseal = load_frozen(args.unseal_heldout)
+            except FrozenPolicyError as exc:
+                raise BenchError(str(exc)) from None
         if live and prices['region'] != args.region:
             raise BenchError(f'price snapshot is for {prices["region"]}, not {args.region}')
         if args.dry_run:
             _print_plan(plan_run(args.data, args.splits, args.exclusions, args.split, prices, models,
-                                 max_retries=args.max_retries), args, prices, args.ceiling_usd)
+                                 max_retries=args.max_retries, unseal_policy=unseal), args, prices, args.ceiling_usd)
             return 0
         if live:
             from .providers_bedrock import BedrockProvider
@@ -435,7 +453,7 @@ def main(argv=None):
         files = run_bench(args.data, args.splits, args.exclusions, args.split, provider, prices, models,
                           args.max_retries, run_dir=args.run_dir, ceiling=args.ceiling_usd,
                           mark_uncertain_as_error=args.mark_uncertain_as_error,
-                          sleep=time.sleep if live else None)
+                          sleep=time.sleep if live else None, unseal_policy=unseal)
         if args.run_dir is None:
             write_dir(args.out, files)
     except (BenchError, PricingError) as exc:

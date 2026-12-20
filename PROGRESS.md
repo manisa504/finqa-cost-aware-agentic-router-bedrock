@@ -211,3 +211,7 @@ Held-out: 477 scored (of 500), 123 groups; still sealed, no outcomes read.
 Planning (no calls): matrix ≈ $0.57 expected / ≈ $4.9 worst; live policy ≈ $0.50 / ≈ $4.4. Pro wall latency on validation p50 568 / p95 986 ms.
 Power (validation groups resampled to 123, 2,000 sims): P(cost gate ≥30%) ≈ 0.000; P(accuracy lower bound > −2 pp) ≈ 0.88; P(both) ≈ 0.000. The frozen policy saves 1.8% cost per success on validation.
 Spec: unseal flag tied to the frozen policy sha; phase 1 matrix (1,431 calls), phase 2 paired replay (primary G1/G2), phase 3 live policy (G3 measured latency); gates pre-registered and evaluated mechanically.
+
+## 2026-12-20 | BUILD 06 (offline part) | Done; held-out still sealed
+Files: policy.load_frozen (sha and version check); bench --unseal-heldout (refuses without the frozen policy, records its sha and unsealed_at in the journal and run.json); replay.load_traces loads held-out only for the unsealing policy; src/agentroute/study.py (replay, live, report, evaluate_gates); Store.get/results.
+Tests: tests/test_study.py (unseal guard, gate boundaries, undefined and inconclusive, full fake pipeline with resume and a dangling-intent refusal); all failed on import first. test_bench's sealed message updated (still refused). Suite 124 OK on 3.12 and 3.11.

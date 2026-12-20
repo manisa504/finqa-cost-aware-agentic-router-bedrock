@@ -2,10 +2,14 @@
 
 The same `Policy.run` drives offline replay (stored 03 responses) and the live executor (route.Router).
 """
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
-from .validator import agree, candidates as op_candidates, context_numbers, verdict
+from .features import FEATURE_VERSION
+from .validator import VALIDATOR_VERSION, agree, candidates as op_candidates, context_numbers, verdict
 
 POLICY_VERSION = '05.1'
 FAMILIES = ('single', 'rule', 'cascade', 'agree', 'learned', 'learned_cascade')  # also the simplicity order
@@ -140,3 +144,25 @@ def candidates(models):
     out += [Policy('learned', models, tau=t) for t in TAUS]
     out += [Policy('learned_cascade', models, tau=t) for t in TAUS]
     return out
+
+
+class FrozenPolicyError(Exception):
+    pass
+
+
+def load_frozen(path):
+    """A frozen policy.json whose sha256 matches its content and whose versions match this code."""
+    try:
+        body = json.loads(Path(path).read_bytes())
+    except (OSError, ValueError) as exc:
+        raise FrozenPolicyError(f'policy: cannot read {path}: {exc}') from None
+    sha = body.pop('sha256', None)
+    if sha != hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest():
+        raise FrozenPolicyError('policy.json sha256 does not match its content (changed after freezing?)')
+    want = {'policy_version': POLICY_VERSION, 'validator_version': VALIDATOR_VERSION,
+            'feature_version': FEATURE_VERSION}
+    for key, value in want.items():
+        if body.get(key) != value:
+            raise FrozenPolicyError(f'policy.json {key} is {body.get(key)!r}; this code is {value!r}')
+    body['sha256'] = sha
+    return body

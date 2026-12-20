@@ -1,4 +1,4 @@
-# 06 | Held-out study of the frozen policy | Draft
+# 06 | Held-out study of the frozen policy | Accepted
 User outcome and decision supported: a single, pre-registered test of whether the frozen 05 policy beats always using the premium model on unseen questions. The decision this supports is whether the router is worth deploying (07), or whether the project reports a negative result. The expected outcome, stated before any held-out data is touched, is a failed cost gate (see Power).
 
 ## Dependencies and evidence from previous phase
@@ -103,3 +103,4 @@ Excluded:
 
 ## Change log
 - 2026-12-20: drafted. Power analysis done on validation before any held-out access.
+- 2026-12-20: accepted with decisions 1-3 as recommended (run once; ceilings $3 + $2; paired replay is primary for G1/G2).
