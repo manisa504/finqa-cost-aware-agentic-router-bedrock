@@ -369,3 +369,8 @@ Status: done. $0, no AWS or model calls.
 - Artifacts: runs/08/{dashboard.json, summary.html, fresh_check.txt}.
 - Blockers: billing 03/06/07 on or after 2026-12-21; Claude access (case 179780868900005).
 Next: "REVIEW 08" (re-check) or "Billing recheck" on or after 2026-12-21.
+
+## 2026-12-20 — REVIEW 08 re-check + model card latency fix
+Status: done. $0. Re-check: G1-G6 met. One new Low finding was fixed: MODEL_CARD said the slow group sits "about 2 s" above the rest, while the measured median-to-median gap is 2.4 s. test_secondary_numbers now checks it (red, then green). Suite: 179 OK (3.12), 179 OK with 1 skip (3.11).
+Decision recorded: 04 Phase L (SageMaker) not run. It is a paid AWS change without approval, and it cannot change the FAILED held-out verdict. It stays listed under "not executed".
+Next: "Billing recheck" on or after 2026-12-21 (03/06/07).

@@ -66,7 +66,7 @@ All three beat the base rate only narrowly. Reliability plots are in models/04/*
 ## Limitations
 - **Weak signal:** pre-call features predict correctness only slightly better than the base rate, so routing has little to work with.
 - **Model set:** only Amazon Nova was tested. Claude Haiku/Sonnet were planned, but Bedrock denied access for this account (AWS case open). A different model set could change the result.
-- **Latency:** the live p95 includes a slow group about 2 s above the rest (93 of 477 requests over 2 s), consistent with one retry backoff. The live run did not log attempts, so the cause is unconfirmed. Attempt logging was added afterwards.
+- **Latency:** the live p95 includes a slow group 2.4 s above the rest, median to median (93 of 477 requests over 2 s), consistent with one retry backoff. The live run did not log attempts, so the cause is unconfirmed. Attempt logging was added afterwards.
 - **Labels:** FinQA has label noise; answer and exe_ans often disagree. The grader's unit rules are a modelling choice (02.2), and 23 ambiguous held-out labels were excluded.
 - **Costs:** costs are list-price estimates from logged tokens. Billing reconciliation is pending; Cost Explorer usage matches the logged tokens exactly.
 - **Scope:** one dataset (FinQA), one prompt (v1), English only, temperature 0, at most 512 output tokens.

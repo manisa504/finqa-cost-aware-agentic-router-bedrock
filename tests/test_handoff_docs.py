@@ -51,6 +51,7 @@ class HandoffDocTests(unittest.TestCase):
         self.expect('card', *[f"${float(summary[('heldout', m)]['cost_per_correct']):.6f}" for m in ('nova-micro', 'nova-lite', 'nova-pro')])
         live = self.d['live']['value']
         self.expect('card', f"{live['latency_over_2s']} of {live['n']} requests over 2 s")
+        self.expect('card', f"{live['slow_gap_ms'] / 1000:.1f} s above the rest")   # measured median-to-median gap
         import json
         matrix = json.loads((ROOT / 'runs' / '06-heldout-matrix' / 'run.json').read_text())
         self.expect('card', f"{matrix['tasks_excluded']} ambiguous held-out labels")
