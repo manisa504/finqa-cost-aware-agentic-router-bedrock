@@ -20,3 +20,4 @@ build/
 runs/**/responses.jsonl
 runs/**/report_local.md
 models/**/*.joblib
+runs/**/router_results.jsonl

@@ -215,3 +215,17 @@ Spec: unseal flag tied to the frozen policy sha; phase 1 matrix (1,431 calls), p
 ## 2026-12-20 | BUILD 06 (offline part) | Done; held-out still sealed
 Files: policy.load_frozen (sha and version check); bench --unseal-heldout (refuses without the frozen policy, records its sha and unsealed_at in the journal and run.json); replay.load_traces loads held-out only for the unsealing policy; src/agentroute/study.py (replay, live, report, evaluate_gates); Store.get/results.
 Tests: tests/test_study.py (unseal guard, gate boundaries, undefined and inconclusive, full fake pipeline with resume and a dangling-intent refusal); all failed on import first. test_bench's sealed message updated (still refused). Suite 124 OK on 3.12 and 3.11.
+
+## 2026-12-20 | BUILD 06 live study | Done; verdict FAILED (G1, G3)
+Approved scope: account …1790, us-east-2, profile research, Nova Micro/Lite/Pro (us. profiles), ceilings $3 matrix + $2 live. Held-out unsealed with policies/05/policy.json (sha f8ee9cbf5676).
+- Phase 1 matrix: `bench --split heldout --unseal-heldout ... --ceiling-usd 3` complete, 477 x 3 = 1431 calls, 0 retries, est. $0.5230.
+- Phase 2 replay: `study replay` policy 0.67086 at $0.4561; Pro 0.67296 at $0.4674.
+- Phase 3 live: `study live --ceiling-usd 2` complete, 477 requests, est. $0.4562; 466 answered, 11 abstained; 463 went to Pro, 14 to Lite.
+- Report (runs/06/report.md, gates.json):
+  - G1 FAIL: cost per success 2.1% lower (CI 0.9% to 3.5%), needs 30%.
+  - G2 PASS: Δ −0.21 pp (CI −0.65 to 0.0).
+  - G3 FAIL: live p95 3044 ms vs Pro matrix p95 840 ms.
+- G3 note: the live latencies are bimodal (93 of 477 above 2 s, single call each, about 2 s over the rest), which fits one throttle backoff. Not verifiable: the live logs do not record attempts. Pre-registered verdict stands; no rerun.
+- Reading: learned(0.75) routes almost everything to Pro, so it is close to Pro on cost and quality. A negative result.
+- Total est. spend for 06: $0.979. Billing reconciliation pending (on or after 2026-12-21, with 03-L4).
+Next: "REVIEW 06".

@@ -1,0 +1,138 @@
+{
+  "G1": {
+    "pass": false,
+    "policy_cost_per_success": "0.001425385062",
+    "premium_cost_per_success": "0.001456049844",
+    "reduction": 0.02106,
+    "reduction_ci": [
+      0.009437,
+      0.034648
+    ],
+    "rule": "cost per success at least 30% lower than premium (point estimate)"
+  },
+  "G2": {
+    "ci": [
+      -0.0065079459,
+      0.0
+    ],
+    "difference": -0.0020964361,
+    "pass": true,
+    "policy_accuracy": 0.67086,
+    "premium_accuracy": 0.672956,
+    "rule": "lower 95% bound of accuracy difference (policy - premium) above -2 pp"
+  },
+  "G3": {
+    "pass": false,
+    "policy_p95_ms": 3044.0,
+    "premium_p95_ms": 840,
+    "rule": "live policy p95 latency (measured) <= 1.2 x premium p95 wall latency (measured)"
+  },
+  "bootstrap": {
+    "cluster": "company-year",
+    "groups": 123,
+    "resamples": 2000,
+    "seed": 20261219
+  },
+  "failed": [
+    "G1",
+    "G3"
+  ],
+  "phases": {
+    "live": "complete",
+    "matrix": "complete"
+  },
+  "policy": {
+    "name": "learned(0.75)",
+    "sha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98"
+  },
+  "secondary": {
+    "live_policy": {
+      "accuracy": 0.66457,
+      "correct": 317,
+      "cost_per_success": "0.001439093817",
+      "cost_usd": "0.456192740000",
+      "p50_ms_measured": 591.8,
+      "p95_ms_measured": 3044.0,
+      "statuses": {
+        "abstained": 11,
+        "answered": 466
+      },
+      "strict_accuracy": 0.60587,
+      "tasks": 477
+    },
+    "premium_wall_p50_ms_measured": 549,
+    "replay_policy": {
+      "abstain_rate": 0.023061,
+      "accuracy": 0.67086,
+      "calls_per_task": 1.0,
+      "correct": 320,
+      "cost_per_correct": "0.001425385062",
+      "cost_usd": "0.456123220000",
+      "escalation_rate": 0.0,
+      "latency_p95_ms_replayed": 722,
+      "low_confidence_rate": 0.052411,
+      "name": "learned(0.75)",
+      "strict_accuracy": 0.616352,
+      "tasks": 477
+    },
+    "replay_premium": {
+      "abstain_rate": 0.023061,
+      "accuracy": 0.672956,
+      "calls_per_task": 1.0,
+      "correct": 321,
+      "cost_per_correct": "0.001456049844",
+      "cost_usd": "0.467392000000",
+      "escalation_rate": 0.0,
+      "latency_p95_ms_replayed": 737,
+      "low_confidence_rate": 0.052411,
+      "name": "single(us.amazon.nova-pro-v1:0)",
+      "strict_accuracy": 0.616352,
+      "tasks": 477
+    },
+    "single_models_replayed": {
+      "us.amazon.nova-lite-v1:0": {
+        "abstain_rate": 0.018868,
+        "accuracy": 0.538784,
+        "calls_per_task": 1.0,
+        "correct": 257,
+        "cost_per_correct": "0.000136683268",
+        "cost_usd": "0.035127600000",
+        "escalation_rate": 0.0,
+        "latency_p95_ms_replayed": 497,
+        "low_confidence_rate": 0.056604,
+        "name": "single(us.amazon.nova-lite-v1:0)",
+        "strict_accuracy": 0.410901,
+        "tasks": 477
+      },
+      "us.amazon.nova-micro-v1:0": {
+        "abstain_rate": 0.031447,
+        "accuracy": 0.285115,
+        "calls_per_task": 1.0,
+        "correct": 136,
+        "cost_per_correct": "0.000150378529",
+        "cost_usd": "0.020451480000",
+        "escalation_rate": 0.0,
+        "latency_p95_ms_replayed": 627,
+        "low_confidence_rate": 0.100629,
+        "name": "single(us.amazon.nova-micro-v1:0)",
+        "strict_accuracy": 0.243187,
+        "tasks": 477
+      },
+      "us.amazon.nova-pro-v1:0": {
+        "abstain_rate": 0.023061,
+        "accuracy": 0.672956,
+        "calls_per_task": 1.0,
+        "correct": 321,
+        "cost_per_correct": "0.001456049844",
+        "cost_usd": "0.467392000000",
+        "escalation_rate": 0.0,
+        "latency_p95_ms_replayed": 737,
+        "low_confidence_rate": 0.052411,
+        "name": "single(us.amazon.nova-pro-v1:0)",
+        "strict_accuracy": 0.616352,
+        "tasks": 477
+      }
+    }
+  },
+  "verdict": "failed"
+}

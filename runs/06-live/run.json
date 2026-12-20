@@ -1,0 +1,14 @@
+{
+  "ceiling_usd": "2",
+  "completed": 477,
+  "deadline_ms": 30000,
+  "grader_version": "02.2",
+  "latency_label": "measured end to end (router call, one request at a time)",
+  "policy": "learned(0.75)",
+  "policy_sha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98",
+  "prices_sha256": "24db469e87a9bf12a3dde4115d63447cb34838fabc592ae07213e1d245e92b55",
+  "provider": "bedrock",
+  "spent_usd": "0.456192740000",
+  "status": "complete",
+  "tasks": 477
+}
