@@ -253,3 +253,10 @@ Next: "Fix REVIEW 06 gaps" (code only; no held-out rerun).
 - Tests (red first): test_study::test_seal_pins_one_policy, ::test_unseal_checks_pipeline_versions; test_pipeline extended (attempt log, seal refusal for replay and live). `unittest discover -s tests` 126 OK on 3.12 and 3.11.
 - Report regenerated: gates.json identical apart from the new live_attempts (null); verdict still failed (G1, G3).
 Next: billing reconciliation for 03 and 06 on or after 2026-12-21 (06-L4).
+
+## 2026-12-20 | Billing recheck 03 + 06 (03-L4 / 06-L4) | Pending: AWS has not billed yet
+One Cost Explorer query (≈ $0.01), Dec 19-20, by usage type:
+- 2026-12-19 (03): usage still equals the logged tokens. Micro 1,822,724 in / 24,471 out; Lite 1,769,000 / 24,620; Pro 1,769,000 / 24,545. UnblendedCost $0.00, marked Estimated.
+- 2026-12-20 (06): no Nova usage posted yet (Cost Explorer lag).
+Estimates (kept separate): 03 $1.6730 at list price; 06 $0.9792.
+A daily recheck is scheduled (session-only cron, 09:17 local) until 06 usage posts and the cost is non-zero or final.
