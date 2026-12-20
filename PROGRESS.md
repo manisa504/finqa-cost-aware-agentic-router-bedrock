@@ -12,8 +12,9 @@
 - 03-L4 / 06-L4 billing: usage reconciles to the token; billed cost $0.00 (estimated) so far; 06 usage not posted yet. Daily recheck scheduled (session-only).
 - Claude: still AccessDenied ("not available for this account"). AWS case 179780868900005 (Account and billing, Marketplace) opened 2026-12-20; likely Marketplace payment method (check the org payer account).
 - Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
-- Milestone 07: **built and run live; torn down**. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
-- Next prompt: `REVIEW 07`
+- Milestone 07: **done and reviewed**, gaps fixed; torn down. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
+- Milestone 08: SPEC drafted (specs/08-handoff.md), **awaiting 3 decisions**. $0, no AWS.
+- Next prompt: `Decisions 1-3 as recommended. Accept spec 08. BUILD 08 only.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -318,3 +319,11 @@ Next: "Fix REVIEW 07 gaps" (code and spec wording only; no redeploy needed).
 - G4: spec 07-E and 07-L1 wording matches the build.
 - G5: handler tests capture their own log output.
 Suite: 157 OK on 3.12 and 3.11.
+
+## 2026-12-20 | SPEC 08 | Drafted; awaiting decisions
+specs/08-handoff.md: a stdlib data layer over committed runs; a thin Streamlit app (6 pages); a demo of success, abstention and escalation (from recorded traces, no calls); model card, reproduce, runbook, limitations and README; and a fresh-copy check.
+Acceptance: 08-A to 08-I. All offline, $0.
+Facts used:
+- Streamlit not installed.
+- Raw FinQA and joblib models git-ignored (4 real-data tests skip without the raw files).
+- The frozen policy never escalated on held-out.
