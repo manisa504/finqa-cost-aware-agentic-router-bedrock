@@ -134,3 +134,47 @@ class RouteTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RetryAndCrashTests(unittest.TestCase):
+    """REVIEW 05 G1 (backoff between retries) and G2 (a crash releases the request id)."""
+
+    def test_backoff_between_retries(self):
+        class Throttle:
+            def __init__(self):
+                self.n = 0
+
+            def invoke(self, model_id, prompt, task_id=None, attempt=1):
+                self.n += 1
+                if self.n < 3:
+                    return Response(error_type='throttled', input_tokens=0, output_tokens=0)
+                return Response(text=GOOD, input_tokens=10, output_tokens=5)
+        sleeps = []
+        r = Router(Policy('single', M, order=(0,)), Throttle(), Ledger(Decimal('1')), Store(), PRICES, P95,
+                   predictor=lambda req: {}, clock=lambda: 0.0, sleep=sleeps.append)
+        out = r.answer('t', REQ, deadline_ms=60_000)
+        self.assertEqual(out['status'], 'answered')
+        self.assertEqual(len(sleeps), 2)
+        self.assertTrue(2 <= sleeps[0] < 2.5 and 4 <= sleeps[1] < 4.5, sleeps)
+
+    def test_backoff_counts_against_deadline(self):
+        class Throttle:
+            def invoke(self, model_id, prompt, task_id=None, attempt=1):
+                return Response(error_type='throttled', input_tokens=0, output_tokens=0)
+        now = [0.0]
+        r = Router(Policy('single', M, order=(0,)), Throttle(), Ledger(Decimal('1')), Store(), PRICES, P95,
+                   predictor=lambda req: {}, clock=lambda: now[0],
+                   sleep=lambda s: now.__setitem__(0, now[0] + s))
+        out = r.answer('d', REQ, deadline_ms=3_000)   # attempts 1-2 fit; the 4 s wait before 3 does not
+        self.assertEqual(out['calls'], [])
+        self.assertEqual(out['status'], 'deadline')
+
+    def test_crash_releases_request_id(self):
+        prov = Scripted({'cheap': GOOD, 'mid': GOOD, 'premium': GOOD})
+        r = Router(Policy('single', M, order=(0,)), prov, Ledger(Decimal('1')), Store(), PRICES, {},
+                   predictor=lambda req: {}, clock=lambda: 0.0)       # no p95 entry: internal error
+        with self.assertRaises(KeyError):
+            r.answer('x', REQ, 10_000)
+        r.p95 = P95
+        self.assertEqual(r.answer('x', REQ, 10_000)['status'], 'answered')  # re-executed, not a stored error
+        self.assertEqual(prov.calls, ['cheap'])

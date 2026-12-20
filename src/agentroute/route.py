@@ -8,12 +8,13 @@ Router.answer(request_id, request, deadline_ms) runs a frozen Policy against liv
 The Ledger's reserve/settle pair is the interface 07 maps onto DynamoDB conditional writes.
 """
 import json
+import random
 import threading
 import time
 from decimal import Decimal
 from pathlib import Path
 
-from .bench import DEFAULT_MAX_TOKENS, MAX_RETRIES, _attempt_cost, reservation
+from .bench import BACKOFF_SECONDS, DEFAULT_MAX_TOKENS, MAX_RETRIES, _attempt_cost, reservation
 from .policy import Skip, Uncertain
 from .prompt import build_prompt
 from .providers import RETRYABLE_ERRORS, Response
@@ -63,16 +64,22 @@ class Store:
 
     def claim(self, request_id):
         """('done', result) if known (waiting for an in-flight twin), else ('mine', None)."""
+        while True:
+            with self._lock:
+                if request_id in self._results:
+                    return 'done', self._results[request_id]
+                event = self._inflight.get(request_id)
+                if event is None:
+                    self._inflight[request_id] = threading.Event()
+                    return 'mine', None
+            event.wait()  # the twin finished or crashed; look again
+
+    def release(self, request_id):
+        """Give up a claim without a result (a crash), so the request can run again."""
         with self._lock:
-            if request_id in self._results:
-                return 'done', self._results[request_id]
-            event = self._inflight.get(request_id)
-            if event is None:
-                self._inflight[request_id] = threading.Event()
-                return 'mine', None
-        event.wait()
-        with self._lock:
-            return 'done', self._results[request_id]
+            event = self._inflight.pop(request_id, None)
+        if event:
+            event.set()
 
     def put(self, request_id, result):
         with self._lock:
@@ -88,11 +95,12 @@ class Store:
 class Router:
 
     def __init__(self, policy, providers, ledger, store, prices, p95_ms, predictor, clock=time.monotonic,
-                 max_retries=MAX_RETRIES, max_tokens=DEFAULT_MAX_TOKENS):
+                 max_retries=MAX_RETRIES, max_tokens=DEFAULT_MAX_TOKENS, sleep=time.sleep, seed=None):
         self.policy, self.ledger, self.store = policy, ledger, store
         self.providers = providers if isinstance(providers, dict) else {m: providers for m in policy.models}
         self.prices, self.p95, self.predictor, self.clock = prices, p95_ms, predictor, clock
         self.max_retries, self.max_tokens = max_retries, max_tokens
+        self.sleep, self._jitter = sleep, random.Random(seed)
 
     def _reserve_amount(self, model, request):
         return reservation(build_prompt(request), self.prices[model], self.max_tokens)
@@ -103,10 +111,8 @@ class Router:
             return result
         try:
             result = self._run(request_id, request, deadline_ms)
-        except Exception as exc:  # never leave twins waiting; record the failure as the result
-            result = {'request_id': request_id, 'status': 'error', 'error': type(exc).__name__, 'calls': [],
-                      'cost_usd': None, 'policy': self.policy.name}
-            self.store.put(request_id, result)
+        except BaseException:  # a crash is not an outcome: release the claim so the request can run again
+            self.store.release(request_id)
             raise
         self.store.put(request_id, result)
         return result
@@ -118,6 +124,11 @@ class Router:
 
         def call(model):
             for attempt in range(1, self.max_retries + 2):
+                if attempt > 1:  # same backoff as the benchmark: 2 s, then 4 s, plus up to 0.5 s jitter
+                    wait = BACKOFF_SECONDS * 2 ** (attempt - 2) + self._jitter.uniform(0, 0.5)
+                    if ((self.clock() - start) + wait) * 1000 + self.p95[model] > deadline_ms:
+                        raise Skip('deadline')
+                    self.sleep(wait)
                 if (self.clock() - start) * 1000 + self.p95[model] > deadline_ms:
                     raise Skip('deadline')
                 amount = reservation(prompt, self.prices[model], self.max_tokens)

@@ -1,6 +1,6 @@
 """Select and freeze the routing policy on validation (05). No model calls; replays 03 traces.
 
-    python -m src.agentroute.select --artifact build/04/04.2 --out policies/05
+    python -m src.agentroute.selection --artifact build/04/04.2 --out policies/05
 
 Eligible: validation accuracy >= single(premium) accuracy - margin (default 1 pp).
 Chosen: lowest cost per correct; ties -> fewer calls per task, simpler family, name.
@@ -210,7 +210,7 @@ def run_select(artifact, train_run, validation_run, data_dir, splits, margin=MAR
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog='python -m src.agentroute.select', description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog='python -m src.agentroute.selection', description=__doc__.splitlines()[0])
     parser.add_argument('--artifact', type=Path, required=True)
     parser.add_argument('--train-run', type=Path, default=Path('runs/03-dev-train'))
     parser.add_argument('--validation-run', type=Path, default=Path('runs/03-dev-validation'))
