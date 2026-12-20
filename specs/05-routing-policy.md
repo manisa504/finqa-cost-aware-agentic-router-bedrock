@@ -1,4 +1,4 @@
-# 05 | Routing policy, label-free validator and executor | Draft
+# 05 | Routing policy, label-free validator and executor | Accepted
 User outcome and decision supported: one frozen routing policy, chosen on validation, that answers each question at the lowest cost while staying close to Nova Pro's accuracy. It comes with an executor that enforces the budget, the deadline and idempotency. The decision this supports is which policy (if any) goes to the held-out study in 06. "No policy beats Pro alone at an acceptable quality loss" is a valid result.
 
 ## Dependencies and evidence from previous phase
@@ -121,3 +121,5 @@ Numbers are parsed with a regex into Decimal. Nothing is evaluated as code, and 
 
 ## Change log
 - 2026-12-20: drafted.
+- 2026-12-20: accepted with decisions 1-3 as recommended.
+- 2026-12-20 (BUILD): unit_cue fires on explicit percent wording only (percent, %, percentage); 'change' questions are often absolute amounts. The rule family keeps the wider percent/change cue. Funds live in the shared Ledger (no per-request funds argument). Fallback yes/no parsing accepts only a bare yes/no or one right after an answer cue ('no idea' is invalid). Selection CLI is src.agentroute.select.

@@ -8,8 +8,8 @@
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
 - Milestone 04: offline **done and reviewed**, gaps fixed, artifact 04.2. Predictors beat the base rate weakly (AUC 0.57-0.61). Phase L (SageMaker, ≤ $2) needs separate approval.
-- Milestone 05: SPEC drafted (specs/05-routing-policy.md), **awaiting 3 decisions**. Cost $0, no AWS.
-- Next prompt: `Decisions 1-3 as recommended. Accept spec 05. BUILD 05 only.` 03-L4 billing: after 15:00 today, needs approval (Cost Explorer API $0.01 per request).
+- Milestone 05: BUILD **done**. Frozen policy learned(0.75): validation accuracy 0.689 vs Pro 0.697, cost ratio 0.970. Routing saves ~3%: a near-negative result. REVIEW 05 pending.
+- Next prompt: `REVIEW 05`. 03-L4 billing: after 15:00 today, needs approval (Cost Explorer API $0.01 per request).
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -168,3 +168,13 @@ Suite 91 OK on 3.12 and 3.11.
 ## 2026-12-20 | SPEC 05 | Drafted
 Probes on train (descriptive, used only for design): a one-step arithmetic support check accepts most answers (Micro 558/669 wrong pass; 17/277 correct fail), so its rejection is informative but rare. Agreement: Lite=Pro on 62% of tasks, Lite then correct 80.6%; Micro=Lite on 36%, 64.6%. Micro+Lite, Pro on disagreement: 0.652 at $0.719 vs Pro 0.666 at $0.930.
 Spec: validator v1 (schema, unit cue, one-step typed arithmetic, agreement), six policy families replayed on 03 traces, selection on validation (eligible if accuracy ≥ Pro − 1 pp; min cost per correct; bootstrap CI reported), frozen policies/05/policy.json, executor with ledger, deadline, idempotency and fail-closed uncertain calls. No paid calls.
+
+## 2026-12-20 | BUILD 05 | Done; REVIEW 05 pending
+Decisions 1-3 as recommended. Files: src/agentroute/{validator,policy,replay,select,route}.py; tests/{test_validator,test_replay,test_select,test_route}.py (all failed on import first).
+Fixed during build: yes/no fallback read 'no idea' as 'no' (caught by test_abstention); one validator test value was reachable by a valid operation and was replaced.
+Suite: 112 tests OK on 3.12 and 3.11.
+Run: `python -m src.agentroute.select --artifact build/04/04.2 --out build/05/a` (~40 s, rerun byte-identical) → policies/05/{policy,comparison,validator_train}.json, comparison.md.
+Validation (482 tasks, 75 groups): Pro alone 0.697 at $0.518. Chosen learned(0.75): 0.689 (Δ −0.008, 95% CI −0.018 to −0.002), cost ratio 0.970 (0.952-0.986). Eligible: 5 of 32, all Pro-heavy. Cheaper families lose 3.5-40 pp (learned(0.65): −3.5 pp at 0.786 cost; Micro+Lite agreement: −9.3 pp at 0.711; Lite alone −17.2 pp at 0.075).
+Validator v1 on train accepts 94-98% of correct and 85-87% of wrong responses: weak, as the spec predicted.
+Train-to-validation drift: τ=0.65 looked Pro-level on train OOF (0.669 vs 0.666) but is −3.5 pp on validation; Pro itself is 0.697 on validation vs 0.666 on train.
+Reading: with Nova-only models and pre-call features (AUC ~0.6), routing cannot cut cost much without losing accuracy. The 06 gate (≥30% cheaper, lower CI > −2 pp) will very likely fail with this policy. A negative result is valid.

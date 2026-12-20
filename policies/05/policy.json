@@ -1,0 +1,119 @@
+{
+  "artifact": {
+    "manifest_sha256": "266fb14025ba166dfbfdcd2b3ff520991ec7649266b133d3de1bcc916d076c5a",
+    "selected": {
+      "us.amazon.nova-lite-v1:0": {
+        "file": "model_us-amazon-nova-lite-v1-0_boosted.joblib",
+        "learner": "boosted",
+        "sha256": "fa447dbf3a7c25e83e954a699799b8686f2f4589839014280b5b6cd47d95b945"
+      },
+      "us.amazon.nova-micro-v1:0": {
+        "file": "model_us-amazon-nova-micro-v1-0_boosted.joblib",
+        "learner": "boosted",
+        "sha256": "1b92cdc24e144f887e1cf8d9dd1c739df314a713a54a664b623f53e2e2a1aa63"
+      },
+      "us.amazon.nova-pro-v1:0": {
+        "file": "model_us-amazon-nova-pro-v1-0_logistic.joblib",
+        "learner": "logistic",
+        "sha256": "44ab2e37efb22209f0175be7f0fc5bda02c8a8b95485c36de3ceef2f7345fc8a"
+      }
+    },
+    "version": "04.2"
+  },
+  "executor": {
+    "max_retries": 2,
+    "max_tokens": 512,
+    "note": "p95 from train provider latencies; replayed, not measured end to end",
+    "p95_latency_ms": {
+      "us.amazon.nova-lite-v1:0": 581,
+      "us.amazon.nova-micro-v1:0": 678,
+      "us.amazon.nova-pro-v1:0": 676
+    }
+  },
+  "feature_version": "f1",
+  "name": "learned(0.75)",
+  "params": {
+    "fallback": [],
+    "family": "learned",
+    "models": [
+      "us.amazon.nova-micro-v1:0",
+      "us.amazon.nova-lite-v1:0",
+      "us.amazon.nova-pro-v1:0"
+    ],
+    "order": [],
+    "pair": [],
+    "tau": 0.75
+  },
+  "policy_version": "05.1",
+  "runs": {
+    "train": {
+      "experiment_id": "75bfb7cf2e90b48e",
+      "tasks_sha256": "9fdf2408d29f6b73ffb51064cdce5245199d69abf3c11cec34014cbb5d368000"
+    },
+    "validation": {
+      "experiment_id": "aff933c09fc9cfd1",
+      "tasks_sha256": "f2cdb649250b6754091001b89d8fc35fcb192c167c321e8c2b11c1a371996454"
+    }
+  },
+  "selection": {
+    "baseline": "single(us.amazon.nova-pro-v1:0)",
+    "baseline_accuracy": 0.6970954357,
+    "baseline_cost_usd": "0.518297600000",
+    "candidates": 32,
+    "eligible": [
+      "learned(0.75)",
+      "learned(0.80)",
+      "learned_cascade(0.75)",
+      "learned_cascade(0.80)",
+      "single(us.amazon.nova-pro-v1:0)"
+    ],
+    "margin": 0.01,
+    "rule": "eligible if validation accuracy >= premium accuracy - margin; min cost per correct; ties: fewer calls, simpler family, name"
+  },
+  "sha256": "f8ee9cbf5676fcaec5f31514ff5591aa31e65ed61943eaa357c9484c044bac98",
+  "split_manifest_sha256": "225e01551faa5c3220ea6a10dda925a83ac201bbdeab19c11a9524353e675a73",
+  "validation_result": {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6887966805,
+    "calls_per_task": 1.0,
+    "correct": 332,
+    "cost_per_correct": "0.001514304639",
+    "cost_usd": "0.502749140000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 431,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned(0.75)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.75
+    },
+    "strict_accuracy": 0.6182572614,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0082987552,
+      "accuracy_diff_ci": [
+        -0.0175122975,
+        -0.0018831507
+      ],
+      "cost_ratio": 0.970000903,
+      "cost_ratio_ci": [
+        0.9516676631,
+        0.985773698
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  "validator_version": "v1"
+}

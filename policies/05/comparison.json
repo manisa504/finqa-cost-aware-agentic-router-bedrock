@@ -1,0 +1,1412 @@
+[
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.5248962656,
+    "calls_per_task": 1.0,
+    "correct": 253,
+    "cost_per_correct": "0.000153800158",
+    "cost_usd": "0.038911440000",
+    "escalation_rate": 0.0,
+    "family": "single",
+    "latency_p50_ms_replayed": 362,
+    "latency_p95_ms_replayed": 595,
+    "low_confidence_rate": 0.0373443983,
+    "name": "single(us.amazon.nova-lite-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "single",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        1
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.4315352697,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1721991701,
+      "accuracy_diff_ci": [
+        -0.212555991,
+        -0.1280885235
+      ],
+      "cost_ratio": 0.0750754779,
+      "cost_ratio_ci": [
+        0.0750205203,
+        0.0751301037
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.020746888,
+    "accuracy": 0.4211618257,
+    "calls_per_task": 1.0,
+    "correct": 203,
+    "cost_per_correct": "0.000157030222",
+    "cost_usd": "0.031877135000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 380,
+    "latency_p95_ms_replayed": 681,
+    "low_confidence_rate": 0.0643153527,
+    "name": "learned(0.30)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.3
+    },
+    "strict_accuracy": 0.3526970954,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.27593361,
+      "accuracy_diff_ci": [
+        -0.3166720779,
+        -0.2339589787
+      ],
+      "cost_ratio": 0.0615035358,
+      "cost_ratio_ci": [
+        0.0590303666,
+        0.0638948457
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0394190871,
+    "accuracy": 0.2883817427,
+    "calls_per_task": 1.0,
+    "correct": 139,
+    "cost_per_correct": "0.000162958993",
+    "cost_usd": "0.022651300000",
+    "escalation_rate": 0.0,
+    "family": "single",
+    "latency_p50_ms_replayed": 397,
+    "latency_p95_ms_replayed": 690,
+    "low_confidence_rate": 0.0995850622,
+    "name": "single(us.amazon.nova-micro-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "single",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        0
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.2738589212,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.4087136929,
+      "accuracy_diff_ci": [
+        -0.4583443446,
+        -0.3578492484
+      ],
+      "cost_ratio": 0.0437032701,
+      "cost_ratio_ci": [
+        0.043669854,
+        0.0437409466
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0124481328,
+    "accuracy": 0.4730290456,
+    "calls_per_task": 1.0,
+    "correct": 228,
+    "cost_per_correct": "0.000167955614",
+    "cost_usd": "0.038293880000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 376,
+    "latency_p95_ms_replayed": 673,
+    "low_confidence_rate": 0.0518672199,
+    "name": "learned(0.35)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.35
+    },
+    "strict_accuracy": 0.387966805,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.22406639,
+      "accuracy_diff_ci": [
+        -0.2658566828,
+        -0.1798418972
+      ],
+      "cost_ratio": 0.0738839616,
+      "cost_ratio_ci": [
+        0.0665090314,
+        0.083806254
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.5020746888,
+    "calls_per_task": 1.0,
+    "correct": 242,
+    "cost_per_correct": "0.000187813822",
+    "cost_usd": "0.045450945000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 372,
+    "latency_p95_ms_replayed": 657,
+    "low_confidence_rate": 0.0414937759,
+    "name": "learned(0.40)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.4
+    },
+    "strict_accuracy": 0.4149377593,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1950207469,
+      "accuracy_diff_ci": [
+        -0.2357732453,
+        -0.1546381665
+      ],
+      "cost_ratio": 0.0876927561,
+      "cost_ratio_ci": [
+        0.0719433449,
+        0.108484768
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0020746888,
+    "accuracy": 0.5331950207,
+    "calls_per_task": 1.0373443983,
+    "correct": 257,
+    "cost_per_correct": "0.000215689650",
+    "cost_usd": "0.055432240000",
+    "escalation_rate": 0.0373443983,
+    "family": "cascade",
+    "latency_p50_ms_replayed": 367,
+    "latency_p95_ms_replayed": 726,
+    "low_confidence_rate": 0.0145228216,
+    "name": "cascade(us.amazon.nova-lite-v1:0>us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.4398340249,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1639004149,
+      "accuracy_diff_ci": [
+        -0.2032545891,
+        -0.1203484321
+      ],
+      "cost_ratio": 0.1069506014,
+      "cost_ratio_ci": [
+        0.091450917,
+        0.1260985535
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0,
+    "accuracy": 0.3236514523,
+    "calls_per_task": 1.1203319502,
+    "correct": 156,
+    "cost_per_correct": "0.000218837821",
+    "cost_usd": "0.034138700000",
+    "escalation_rate": 0.0995850622,
+    "family": "cascade",
+    "latency_p50_ms_replayed": 407,
+    "latency_p95_ms_replayed": 926,
+    "low_confidence_rate": 0.0082987552,
+    "name": "cascade(us.amazon.nova-micro-v1:0>us.amazon.nova-lite-v1:0>us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.3049792531,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.3734439834,
+      "accuracy_diff_ci": [
+        -0.4191680716,
+        -0.3255801583
+      ],
+      "cost_ratio": 0.0658669845,
+      "cost_ratio_ci": [
+        0.0555581716,
+        0.0789660936
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0020746888,
+    "accuracy": 0.4481327801,
+    "calls_per_task": 1.0746887967,
+    "correct": 216,
+    "cost_per_correct": "0.000219465255",
+    "cost_usd": "0.047404495000",
+    "escalation_rate": 0.0643153527,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 390,
+    "latency_p95_ms_replayed": 878,
+    "low_confidence_rate": 0.0145228216,
+    "name": "learned_cascade(0.30)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.3
+    },
+    "strict_accuracy": 0.377593361,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.2489626556,
+      "accuracy_diff_ci": [
+        -0.2907916974,
+        -0.2066182383
+      ],
+      "cost_ratio": 0.0914619226,
+      "cost_ratio_ci": [
+        0.0777746459,
+        0.1086131702
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0020746888,
+    "accuracy": 0.4958506224,
+    "calls_per_task": 1.0601659751,
+    "correct": 239,
+    "cost_per_correct": "0.000228607615",
+    "cost_usd": "0.054637220000",
+    "escalation_rate": 0.0518672199,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 381,
+    "latency_p95_ms_replayed": 822,
+    "low_confidence_rate": 0.0145228216,
+    "name": "learned_cascade(0.35)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.35
+    },
+    "strict_accuracy": 0.4107883817,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.2012448133,
+      "accuracy_diff_ci": [
+        -0.2410181902,
+        -0.1595010642
+      ],
+      "cost_ratio": 0.105416695,
+      "cost_ratio_ci": [
+        0.0858515902,
+        0.1294218951
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0020746888,
+    "accuracy": 0.5145228216,
+    "calls_per_task": 1.0414937759,
+    "correct": 248,
+    "cost_per_correct": "0.000250590585",
+    "cost_usd": "0.062146465000",
+    "escalation_rate": 0.0414937759,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 376,
+    "latency_p95_ms_replayed": 787,
+    "low_confidence_rate": 0.0145228216,
+    "name": "learned_cascade(0.40)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.4
+    },
+    "strict_accuracy": 0.4273858921,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1825726141,
+      "accuracy_diff_ci": [
+        -0.2222392638,
+        -0.143476766
+      ],
+      "cost_ratio": 0.1199049832,
+      "cost_ratio_ci": [
+        0.096129073,
+        0.1476362122
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.489626556,
+    "calls_per_task": 2.0,
+    "correct": 236,
+    "cost_per_correct": "0.000260859068",
+    "cost_usd": "0.061562740000",
+    "escalation_rate": 0.0,
+    "family": "agree",
+    "latency_p50_ms_replayed": 439,
+    "latency_p95_ms_replayed": 775,
+    "low_confidence_rate": 0.0456431535,
+    "name": "agree(us.amazon.nova-micro-v1:0+us.amazon.nova-lite-v1:0, else member us.amazon.nova-lite-v1:0)",
+    "params": {
+      "fallback": [
+        "member",
+        1
+      ],
+      "family": "agree",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [
+        0,
+        1
+      ],
+      "tau": null
+    },
+    "strict_accuracy": 0.4336099585,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.2074688797,
+      "accuracy_diff_ci": [
+        -0.2509245469,
+        -0.1623826291
+      ],
+      "cost_ratio": 0.118778748,
+      "cost_ratio_ci": [
+        0.1187019478,
+        0.1188615424
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.5248962656,
+    "calls_per_task": 1.0,
+    "correct": 253,
+    "cost_per_correct": "0.000261496304",
+    "cost_usd": "0.066158565000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 367,
+    "latency_p95_ms_replayed": 627,
+    "low_confidence_rate": 0.0373443983,
+    "name": "learned(0.45)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.45
+    },
+    "strict_accuracy": 0.4356846473,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1721991701,
+      "accuracy_diff_ci": [
+        -0.2103226817,
+        -0.1310827983
+      ],
+      "cost_ratio": 0.1276459027,
+      "cost_ratio_ci": [
+        0.0962702457,
+        0.1668462423
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0020746888,
+    "accuracy": 0.5331950207,
+    "calls_per_task": 1.0331950207,
+    "correct": 257,
+    "cost_per_correct": "0.000311371848",
+    "cost_usd": "0.080022565000",
+    "escalation_rate": 0.0331950207,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 372,
+    "latency_p95_ms_replayed": 737,
+    "low_confidence_rate": 0.0145228216,
+    "name": "learned_cascade(0.45)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.45
+    },
+    "strict_accuracy": 0.4439834025,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1639004149,
+      "accuracy_diff_ci": [
+        -0.2023581486,
+        -0.124097375
+      ],
+      "cost_ratio": 0.1543950136,
+      "cost_ratio_ci": [
+        0.1186751088,
+        0.1980995417
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0,
+    "accuracy": 0.3589211618,
+    "calls_per_task": 1.0995850622,
+    "correct": 173,
+    "cost_per_correct": "0.000398816763",
+    "cost_usd": "0.068995300000",
+    "escalation_rate": 0.0995850622,
+    "family": "cascade",
+    "latency_p50_ms_replayed": 407,
+    "latency_p95_ms_replayed": 914,
+    "low_confidence_rate": 0.0145228216,
+    "name": "cascade(us.amazon.nova-micro-v1:0>us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        0,
+        2
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.3381742739,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.3381742739,
+      "accuracy_diff_ci": [
+        -0.3832986429,
+        -0.2924097685
+      ],
+      "cost_ratio": 0.1331190806,
+      "cost_ratio_ci": [
+        0.1072810879,
+        0.1611553678
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.5477178423,
+    "calls_per_task": 1.0,
+    "correct": 264,
+    "cost_per_correct": "0.000465656913",
+    "cost_usd": "0.122933425000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 374,
+    "latency_p95_ms_replayed": 620,
+    "low_confidence_rate": 0.0331950207,
+    "name": "learned(0.50)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.5
+    },
+    "strict_accuracy": 0.4647302905,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1493775934,
+      "accuracy_diff_ci": [
+        -0.1867492262,
+        -0.1108646196
+      ],
+      "cost_ratio": 0.2371869463,
+      "cost_ratio_ci": [
+        0.1761157073,
+        0.3010744987
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0041493776,
+    "accuracy": 0.5518672199,
+    "calls_per_task": 1.0228215768,
+    "correct": 266,
+    "cost_per_correct": "0.000496606861",
+    "cost_usd": "0.132097425000",
+    "escalation_rate": 0.0228215768,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 377,
+    "latency_p95_ms_replayed": 673,
+    "low_confidence_rate": 0.0165975104,
+    "name": "learned_cascade(0.50)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.5
+    },
+    "strict_accuracy": 0.468879668,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1452282158,
+      "accuracy_diff_ci": [
+        -0.1836115821,
+        -0.1066989247
+      ],
+      "cost_ratio": 0.2548679079,
+      "cost_ratio_ci": [
+        0.1923773755,
+        0.320919954
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.5767634855,
+    "calls_per_task": 1.0,
+    "correct": 278,
+    "cost_per_correct": "0.000639465971",
+    "cost_usd": "0.177771540000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 384,
+    "latency_p95_ms_replayed": 636,
+    "low_confidence_rate": 0.0331950207,
+    "name": "learned(0.55)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.55
+    },
+    "strict_accuracy": 0.4979253112,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1203319502,
+      "accuracy_diff_ci": [
+        -0.1572330907,
+        -0.082815735
+      ],
+      "cost_ratio": 0.3429912467,
+      "cost_ratio_ci": [
+        0.2700790262,
+        0.4195191696
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0041493776,
+    "accuracy": 0.5788381743,
+    "calls_per_task": 1.0124481328,
+    "correct": 279,
+    "cost_per_correct": "0.000654297993",
+    "cost_usd": "0.182549140000",
+    "escalation_rate": 0.0124481328,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 386,
+    "latency_p95_ms_replayed": 687,
+    "low_confidence_rate": 0.0228215768,
+    "name": "learned_cascade(0.55)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.55
+    },
+    "strict_accuracy": 0.5,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.1182572614,
+      "accuracy_diff_ci": [
+        -0.1548133155,
+        -0.0810768756
+      ],
+      "cost_ratio": 0.3522091169,
+      "cost_ratio_ci": [
+        0.279434127,
+        0.4274999987
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6244813278,
+    "calls_per_task": 1.0,
+    "correct": 301,
+    "cost_per_correct": "0.001000462326",
+    "cost_usd": "0.301139160000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 406,
+    "latency_p95_ms_replayed": 675,
+    "low_confidence_rate": 0.0373443983,
+    "name": "learned(0.60)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.6
+    },
+    "strict_accuracy": 0.5497925311,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0726141079,
+      "accuracy_diff_ci": [
+        -0.1033880063,
+        -0.0395290444
+      ],
+      "cost_ratio": 0.581015926,
+      "cost_ratio_ci": [
+        0.4996780604,
+        0.6604150334
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6244813278,
+    "calls_per_task": 1.0041493776,
+    "correct": 301,
+    "cost_per_correct": "0.001005743389",
+    "cost_usd": "0.302728760000",
+    "escalation_rate": 0.0041493776,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 406,
+    "latency_p95_ms_replayed": 687,
+    "low_confidence_rate": 0.0331950207,
+    "name": "learned_cascade(0.60)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.6
+    },
+    "strict_accuracy": 0.5497925311,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0726141079,
+      "accuracy_diff_ci": [
+        -0.1033880063,
+        -0.0395290444
+      ],
+      "cost_ratio": 0.5840828898,
+      "cost_ratio_ci": [
+        0.5018925753,
+        0.6634484988
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6286307054,
+    "calls_per_task": 1.0,
+    "correct": 303,
+    "cost_per_correct": "0.001120861980",
+    "cost_usd": "0.339621180000",
+    "escalation_rate": 0.0,
+    "family": "rule",
+    "latency_p50_ms_replayed": 410,
+    "latency_p95_ms_replayed": 736,
+    "low_confidence_rate": 0.0331950207,
+    "name": "rule(percent/change->premium, else mid)",
+    "params": {
+      "fallback": [],
+      "family": "rule",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.5414937759,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0684647303,
+      "accuracy_diff_ci": [
+        -0.1028735688,
+        -0.0384597806
+      ],
+      "cost_ratio": 0.6552628837,
+      "cost_ratio_ci": [
+        0.5885391202,
+        0.7161630762
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6037344398,
+    "calls_per_task": 2.5933609959,
+    "correct": 291,
+    "cost_per_correct": "0.001266772302",
+    "cost_usd": "0.368630740000",
+    "escalation_rate": 0.5933609959,
+    "family": "agree",
+    "latency_p50_ms_replayed": 785,
+    "latency_p95_ms_replayed": 1295,
+    "low_confidence_rate": 0.0456431535,
+    "name": "agree(us.amazon.nova-micro-v1:0+us.amazon.nova-lite-v1:0, else call us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [
+        "call",
+        2
+      ],
+      "family": "agree",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [
+        0,
+        1
+      ],
+      "tau": null
+    },
+    "strict_accuracy": 0.5373443983,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0933609959,
+      "accuracy_diff_ci": [
+        -0.1200063291,
+        -0.0688158312
+      ],
+      "cost_ratio": 0.7112337391,
+      "cost_ratio_ci": [
+        0.6559887654,
+        0.7658177316
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6618257261,
+    "calls_per_task": 1.0,
+    "correct": 319,
+    "cost_per_correct": "0.001276888652",
+    "cost_usd": "0.407327480000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 422,
+    "latency_p95_ms_replayed": 740,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned(0.65)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.65
+    },
+    "strict_accuracy": 0.5892116183,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0352697095,
+      "accuracy_diff_ci": [
+        -0.0597636063,
+        -0.0108897322
+      ],
+      "cost_ratio": 0.7858949762,
+      "cost_ratio_ci": [
+        0.7283001835,
+        0.8389414909
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6618257261,
+    "calls_per_task": 1.0,
+    "correct": 319,
+    "cost_per_correct": "0.001276888652",
+    "cost_usd": "0.407327480000",
+    "escalation_rate": 0.0,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 422,
+    "latency_p95_ms_replayed": 740,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned_cascade(0.65)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.65
+    },
+    "strict_accuracy": 0.5892116183,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0352697095,
+      "accuracy_diff_ci": [
+        -0.0597636063,
+        -0.0108897322
+      ],
+      "cost_ratio": 0.7858949762,
+      "cost_ratio_ci": [
+        0.7283001835,
+        0.8389414909
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6804979253,
+    "calls_per_task": 1.0,
+    "correct": 328,
+    "cost_per_correct": "0.001467247744",
+    "cost_usd": "0.481257260000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 426,
+    "latency_p95_ms_replayed": 742,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned(0.70)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.7
+    },
+    "strict_accuracy": 0.6078838174,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0165975104,
+      "accuracy_diff_ci": [
+        -0.0277819361,
+        -0.0065641931
+      ],
+      "cost_ratio": 0.9285346102,
+      "cost_ratio_ci": [
+        0.8996101012,
+        0.955180602
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6804979253,
+    "calls_per_task": 1.0,
+    "correct": 328,
+    "cost_per_correct": "0.001467247744",
+    "cost_usd": "0.481257260000",
+    "escalation_rate": 0.0,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 426,
+    "latency_p95_ms_replayed": 742,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned_cascade(0.70)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.7
+    },
+    "strict_accuracy": 0.6078838174,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0165975104,
+      "accuracy_diff_ci": [
+        -0.0277819361,
+        -0.0065641931
+      ],
+      "cost_ratio": 0.9285346102,
+      "cost_ratio_ci": [
+        0.8996101012,
+        0.955180602
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6887966805,
+    "calls_per_task": 1.0,
+    "correct": 332,
+    "cost_per_correct": "0.001514304639",
+    "cost_usd": "0.502749140000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 431,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned(0.75)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.75
+    },
+    "strict_accuracy": 0.6182572614,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0082987552,
+      "accuracy_diff_ci": [
+        -0.0175122975,
+        -0.0018831507
+      ],
+      "cost_ratio": 0.970000903,
+      "cost_ratio_ci": [
+        0.9516676631,
+        0.985773698
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6887966805,
+    "calls_per_task": 1.0,
+    "correct": 332,
+    "cost_per_correct": "0.001514304639",
+    "cost_usd": "0.502749140000",
+    "escalation_rate": 0.0,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 431,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned_cascade(0.75)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.75
+    },
+    "strict_accuracy": 0.6182572614,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0082987552,
+      "accuracy_diff_ci": [
+        -0.0175122975,
+        -0.0018831507
+      ],
+      "cost_ratio": 0.970000903,
+      "cost_ratio_ci": [
+        0.9516676631,
+        0.985773698
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6908713693,
+    "calls_per_task": 1.0,
+    "correct": 333,
+    "cost_per_correct": "0.001540894955",
+    "cost_usd": "0.513118020000",
+    "escalation_rate": 0.0,
+    "family": "learned",
+    "latency_p50_ms_replayed": 431,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned(0.80)",
+    "params": {
+      "fallback": [],
+      "family": "learned",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.8
+    },
+    "strict_accuracy": 0.6182572614,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0062240664,
+      "accuracy_diff_ci": [
+        -0.0147691045,
+        0.0
+      ],
+      "cost_ratio": 0.9900065522,
+      "cost_ratio_ci": [
+        0.9812625239,
+        0.9962673769
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6908713693,
+    "calls_per_task": 1.0,
+    "correct": 333,
+    "cost_per_correct": "0.001540894955",
+    "cost_usd": "0.513118020000",
+    "escalation_rate": 0.0,
+    "family": "learned_cascade",
+    "latency_p50_ms_replayed": 431,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "learned_cascade(0.80)",
+    "params": {
+      "fallback": [],
+      "family": "learned_cascade",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [],
+      "tau": 0.8
+    },
+    "strict_accuracy": 0.6182572614,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0062240664,
+      "accuracy_diff_ci": [
+        -0.0147691045,
+        0.0
+      ],
+      "cost_ratio": 0.9900065522,
+      "cost_ratio_ci": [
+        0.9812625239,
+        0.9962673769
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6970954357,
+    "calls_per_task": 1.0,
+    "correct": 336,
+    "cost_per_correct": "0.001542552381",
+    "cost_usd": "0.518297600000",
+    "escalation_rate": 0.0,
+    "family": "single",
+    "latency_p50_ms_replayed": 432,
+    "latency_p95_ms_replayed": 754,
+    "low_confidence_rate": 0.0352697095,
+    "name": "single(us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [],
+      "family": "single",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [
+        2
+      ],
+      "pair": [],
+      "tau": null
+    },
+    "strict_accuracy": 0.6244813278,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": 0.0,
+      "accuracy_diff_ci": [
+        0.0,
+        0.0
+      ],
+      "cost_ratio": 1.0,
+      "cost_ratio_ci": [
+        1.0,
+        1.0
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  },
+  {
+    "abstain_rate": 0.0062240664,
+    "accuracy": 0.6618257261,
+    "calls_per_task": 2.0,
+    "correct": 319,
+    "cost_per_correct": "0.001746736803",
+    "cost_usd": "0.557209040000",
+    "escalation_rate": 0.0,
+    "family": "agree",
+    "latency_p50_ms_replayed": 456,
+    "latency_p95_ms_replayed": 776,
+    "low_confidence_rate": 0.0414937759,
+    "name": "agree(us.amazon.nova-lite-v1:0+us.amazon.nova-pro-v1:0, else member us.amazon.nova-pro-v1:0)",
+    "params": {
+      "fallback": [
+        "member",
+        2
+      ],
+      "family": "agree",
+      "models": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "order": [],
+      "pair": [
+        1,
+        2
+      ],
+      "tau": null
+    },
+    "strict_accuracy": 0.5518672199,
+    "tasks": 482,
+    "vs_premium": {
+      "accuracy_diff": -0.0352697095,
+      "accuracy_diff_ci": [
+        -0.0550694698,
+        -0.0171389142
+      ],
+      "cost_ratio": 1.0750754779,
+      "cost_ratio_ci": [
+        1.0750205203,
+        1.0751301037
+      ],
+      "groups": 75,
+      "resamples": 2000,
+      "seed": 20261219
+    }
+  }
+]

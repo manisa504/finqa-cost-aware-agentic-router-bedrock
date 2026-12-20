@@ -1,0 +1,88 @@
+{
+  "us.amazon.nova-lite-v1:0": {
+    "correct": {
+      "accepted=False": 15,
+      "accepted=True": 527,
+      "n": 542,
+      "schema=invalid": 2,
+      "schema=ok": 540,
+      "support=n.a.": 5,
+      "support=supported": 526,
+      "support=unsupported": 11,
+      "unit_cue=consistent": 260,
+      "unit_cue=inconsistent": 2,
+      "unit_cue=n.a.": 280
+    },
+    "wrong": {
+      "accepted=False": 52,
+      "accepted=True": 352,
+      "n": 404,
+      "schema=abstain": 12,
+      "schema=invalid": 1,
+      "schema=ok": 391,
+      "support=n.a.": 13,
+      "support=supported": 354,
+      "support=unsupported": 37,
+      "unit_cue=consistent": 168,
+      "unit_cue=inconsistent": 3,
+      "unit_cue=n.a.": 233
+    }
+  },
+  "us.amazon.nova-micro-v1:0": {
+    "correct": {
+      "accepted=False": 16,
+      "accepted=True": 261,
+      "n": 277,
+      "schema=invalid": 5,
+      "schema=ok": 272,
+      "support=n.a.": 5,
+      "support=supported": 264,
+      "support=unsupported": 8,
+      "unit_cue=consistent": 135,
+      "unit_cue=inconsistent": 3,
+      "unit_cue=n.a.": 139
+    },
+    "wrong": {
+      "accepted=False": 103,
+      "accepted=True": 566,
+      "n": 669,
+      "schema=abstain": 22,
+      "schema=invalid": 4,
+      "schema=ok": 643,
+      "support=n.a.": 26,
+      "support=supported": 575,
+      "support=unsupported": 68,
+      "unit_cue=consistent": 282,
+      "unit_cue=inconsistent": 10,
+      "unit_cue=n.a.": 377
+    }
+  },
+  "us.amazon.nova-pro-v1:0": {
+    "correct": {
+      "accepted=False": 14,
+      "accepted=True": 616,
+      "n": 630,
+      "schema=ok": 630,
+      "support=n.a.": 12,
+      "support=supported": 607,
+      "support=unsupported": 11,
+      "unit_cue=consistent": 295,
+      "unit_cue=inconsistent": 3,
+      "unit_cue=n.a.": 332
+    },
+    "wrong": {
+      "accepted=False": 40,
+      "accepted=True": 276,
+      "n": 316,
+      "schema=abstain": 13,
+      "schema=invalid": 3,
+      "schema=ok": 300,
+      "support=n.a.": 17,
+      "support=supported": 278,
+      "support=unsupported": 21,
+      "unit_cue=consistent": 132,
+      "unit_cue=inconsistent": 3,
+      "unit_cue=n.a.": 181
+    }
+  }
+}
