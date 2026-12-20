@@ -1,7 +1,7 @@
 """Milestone 04: per-model success predictors from pre-call features, with nested group CV and Platt calibration.
 
     python -m src.agentroute.train --data data/finqa --splits data/splits/split_manifest.json \\
-        --outcomes runs/03-dev-train/tasks.jsonl --out build/04/04.1
+        --outcomes runs/03-dev-train/tasks.jsonl --out build/04/04.2
 
 Train split only. Validation (reserved for 05 policy selection) and held-out (sealed until 06) are refused.
 Every reported metric comes from company-year groups unseen by both the model and its calibrator.
@@ -42,7 +42,7 @@ from .outputs import OutputError, write_dir  # noqa: E402
 from .prompt import PROMPT_VERSION  # noqa: E402
 from .schema import display_id, project_request  # noqa: E402
 
-ARTIFACT_VERSION = '04.1'
+ARTIFACT_VERSION = '04.2'
 SEED = 20261219
 OUTER, INNER = 5, 4
 LEARNERS = ('logistic', 'boosted')
@@ -72,6 +72,7 @@ class Dataset:
     cost: dict
     models: list
     hashes: dict
+    run: dict
 
 
 # ---------- data ----------
@@ -83,6 +84,7 @@ def load_dataset(data_dir, splits_path, outcomes_path):
     except AuditError as exc:
         raise TrainError(exc.errors[0]) from None
     raw_outcomes = Path(outcomes_path).read_bytes()
+    run = _outcomes_run(outcomes_path)
     train = set(manifest['splits']['train'])
     sealed = {i for s in SEALED for i in manifest['splits'][s]}
     table = {}
@@ -99,8 +101,9 @@ def load_dataset(data_dir, splits_path, outcomes_path):
             raise TrainError(f'{display_id(task_id)}: not in the train split')
         if (task_id, model) in table:
             raise TrainError(f'{display_id(task_id)} {model}: duplicate outcome')
-        if not isinstance(row.get('correct'), bool) or row.get('est_usd') is None:
-            raise TrainError(f'{display_id(task_id)} {model}: needs boolean correct and est_usd')
+        if not isinstance(row.get('correct'), bool) or not isinstance(row.get('strict_correct'), bool) \
+                or row.get('est_usd') is None:
+            raise TrainError(f'{display_id(task_id)} {model}: needs boolean correct, strict_correct and est_usd')
         table[(task_id, model)] = row
     if not table:
         raise TrainError('outcomes: no rows')
@@ -119,10 +122,23 @@ def load_dataset(data_dir, splits_path, outcomes_path):
     return Dataset(
         task_ids=task_ids, groups=groups, X=X,
         y={m: np.array([int(table[(t, m)]['correct']) for t in task_ids]) for m in models},
-        strict={m: np.array([int(bool(table[(t, m)].get('strict_correct'))) for t in task_ids]) for m in models},
-        cost=cost, models=models,
+        strict={m: np.array([int(table[(t, m)]['strict_correct']) for t in task_ids]) for m in models},
+        cost=cost, models=models, run=run,
         hashes={'split_manifest': hashlib.sha256(raw_manifest).hexdigest(),
                 'outcomes': hashlib.sha256(raw_outcomes).hexdigest()})
+
+
+def _outcomes_run(outcomes_path):
+    """The 03 run.json beside tasks.jsonl must show a complete train run made with this grader and prompt."""
+    path = Path(outcomes_path).parent / 'run.json'
+    if not path.exists():
+        raise TrainError(f'outcomes: no run.json beside {Path(outcomes_path).name}; provenance unknown')
+    run = json.loads(path.read_bytes())
+    want = {'status': 'complete', 'split': 'train', 'grader_version': GRADER_VERSION, 'prompt_version': PROMPT_VERSION}
+    for key, value in want.items():
+        if run.get(key) != value:
+            raise TrainError(f'outcomes run.json: {key} is {run.get(key)!r}, expected {value!r}')
+    return {k: run.get(k) for k in (*want, 'experiment_id')}
 
 
 # ---------- learners ----------
@@ -240,6 +256,14 @@ def _mean_se(values):
     return m, math.sqrt(var / len(values))
 
 
+def _verdict(res, y):
+    gains = [b - s for b, s in zip(_fold_briers(res['baseline'], y, res['fold']),
+                                   _fold_briers(res['calibrated'], y, res['fold']))]
+    gain, se = _mean_se(gains)
+    return {'useful': bool(gain > se),
+            'useful_detail': {'rule': 'mean fold Brier gain over base rate > 1 SE', 'mean_gain': _r(gain), 'se': _r(se)}}
+
+
 def _slug(model):
     return re.sub(r'[^A-Za-z0-9]+', '-', model).strip('-')
 
@@ -308,7 +332,8 @@ def run_train(data_dir, splits_path, outcomes_path, grid='full', seed=SEED, oute
                 mean, se = _mean_se(_fold_briers(res['calibrated'], y, res['fold']))
                 entry['learners'][learner] = {
                     'raw': _scores(res['raw'], y), 'calibrated': _scores(res['calibrated'], y),
-                    'brier_fold_mean': _r(mean), 'brier_fold_se': _r(se), 'chosen_params': res['chosen']}
+                    'brier_fold_mean': _r(mean), 'brier_fold_se': _r(se), 'chosen_params': res['chosen'],
+                    **_verdict(res, y)}
                 entry['ablation'][learner] = {}
                 for group, names in FEATURE_GROUPS.items():
                     cols = [i for i, n in enumerate(FEATURE_NAMES) if n not in names]
@@ -320,15 +345,12 @@ def run_train(data_dir, splits_path, outcomes_path, grid='full', seed=SEED, oute
                                     'raw': _r(res['raw'][i], 12), 'calibrated': _r(res['calibrated'][i], 12),
                                     'baseline': _r(res['baseline'][i], 12), 'label': int(y[i])})
                 finals[(m, learner)] = fit_final(ds.X, y, ds.groups, learner, seed, g, inner)
-            fold = results[LEARNERS[0]]['fold']
             entry['baseline'] = _scores(results[LEARNERS[0]]['baseline'], y)
             selected = min(LEARNERS, key=lambda name: (entry['learners'][name]['calibrated']['brier'], name))
-            gains = [b - s for b, s in zip(_fold_briers(results[selected]['baseline'], y, fold),
-                                           _fold_briers(results[selected]['calibrated'], y, fold))]
-            gain, gain_se = _mean_se(gains)
-            entry.update(selected_learner=selected, useful=bool(gain > gain_se),
-                         useful_detail={'rule': 'mean fold Brier gain over base rate > 1 SE',
-                                        'mean_gain': _r(gain), 'se': _r(gain_se)})
+            entry.update(selected_learner=selected, useful=entry['learners'][selected]['useful'],
+                         useful_detail=entry['learners'][selected]['useful_detail'],
+                         selection_note=('selected on the same outer folds as the verdict (best of 2); '
+                                         'see each learner\'s own verdict'))
             metrics[m] = entry
             selected_p[m] = results[selected]['calibrated']
             rel[m] = {learner: reliability(results[learner]['calibrated'].tolist(), y.tolist()) for learner in LEARNERS}
@@ -361,6 +383,7 @@ def run_train(data_dir, splits_path, outcomes_path, grid='full', seed=SEED, oute
         'packages': {p: metadata.version(p) for p in PACKAGES},
         'feature_version': FEATURE_VERSION, 'feature_schema_sha256': schema()['sha256'],
         'split_manifest_sha256': ds.hashes['split_manifest'], 'outcomes_sha256': ds.hashes['outcomes'],
+        'outcomes_run': ds.run,
         'grader_version': GRADER_VERSION, 'prompt_version': PROMPT_VERSION, 'models_by_cost': ds.models,
         'learners': {'grid': grid, 'grids': g, 'outer_folds': outer, 'inner_folds': inner,
                      'cv': 'GroupKFold by company-year', 'calibration': 'platt (sigmoid) on inner out-of-fold'},

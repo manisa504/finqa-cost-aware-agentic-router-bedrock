@@ -1,5 +1,5 @@
 {
-  "artifact_version": "04.1",
+  "artifact_version": "04.2",
   "feature_schema_sha256": "7ad89c97a87d6bd289bd56fda628e34eedc20709e26eb137dfe97e1d12ced73f",
   "feature_version": "f1",
   "files": {
@@ -7,7 +7,7 @@
     "cv_predictions.jsonl": "38c1b17625a296eb88a00c82503241bfd9cd53ac00b21a17ccf4b1a06a232e51",
     "feature_schema.json": "6dab7d035cfb19597fe20a294da84295dd66c70664bbce6486e0cc5e583ffda5",
     "features_train.csv": "9dc72729fea49b6b5055114b521fc305a053779a3b232e632c7bdec58512979f",
-    "metrics.json": "094c5cd40ae63cee5d1d2cb19e0d9e4800dc4a4acebcb91f9cbe01eb09b5a3e0",
+    "metrics.json": "989e9b9d1fd6e0f9720050fd112cf37002becc256aee93c7ed9d2392a2aad275",
     "model_us-amazon-nova-lite-v1-0_boosted.joblib": "fa447dbf3a7c25e83e954a699799b8686f2f4589839014280b5b6cd47d95b945",
     "model_us-amazon-nova-lite-v1-0_logistic.joblib": "6963ef3f19dd37bebf014efe43f5934335ec44a2c0ee868fe90c66e750ace0fa",
     "model_us-amazon-nova-micro-v1-0_boosted.joblib": "1b92cdc24e144f887e1cf8d9dd1c739df314a713a54a664b623f53e2e2a1aa63",
@@ -64,6 +64,13 @@
     "us.amazon.nova-lite-v1:0",
     "us.amazon.nova-pro-v1:0"
   ],
+  "outcomes_run": {
+    "experiment_id": "75bfb7cf2e90b48e",
+    "grader_version": "02.2",
+    "prompt_version": "v1",
+    "split": "train",
+    "status": "complete"
+  },
   "outcomes_sha256": "9fdf2408d29f6b73ffb51064cdce5245199d69abf3c11cec34014cbb5d368000",
   "packages": {
     "joblib": "1.6.0",

@@ -12,6 +12,8 @@ import numpy as np
 from _support import make_record, run_module, write_dataset
 from src.agentroute.audit import run_audit
 from src.agentroute.features import FEATURE_NAMES
+from src.agentroute.grader import GRADER_VERSION
+from src.agentroute.prompt import PROMPT_VERSION
 from src.agentroute.train import (TEST_GRID, TrainError, cv_predict, load_dataset, predict_final,
                                   run_train)
 
@@ -45,8 +47,12 @@ def build_fixture(tmp, seed=3):
     return data, splits, manifest
 
 
-def write_outcomes(tmp, ids, name='tasks.jsonl', drop=None, extra=()):
-    """Synthetic outcomes with signal: 'percent' questions are hard for the cheap model."""
+RUN = {'status': 'complete', 'split': 'train', 'grader_version': GRADER_VERSION, 'prompt_version': PROMPT_VERSION,
+       'experiment_id': 'fixture'}
+
+
+def write_outcomes(tmp, ids, name='tasks.jsonl', drop=None, extra=(), run=None, strip=None):
+    """Synthetic outcomes (tasks.jsonl plus its run.json, in their own directory) with some signal."""
     rows = []
     for i, task_id in enumerate(sorted(ids)):
         for m in MODELS:
@@ -54,10 +60,16 @@ def write_outcomes(tmp, ids, name='tasks.jsonl', drop=None, extra=()):
                 continue
             hard = i % 4 == 0
             correct = {'m-cheap': not hard and i % 3 != 0, 'm-mid': i % 5 != 0, 'm-premium': i % 7 != 0}[m]
-            rows.append({'task_id': task_id, 'model_id': m, 'correct': correct, 'strict_correct': correct,
-                         'est_usd': COST[m], 'outcome': 'correct' if correct else 'wrong'})
+            row = {'task_id': task_id, 'model_id': m, 'correct': correct, 'strict_correct': correct,
+                   'est_usd': COST[m], 'outcome': 'correct' if correct else 'wrong'}
+            if strip and i == 0:
+                row.pop(strip)
+            rows.append(row)
     rows += list(extra)
-    path = Path(tmp) / name
+    run_dir = Path(tmp) / ('run-' + name.split('.')[0])
+    run_dir.mkdir(exist_ok=True)
+    (run_dir / 'run.json').write_text(json.dumps(RUN if run is None else run))
+    path = run_dir / 'tasks.jsonl'
     path.write_text(''.join(json.dumps(r) + '\n' for r in rows))
     return path
 
@@ -80,6 +92,12 @@ class DatasetGuardTests(unittest.TestCase):
                 'duplicate': write_outcomes(tmp, train, 'd.jsonl', extra=[
                     {'task_id': sorted(train)[0], 'model_id': 'm-mid', 'correct': True, 'strict_correct': True,
                      'est_usd': '0.1', 'outcome': 'correct'}]),
+                'no split': write_outcomes(tmp, train + ['ZZZ/2000/page_1.pdf-1'], 'e.jsonl'),
+                'no strict_correct': write_outcomes(tmp, train, 'f.jsonl', strip='strict_correct'),
+                'other grader': write_outcomes(tmp, train, 'g.jsonl', run=dict(RUN, grader_version='01.0')),
+                'other prompt': write_outcomes(tmp, train, 'h.jsonl', run=dict(RUN, prompt_version='v0')),
+                'run not complete': write_outcomes(tmp, train, 'i.jsonl', run=dict(RUN, status='budget_stop')),
+                'run on validation': write_outcomes(tmp, train, 'j.jsonl', run=dict(RUN, split='validation')),
             }
             for label, path in bad.items():
                 with self.subTest(label), self.assertRaises(TrainError):
@@ -90,6 +108,10 @@ class DatasetGuardTests(unittest.TestCase):
             other.write_text(json.dumps(doc))
             with self.assertRaises(TrainError):
                 load_dataset(data, other, write_outcomes(tmp, train))
+            lone = Path(tmp) / 'lone.jsonl'  # outcomes with no run.json beside them
+            lone.write_bytes(write_outcomes(tmp, train, 'k.jsonl').read_bytes())
+            with self.assertRaises(TrainError):
+                load_dataset(data, splits, lone)
 
 
 
@@ -132,6 +154,9 @@ class TrainRunTests(unittest.TestCase):
             self.assertIn('baseline', metrics['models'][m])
             self.assertIn(metrics['models'][m]['selected_learner'], ('logistic', 'boosted'))
             self.assertIn('useful', metrics['models'][m])
+            for learner in ('logistic', 'boosted'):  # G3: a verdict for every learner, not only the selected one
+                self.assertIn('useful', metrics['models'][m]['learners'][learner])
+                self.assertIn('mean_gain', metrics['models'][m]['learners'][learner]['useful_detail'])
             self.assertEqual(set(metrics['models'][m]['ablation']), {'logistic', 'boosted'})
         curve = json.loads(a['cost_curve.json'])
         self.assertEqual(len(curve['threshold_policy']), 21)
@@ -156,6 +181,7 @@ class TrainRunTests(unittest.TestCase):
             self.assertIn(key, manifest)
         self.assertEqual(manifest['seed'], 20261219)
         self.assertIn('scikit-learn', manifest['packages'])
+        self.assertEqual(manifest['outcomes_run']['experiment_id'], 'fixture')  # G1: provenance from run.json
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:

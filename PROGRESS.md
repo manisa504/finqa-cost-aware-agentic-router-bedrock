@@ -7,8 +7,8 @@
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
-- Milestone 04: BUILD (offline) **done**, artifact 04.1. All three predictors beat the base rate, but weakly (AUC 0.57-0.61). Phase L (SageMaker) not started; needs separate approval.
-- Next prompt: `REVIEW 04` (03-L4 billing still due on/after 2026-12-20).
+- Milestone 04: offline **done and reviewed**, gaps fixed, artifact 04.2. Predictors beat the base rate weakly (AUC 0.57-0.61). Phase L (SageMaker, ≤ $2) needs separate approval.
+- Next prompt: `Reconcile 03 billing` (later today), then `SPEC 05` (or approve phase L first).
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -156,3 +156,10 @@ Probes and gaps:
 - G2 (low) a missing strict_correct silently counts as 0 (affects strict_rate only).
 - G3 (low) the learner is picked on the same outer folds used for the usefulness verdict (best of 2). Verdict holds for both learners on Micro and Lite; for Pro only logistic is clearly useful (boosted 0.2224 vs base 0.2237). Report both learners' verdicts.
 - G4 (low) "ID in no split" is refused correctly (probe) but untested.
+
+## 2026-12-20 | REVIEW 04 gap fixes | Done
+Test-first (7 new checks failed before the fix; G4 passed already and now has a test).
+G1: train requires run.json beside the outcomes with status complete, split train, grader 02.2, prompt v1; the manifest records outcomes_run (experiment 75bfb7cf2e90b48e).
+G2: strict_correct must be boolean. G3: every learner gets its own usefulness verdict; the selected one is labelled as best-of-2. G4: an ID in no split is tested.
+Artifact bumped to 04.2 (models/04 refreshed). Scores unchanged; cost curve byte-identical to 04.1. Verdicts: all six learner/model pairs pass, but Pro boosted only barely (gain 0.0013, SE 0.0010).
+Suite 91 OK on 3.12 and 3.11.

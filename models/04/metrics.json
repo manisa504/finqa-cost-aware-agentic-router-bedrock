@@ -1,5 +1,5 @@
 {
-  "artifact_version": "04.1",
+  "artifact_version": "04.2",
   "models": {
     "us.amazon.nova-lite-v1:0": {
       "ablation": {
@@ -58,6 +58,12 @@
             "brier": 0.2339547326,
             "ece": 0.0126280619,
             "log_loss": 0.6597949282
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.010236433,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.0012492795
           }
         },
         "logistic": {
@@ -91,10 +97,17 @@
             "brier": 0.2369306608,
             "ece": 0.0335093677,
             "log_loss": 0.6686671263
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.0077137011,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.002861111
           }
         }
       },
       "selected_learner": "boosted",
+      "selection_note": "selected on the same outer folds as the verdict (best of 2); see each learner's own verdict",
       "strict_rate": 0.4386892178,
       "useful": true,
       "useful_detail": {
@@ -160,6 +173,12 @@
             "brier": 0.1991432845,
             "ece": 0.0371885092,
             "log_loss": 0.5893420602
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.0072389468,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.00197081
           }
         },
         "logistic": {
@@ -193,10 +212,17 @@
             "brier": 0.20367188,
             "ece": 0.0302208123,
             "log_loss": 0.5990321007
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.003881148,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.0015682074
           }
         }
       },
       "selected_learner": "boosted",
+      "selection_note": "selected on the same outer folds as the verdict (best of 2); see each learner's own verdict",
       "strict_rate": 0.2706131078,
       "useful": true,
       "useful_detail": {
@@ -262,6 +288,12 @@
             "brier": 0.2226666756,
             "ece": 0.0317886746,
             "log_loss": 0.6369539438
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.0013027612,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.0009736924
           }
         },
         "logistic": {
@@ -295,10 +327,17 @@
             "brier": 0.2181268317,
             "ece": 0.0327736272,
             "log_loss": 0.629819222
+          },
+          "useful": true,
+          "useful_detail": {
+            "mean_gain": 0.0055203763,
+            "rule": "mean fold Brier gain over base rate > 1 SE",
+            "se": 0.0010394278
           }
         }
       },
       "selected_learner": "logistic",
+      "selection_note": "selected on the same outer folds as the verdict (best of 2); see each learner's own verdict",
       "strict_rate": 0.6014799154,
       "useful": true,
       "useful_detail": {
