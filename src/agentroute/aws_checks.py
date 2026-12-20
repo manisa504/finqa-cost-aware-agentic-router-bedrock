@@ -211,10 +211,11 @@ def ops(session, region, args):
             time.sleep(20)
     finally:
         _deploy(args, fault_injection='off')
-    _, after = _outputs(session)
+    stack, _ = _outputs(session)
+    after = {p['ParameterKey']: p['ParameterValue'] for p in stack['Parameters']}.get('FaultInjection')
     return {'deadline_status': deadline.get('status'), 'fault_status': fault.get('status'), 'alarm_states': states,
-            'fault_injection_after': 'off',
-            'pass': deadline.get('status') == 'deadline' and fault.get('status') == 'failed'
+            'fault_injection_after': after,  # read back from the stack, not assumed
+            'pass': deadline.get('status') == 'deadline' and fault.get('status') == 'failed' and after == 'off'
             and bool(states) and all(v == 'ALARM' for v in states.values())}
 
 

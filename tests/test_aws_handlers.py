@@ -39,7 +39,18 @@ def clients():
                      policy_sha256='f' * 64)
 
 
-class SubmitStatusTests(unittest.TestCase):
+class _Quiet(unittest.TestCase):
+    """Keep handler log lines out of the test output (REVIEW 07 G5); tests that inspect logs capture their own."""
+
+    def setUp(self):
+        self._quiet = contextlib.redirect_stdout(io.StringIO())
+        self._quiet.__enter__()
+
+    def tearDown(self):
+        self._quiet.__exit__(None, None, None)
+
+
+class SubmitStatusTests(_Quiet):
     """07-B"""
 
     def test_submit_and_status(self):
@@ -94,7 +105,7 @@ class SubmitStatusTests(unittest.TestCase):
         self.assertEqual(len(c.s3.objects), 1)                                       # original request kept
 
 
-class RouteTests(unittest.TestCase):
+class RouteTests(_Quiet):
     """07-D"""
 
     def runtime(self, provider, funds='1.00', tau=0.5):

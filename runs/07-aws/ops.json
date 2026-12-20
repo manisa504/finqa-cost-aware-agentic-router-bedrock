@@ -5,6 +5,7 @@
   },
   "deadline_status": "deadline",
   "fault_injection_after": "off",
+  "fault_injection_after_note": "Written as a constant by the first version of the check (REVIEW 07 G1). Support: the ops log shows the FaultInjection=off stack update succeeded, and the later rollback check deployed with FaultInjection=off. Not re-measured, because the stack is torn down.",
   "fault_status": "failed",
   "pass": true
 }

@@ -310,3 +310,11 @@ Gaps:
 - G4 (Low): spec wording. 07-E says "prints the change set plan", but a change set needs AWS calls; plan lists the template's resources. 07-L1 mentions `sam build`, but a prebuilt zip is deployed.
 - G5 (Nit): handler tests print JSON log lines into the test output.
 Next: "Fix REVIEW 07 gaps" (code and spec wording only; no redeploy needed).
+
+## 2026-12-20 | Fix REVIEW 07 gaps G1-G5 | Done; code, evidence notes and spec wording only (no redeploy)
+- G1: ops now reads FaultInjection back from the stack and requires 'off' to pass. The existing ops.json carries a note: its value was written as a constant; support is the ops log (FaultInjection=off update succeeded) and the rollback deploy with off. Not re-measured, because the stack is gone.
+- G3, plus a related constant found during the fix (teardown's `stack_deleted: True`): deploy.leftovers() measures stacks, tagged resources, IAM roles, log groups, tables, buckets, functions, state machines, alarms and APIs. Teardown passes only when all are empty. Re-measured live (read-only): all empty. teardown.json updated, and the constant removed.
+- G2: test_deploy::test_lambda_pins_match_requirements.
+- G4: spec 07-E and 07-L1 wording matches the build.
+- G5: handler tests capture their own log output.
+Suite: 157 OK on 3.12 and 3.11.

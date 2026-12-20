@@ -12,7 +12,24 @@
     "state_machines": [],
     "tables": []
   },
+  "leftovers_measured": {
+    "alarms": [],
+    "apis": [],
+    "at": "2026-12-20T15:29:03-0800",
+    "buckets": [],
+    "by": "deploy.leftovers (read-only, REVIEW 07 G3)",
+    "functions": [],
+    "iam_roles": [],
+    "log_groups": [],
+    "stacks": {
+      "agentroute-staging": "absent",
+      "aws-sam-cli-managed-default": "absent"
+    },
+    "state_machines": [],
+    "tables": [],
+    "tagged": []
+  },
+  "note": "The first teardown wrote stack_deleted as a constant (removed). leftovers_measured is the measured state.",
   "sam_managed_stack": "deleted (created by 07)",
-  "stack_deleted": true,
   "tagged_resources_left": []
 }

@@ -215,6 +215,12 @@ class PackageTests(unittest.TestCase):
             for m, p in local(req).items():
                 self.assertLessEqual(abs(p - packed(req)[m]), 1e-9)
 
+    def test_lambda_pins_match_requirements(self):
+        """07-F (REVIEW 07 G2): the Lambda pins are the project pins, minus awscrt (login credentials only)."""
+        project = deploy.read_requirements(ROOT / 'requirements.txt')
+        lam = deploy.read_requirements(ROOT / 'requirements-lambda.txt')
+        self.assertEqual(lam, {k: v for k, v in project.items() if k != 'awscrt'})
+
     def test_package_refuses_wrong_or_missing_pins(self):
         reqs = deploy.read_requirements(ROOT / 'requirements-lambda.txt')
         with tempfile.TemporaryDirectory() as tmp:
@@ -229,6 +235,51 @@ class PackageTests(unittest.TestCase):
                     with self.assertRaisesRegex(deploy.DeployError, 'pinned'):
                         deploy.build_bundle(Path(t2) / 'o', self.site(t2, reqs, **{k: v for k, v in kw.items()}),
                                             policy, art, prices, ROOT / 'requirements-lambda.txt')
+
+
+class _Client:
+    def __init__(self, calls):
+        self.calls = calls
+
+    def __getattr__(self, name):
+        def call(**kw):
+            if name == 'describe_stacks':
+                raise RuntimeError('does not exist')
+            return self.calls[name]
+        return call
+
+    def get_paginator(self, name):
+        calls = self.calls
+
+        class P:
+            def paginate(self, **kw):
+                return [calls[name]]
+        return P()
+
+
+class _Session:
+    def __init__(self, extra=None):
+        self.calls = {'get_resources': {'ResourceTagMappingList': []}, 'list_roles': {'Roles': []},
+                      'describe_log_groups': {'logGroups': []}, 'list_tables': {'TableNames': []},
+                      'list_buckets': {'Buckets': []}, 'list_functions': {'Functions': []},
+                      'list_state_machines': {'stateMachines': []}, 'describe_alarms': {'MetricAlarms': []},
+                      'get_apis': {'Items': []}}
+        self.calls.update(extra or {})
+
+    def client(self, name):
+        return _Client(self.calls)
+
+
+class TeardownTests(unittest.TestCase):
+    """07-L7 support (REVIEW 07 G3): leftovers are measured per resource type, including IAM roles."""
+
+    def test_clean_and_leftover(self):
+        clean = deploy.leftovers(_Session())
+        self.assertEqual(clean['stacks'], {deploy.STACK: 'absent', deploy.MANAGED: 'absent'})
+        self.assertFalse(any(v for k, v in clean.items() if k != 'stacks'))
+        left = deploy.leftovers(_Session({'list_roles': {'Roles': [{'RoleName': 'agentroute-staging-RouteRole-X'},
+                                                                   {'RoleName': 'other-role'}]}}))
+        self.assertEqual(left['iam_roles'], ['agentroute-staging-RouteRole-X'])
 
 
 if __name__ == '__main__':

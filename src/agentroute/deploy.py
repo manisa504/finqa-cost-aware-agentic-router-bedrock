@@ -188,11 +188,41 @@ def teardown(args, session):
                 s3.delete_objects(Bucket=bucket, Delete={'Objects': keys, 'Quiet': True})
         _sam(args, 'delete', '--stack-name', STACK, '--no-prompts')
     managed = _remove_sam_bucket_if_ours(session)
-    left = session.client('resourcegroupstaggingapi').get_resources(
+    left = leftovers(session)
+    return {'bucket_emptied': bool(bucket), 'sam_managed_stack': managed, 'leftovers': left,
+            'clean': not any(v for k, v in left.items() if k != 'stacks') and all(v == 'absent' for v in left['stacks'].values())}
+
+
+def leftovers(session):
+    """Measured after teardown: what still exists, by direct read-only calls per resource type (07-L7)."""
+    cfn = session.client('cloudformation')
+    stacks = {}
+    for name in (STACK, MANAGED):
+        try:
+            status = cfn.describe_stacks(StackName=name)['Stacks'][0]['StackStatus']
+            stacks[name] = 'absent' if status == 'DELETE_COMPLETE' else status
+        except Exception:  # noqa: BLE001 - describe_stacks raises for a deleted stack
+            stacks[name] = 'absent'
+    tagged = session.client('resourcegroupstaggingapi').get_resources(
         TagFilters=[{'Key': 'project', 'Values': ['agentroute']}])['ResourceTagMappingList']
-    return {'stack_deleted': True, 'bucket_emptied': bool(bucket), 'sam_managed_stack': managed,
-            'tagged_resources_left': [r['ResourceARN'].split(':')[2] + ':' + r['ResourceARN'].rsplit(':', 1)[-1]
-                                      for r in left]}
+    return {
+        'stacks': stacks,
+        'tagged': [r['ResourceARN'].rsplit(':', 1)[-1] for r in tagged],
+        'iam_roles': [r['RoleName'] for page in session.client('iam').get_paginator('list_roles').paginate()
+                      for r in page['Roles'] if r['RoleName'].startswith(STACK)],
+        'log_groups': [g['logGroupName'] for g in session.client('logs').describe_log_groups(
+            logGroupNamePrefix='/aws/lambda/agentroute')['logGroups']],
+        'tables': [t for t in session.client('dynamodb').list_tables()['TableNames'] if t.startswith(STACK)],
+        'buckets': [b['Name'] for b in session.client('s3').list_buckets()['Buckets']
+                    if b['Name'].startswith(STACK) or b['Name'].startswith(MANAGED)],
+        'functions': [f['FunctionName'] for f in session.client('lambda').list_functions()['Functions']
+                      if f['FunctionName'].startswith('agentroute-')],
+        'state_machines': [m['name'] for m in session.client('stepfunctions').list_state_machines()['stateMachines']
+                           if m['name'].startswith('agentroute-')],
+        'alarms': [a['AlarmName'] for a in session.client('cloudwatch').describe_alarms(
+            AlarmNamePrefix=STACK)['MetricAlarms']],
+        'apis': [a['Name'] for a in session.client('apigatewayv2').get_apis()['Items'] if a['Name'].startswith(STACK)],
+    }
 
 
 MANAGED = 'aws-sam-cli-managed-default'
@@ -266,7 +296,7 @@ def main(argv=None, aws=None):
             from .aws_checks import mask, write_evidence
             write_evidence('teardown', {**result, 'at': __import__('time').strftime('%Y-%m-%dT%H:%M:%S%z')})
             print(mask(json.dumps(result, indent=2)))
-            return 0 if not result['tagged_resources_left'] else 4
+            return 0 if result['clean'] else 4
     except (DeployError, subprocess.CalledProcessError, OSError, ValueError) as exc:
         print(str(exc)[:400], file=sys.stderr)
         return 1
