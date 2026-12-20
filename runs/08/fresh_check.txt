@@ -1,11 +1,12 @@
-fresh check 2026-12-20T15:39:34-0800
-HEAD: 21a7edc BUILD 08: dashboard data layer, Streamlit app, static summary, demo, model card, reproduce, runbook, fresh check
+fresh check 2026-12-20T15:50:13-0800
+HEAD: ea38456 Fix REVIEW 08 gaps: computed prose, raw and live slices, corrupt-line DataError, spec row wording
 python: Python 3.12.13
-Ran 173 tests in 32.295s
-OK (skipped=5)
+Ran 179 tests in 29.917s
+OK (skipped=6)
 skipped tests:
   test_integrity_real: real FinQA data not present in data/finqa
   test_profile_real: real FinQA data not present in data/finqa
+  test_with_raw: real FinQA data not present in data/finqa
   test_with_local_files: local responses and raw FinQA not present
   test_committed_file_matches_rules: real FinQA data not present in data/finqa
   test_split_invariants_real: real FinQA data not present in data/finqa

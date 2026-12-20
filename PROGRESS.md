@@ -13,7 +13,7 @@
 - Claude: still AccessDenied ("not available for this account"). AWS case 179780868900005 (Account and billing, Marketplace) opened 2026-12-20; likely Marketplace payment method (check the org payer account).
 - Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
 - Milestone 07: **done and reviewed**, gaps fixed; torn down. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
-- Milestone 08: **built**: dashboard (Streamlit and static summary), demo, model card, reproduce, runbook; fresh-copy check PASS. $0.
+- Milestone 08: **done and reviewed**, gaps G1-G6 fixed: dashboard (Streamlit and static summary), demo, model card, reproduce, runbook; fresh-copy check PASS at ea38456. $0.
 - Next prompt: `REVIEW 08`
 
 ## Log
@@ -359,3 +359,13 @@ Gaps:
 - G5 (Low, 08-C): a corrupt JSON line raises JSONDecodeError (app crash), not DataError or "not available"; only rows with missing fields are tested.
 - G6 (Low, 08-G): the doc test covers the headline numbers only; the hand-checked numbers above have no test.
 Next: "Fix REVIEW 08 gaps".
+
+## 2026-12-20 — Fix REVIEW 08 gaps G1-G6
+Status: done. $0, no AWS or model calls.
+- G1: headline prose (app, demo, summary.html) is computed by `dashboard_data.headline` from the data and the study.py gate constants. A test scans app/dashboard.py, demo.py and dashboard_data.py for typed numbers; only the "95% CI/bound" interval label is allowed. The live slow-group gap is now measured at 2.4 s (median to median); it was previously typed as "about 2 s".
+- G2: `raw_records` + `slices(..., records=)` add evidence type, answer type and question length when data/finqa is present; `live_slices` adds status by validator flag. dashboard.json stays raw-free (`raw_slices` note) so the fresh clone is reproducible.
+- G3: the spec 08 task-row wording now matches the code; change log updated. G4: source captions added under the latency matrix and the not-executed table. G5: a corrupt JSONL line raises DataError naming the file and line. G6: test_secondary_numbers (already added).
+- Commands: `.venv/bin/python -m unittest discover -s tests` gives 179 OK; the 3.11 run gives 179 OK (1 skip, no streamlit). `bash scripts/fresh_check.sh` gives PASS at ea38456 (179 tests, 6 skips listed, dashboard.json byte-identical).
+- Artifacts: runs/08/{dashboard.json, summary.html, fresh_check.txt}.
+- Blockers: billing 03/06/07 on or after 2026-12-21; Claude access (case 179780868900005).
+Next: "REVIEW 08" (re-check) or "Billing recheck" on or after 2026-12-21.
