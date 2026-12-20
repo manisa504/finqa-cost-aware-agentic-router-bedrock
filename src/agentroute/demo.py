@@ -84,10 +84,10 @@ def cases(root, use_local=True):
     return out
 
 
-def show(cases):
+def show(cases, context=None):
     print('AgentRoute demo (about 3 minutes). Recorded runs only: no model or AWS calls.\n')
-    print('Context: the frozen policy learned(0.75) was 2.1% cheaper per correct answer than Nova Pro on held-out')
-    print('(the gate needed 30%) at the same accuracy, so the pre-registered verdict is FAILED: a negative result.\n')
+    if context:
+        print(f'Context (held-out, pre-registered gates): {context} A negative result.\n')
     for i, c in enumerate(cases, 1):
         print(f'[{i}] {c["kind"].upper()}: {c["label"]}')
         if c.get('question'):
@@ -113,7 +113,8 @@ def main(argv=None):
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--no-local', action='store_true', help='ids and fields only (no git-ignored text files)')
     args = parser.parse_args(argv)
-    show(cases(args.root, use_local=not args.no_local))
+    from . import dashboard_data as dd
+    show(cases(args.root, use_local=not args.no_local), dd.headline(dd.load_all(args.root)).get('cost'))
     return 0
 
 

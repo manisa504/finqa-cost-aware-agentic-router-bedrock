@@ -15,6 +15,7 @@ MATRIX_RUNS = ('03-dev-train', '03-dev-validation', '06-heldout-matrix')
 TASK_FIELDS = ('task_id', 'model_id', 'outcome', 'correct', 'strict_correct', 'est_usd', 'wall_latency_ms')
 LIVE_FIELDS = ('request_id', 'status', 'final_model', 'correct', 'cost_usd', 'latency_ms_measured')
 SMALL_N = 20
+SLOW_MS = 2000  # live requests above this form the slow latency group
 NOT_EXECUTED = [
     ('Claude Haiku/Sonnet 5.5 on Bedrock', 'AccessDenied for this account; AWS case 179780868900005 open'),
     ('SageMaker reproduction (04 phase L)', 'deferred; needs separate approval'),
@@ -29,7 +30,14 @@ class DataError(Exception):
 
 
 def _jsonl(path):
-    return [json.loads(x) for x in Path(path).read_text(encoding='utf-8').splitlines() if x.strip()]
+    rows = []
+    for i, line in enumerate(Path(path).read_text(encoding='utf-8').splitlines(), 1):
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                raise DataError(f'{Path(path).parent.name}/{Path(path).name}: line {i} is not valid JSON') from None
+    return rows
 
 
 def _section(value, source, kind, note=''):
@@ -94,6 +102,13 @@ def model_summary(tasks):
     return out
 
 
+def _gap(lat):
+    """Median of the slow group minus median of the rest (ms), or None if either group is empty."""
+    slow = [x for x in lat if x is not None and x > SLOW_MS]
+    rest = [x for x in lat if x is not None and x <= SLOW_MS]
+    return round(_pct(slow, 0.5) - _pct(rest, 0.5), 1) if slow and rest else None
+
+
 def load_live(root):
     path = Path(root) / 'runs' / '06-heldout-live' / 'live.jsonl'
     if not path.exists():
@@ -102,13 +117,14 @@ def load_live(root):
     for r in rows:
         _need(r, LIVE_FIELDS, 'runs/06-heldout-live/live.jsonl')
     lat = [r['latency_ms_measured'] for r in rows]
-    value = {'rows': [{k: r[k] for k in LIVE_FIELDS} for r in rows],
+    value = {'rows': [{**{k: r[k] for k in LIVE_FIELDS}, 'low_confidence': r.get('low_confidence')} for r in rows],
              'statuses': dict(sorted(Counter(r['status'] for r in rows).items())),
              'final_models': dict(Counter(r['final_model'] for r in rows if r['final_model'])),
              'correct': sum(r['correct'] for r in rows), 'n': len(rows),
              'cost_usd': format(sum((Decimal(r['cost_usd'] or 0) for r in rows), Decimal(0)), 'f'),
              'latency_p50_ms': _pct(lat, 0.5), 'latency_p95_ms': _pct(lat, 0.95),
-             'latency_over_2s': sum(1 for x in lat if x is not None and x > 2000)}
+             'slow_ms': SLOW_MS, 'latency_over_2s': sum(1 for x in lat if x is not None and x > SLOW_MS),
+             'slow_gap_ms': _gap(lat)}
     return _section(value, 'runs/06-heldout-live/live.jsonl', 'measured',
                     'live frozen policy on held-out, one request at a time; latency measured end to end')
 
@@ -195,13 +211,55 @@ def load_all(root):
 def _rate_rows(groups):
     out = []
     for key, rs in sorted(groups.items(), key=lambda kv: (-len(kv[1]), str(kv[0]))):
-        out.append({'key': key, 'n': len(rs), 'accuracy': round(sum(r['correct'] for r in rs) / len(rs), 6),
+        out.append({'key': key, 'n': len(rs), 'accuracy': round(sum(bool(r['correct']) for r in rs) / len(rs), 6),
                     'small': len(rs) < SMALL_N})
     return out
 
 
-def slices(tasks, split):
-    """Descriptive slices of one split. Never used to choose or tune a policy."""
+def raw_records(root):
+    """FinQA records by id (git-ignored raw files), or None when absent. Descriptive slicing only."""
+    try:
+        from .exclusions import load_split_context
+        _, _, by_id = load_split_context(Path(root) / 'data' / 'finqa', Path(root) / 'data' / 'splits' / 'split_manifest.json')
+        return by_id
+    except Exception:  # noqa: BLE001 - raw data is optional
+        return None
+
+
+def _evidence(rec):
+    kinds = {k.split('_')[0] for k in (rec['qa'].get('gold_inds') or {})}
+    return 'table+text' if kinds >= {'table', 'text'} else (kinds.pop() if len(kinds) == 1 else 'none')
+
+
+def _answer_type(rec):
+    a = str(rec['qa'].get('answer', '')).strip().lower()
+    if a.endswith('%'):
+        return 'percent'
+    if a in ('yes', 'no'):
+        return 'yes/no'
+    try:
+        float(a.replace(',', '').replace('$', ''))
+        return 'number'
+    except ValueError:
+        return 'other'
+
+
+def _length(rec):
+    n = len(rec['qa']['question'].split())
+    return '≤ 10 words' if n <= 10 else '11-15 words' if n <= 15 else '16-20 words' if n <= 20 else '> 20 words'
+
+
+def live_slices(rows):
+    """Live frozen policy: outcome by status and validator low-confidence flag (descriptive)."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r['status'], 'low confidence' if r.get('low_confidence') else 'validator accepted')].append(r)
+    return {'descriptive_only': True, 'status_confidence': _rate_rows(groups)}
+
+
+def slices(tasks, split, records=None):
+    """Descriptive slices of one split. Never used to choose or tune a policy.
+    records (raw FinQA by id) adds evidence type, answer type and question length; labels describe, never route."""
     rows = [r for r in tasks if r['split'] == split]
     outcome = Counter((r['model'], r['outcome']) for r in rows)
     unit, company = defaultdict(list), defaultdict(list)
@@ -211,10 +269,37 @@ def slices(tasks, split):
         company[r['company_year']].append(r)
         per_task[r['task_id']] += r['correct']
     coverage = Counter(per_task.values())
-    return {'split': split, 'descriptive_only': True,
+    extra = {'raw_slices': 'needs raw FinQA (data/finqa); not in Git'}
+    if records is not None:
+        extra = {'raw_slices': 'from data/finqa (local)'}
+        for name, fn in (('evidence', _evidence), ('answer_type', _answer_type), ('question_length', _length)):
+            g = defaultdict(list)
+            for r in rows:
+                g[(r['model'], fn(records[r['task_id']]))].append(r)
+            extra[name] = _rate_rows(g)
+    return {'split': split, 'descriptive_only': True, **extra,
             'outcome': [{'model': m, 'outcome': o, 'n': n} for (m, o), n in sorted(outcome.items())],
             'declared_unit': _rate_rows(unit), 'company_year': _rate_rows(company),
             'coverage': [{'key': f'{k} of 3 models correct', 'n': coverage[k]} for k in range(4)]}
+
+
+def headline(data):
+    """Prose for the app, demo and summary, built from the data (gate thresholds from study.py)."""
+    from .study import ACCURACY_FLOOR, COST_GATE, LATENCY_RATIO
+    g, live = data['gates']['value'], data['live']['value']
+    out = {'cost_gate': float(COST_GATE), 'accuracy_floor': ACCURACY_FLOOR, 'latency_ratio': float(LATENCY_RATIO)}
+    if g:
+        out['cost'] = (f"The frozen policy was {g['G1']['reduction']:.1%} cheaper per correct answer than Nova Pro "
+                       f"(the gate needed {float(COST_GATE):.0%}); accuracy difference {g['G2']['difference'] * 100:+.2f} pp; "
+                       f"verdict {g['verdict'].upper()}.")
+    if live:
+        pro = live['final_models'].get('us.amazon.nova-pro-v1:0', 0)
+        out['routing'] = f"Live, it sent {pro} of {live['n']} requests to Nova Pro."
+        gap = live['slow_gap_ms']
+        out['latency'] = (f"{live['latency_over_2s']} of {live['n']} live requests took over {live['slow_ms'] / 1000:.0f} s; "
+                          f"that group sits {gap / 1000:.1f} s above the rest (median to median), consistent with one retry "
+                          'backoff. The live run did not log attempts, so this is not confirmed.' if gap is not None else '')
+    return out
 
 
 def _short(model):
@@ -230,14 +315,15 @@ def summary_html(data):
              'text-align:right}th:first-child,td:first-child{text-align:left}.k{color:#666;font-size:.85em}</style>'
              '</head><body><h1>AgentRoute: cost-aware routing for financial QA</h1>']
     g = data['gates']['value']
+    h = headline(data)
     if g:
         parts.append(f'<h2>Held-out verdict: {e(g["verdict"].upper())}</h2><p class="k">{e(data["gates"]["note"])}</p>'
                      '<table><tr><th>Gate</th><th>Result</th><th>Value</th><th>95% CI</th></tr>')
-        parts.append(f'<tr><td>G1 cost per success ≥30% lower (replayed)</td><td>{"PASS" if g["G1"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<tr><td>G1 cost per success ≥{h["cost_gate"]:.0%} lower (replayed)</td><td>{"PASS" if g["G1"]["pass"] else "FAIL"}</td>'
                      f'<td>{g["G1"]["reduction"]:.2%}</td><td>{g["G1"]["reduction_ci"]}</td></tr>')
-        parts.append(f'<tr><td>G2 accuracy within −2 pp (replayed)</td><td>{"PASS" if g["G2"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<tr><td>G2 accuracy within {h["accuracy_floor"] * 100:.0f} pp (replayed)</td><td>{"PASS" if g["G2"]["pass"] else "FAIL"}</td>'
                      f'<td>{g["G2"]["difference"]:+.4f}</td><td>{g["G2"]["ci"]}</td></tr>')
-        parts.append(f'<tr><td>G3 p95 ≤ 1.2× premium (measured)</td><td>{"PASS" if g["G3"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<tr><td>G3 p95 ≤ {h["latency_ratio"]}× premium (measured)</td><td>{"PASS" if g["G3"]["pass"] else "FAIL"}</td>'
                      f'<td>{g["G3"]["policy_p95_ms"]} vs {g["G3"]["premium_p95_ms"]} ms</td><td>-</td></tr></table>')
     tasks = data['tasks']['value']
     if tasks:
@@ -251,7 +337,7 @@ def summary_html(data):
     if live:
         parts.append(f'<h2>Live frozen policy on held-out (measured)</h2><p>{live["correct"]}/{live["n"]} correct; '
                      f'statuses {e(str(live["statuses"]))}; routed to {e(str({_short(k): v for k, v in live["final_models"].items()}))}; '
-                     f'p50/p95 {live["latency_p50_ms"]}/{live["latency_p95_ms"]} ms; {live["latency_over_2s"]} requests over 2 s.</p>')
+                     f'p50/p95 {live["latency_p50_ms"]}/{live["latency_p95_ms"]} ms; {e(h.get("latency", ""))}</p>')
     s = data['spend']['value']
     parts.append(f'<h2>Spend</h2><p>Total estimated ${e(s["total_usd"])} (estimated from tokens at list price). '
                  f'Billing: {e(data["billing"]["value"]["status"])}.</p>')

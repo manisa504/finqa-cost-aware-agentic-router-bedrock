@@ -44,6 +44,26 @@ class HandoffDocTests(unittest.TestCase):
         chosen = self.d['selection']['value']['chosen']
         self.expect('card', f"{chosen['accuracy']:.3f}", f"{chosen['vs_premium']['cost_ratio']:.3f}")
 
+    def test_secondary_numbers(self):
+        """REVIEW 08 G6: the remaining numbers in the docs, recomputed."""
+        summary = {(r['split'], r['model'].split('.')[-1].split('-v1')[0]): r for r in dd.model_summary(self.d['tasks']['value'])}
+        self.expect('card', *[f"{summary[('train', m)]['accuracy']:.3f}" for m in ('nova-micro', 'nova-lite', 'nova-pro')])
+        self.expect('card', *[f"${float(summary[('heldout', m)]['cost_per_correct']):.6f}" for m in ('nova-micro', 'nova-lite', 'nova-pro')])
+        live = self.d['live']['value']
+        self.expect('card', f"{live['latency_over_2s']} of {live['n']} requests over 2 s")
+        import json
+        matrix = json.loads((ROOT / 'runs' / '06-heldout-matrix' / 'run.json').read_text())
+        self.expect('card', f"{matrix['tasks_excluded']} ambiguous held-out labels")
+        vs = self.d['selection']['value']['chosen']['vs_premium']
+        lo, hi = vs['accuracy_diff_ci']
+        self.expect('card', f"{vs['accuracy_diff'] * 100:.1f} pp".replace('-', '−'), f"CI {lo * 100:.1f} to {hi * 100:.1f}".replace('-', '−'))
+        lite = self.d['gates']['value']['secondary']['single_models_replayed']['us.amazon.nova-lite-v1:0']['accuracy']
+        self.expect('card', f'{lite:.3f} replayed')
+        runs = self.d['spend']['value']['runs']
+        dev = float(runs['03-dev-train']) + float(runs['03-dev-validation'])
+        held = float(runs['06-heldout-matrix']) + float(runs['06-heldout-live'])
+        self.expect('reproduce', f'${dev:.2f}', f'${held:.2f}')
+
     def test_calibration_numbers(self):
         for info in self.d['calibration']['value'].values():
             self.expect('card', f"{info['learner_metrics']['brier_fold_mean']:.4f}", f"{info['baseline']['brier']:.4f}")

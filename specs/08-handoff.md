@@ -44,7 +44,7 @@ Excluded:
 ## Inputs and outputs
 - **Data layer** (all numbers are recomputed from run files, never typed in):
   - `load_all(root) → {'tasks': [...], 'gates': {...}, 'live': [...], 'ops': {...}, 'calibration': {...}}`.
-  - Task row: `{split, task_id, model, correct, strict_correct, cost_usd, latency_ms, latency_label (measured|replayed), outcome, has_table_answer, unit, company_year}`.
+  - Task row: `{split, task_id, model, outcome, correct, strict_correct, cost_usd, latency_ms, declared_unit, company_year}`. Matrix latencies are all measured, so the label sits on the section (`kind`), not on each row. Evidence type, answer type and question length are joined from raw FinQA only when data/finqa is present.
   - Every metric shown carries its source file and a label: measured, replayed or estimated (USD).
 - **Dashboard pages:**
   - Overview: verdict and gates with CIs, plus the not-executed list.
@@ -106,3 +106,4 @@ Excluded:
 ## Change log
 - 2026-12-20: drafted.
 - 2026-12-20: accepted with decisions 1-3 as recommended (Streamlit plus a static HTML summary; labelled cascade replay for escalation; fresh check skips the real-data tests and says so). Slices use fields in committed runs only (outcome, declared unit, company-year, coverage); evidence type and question length need raw FinQA, so they are shown only when data/finqa is present.
+- 2026-12-20 (REVIEW 08 fixes): task-row wording aligned with the code (G3); headline prose computed from data and study.py gate constants (G1); raw-data slices and a live status-by-validator-flag slice added (G2); a corrupt line raises DataError (G5). No threshold changed.

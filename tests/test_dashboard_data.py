@@ -87,6 +87,9 @@ class MissingTests(unittest.TestCase):
             (run / 'live.jsonl').write_text('{"request_id": "x"}\n')                 # a row without its fields
             with self.assertRaises(dd.DataError):
                 dd.load_all(root)
+            (run / 'live.jsonl').write_text('{"request_id": \n')                     # a corrupt line (REVIEW 08 G5)
+            with self.assertRaisesRegex(dd.DataError, 'live.jsonl'):
+                dd.load_all(root)
 
 
 class SliceTests(unittest.TestCase):
@@ -104,6 +107,62 @@ class SliceTests(unittest.TestCase):
             for r in rows:
                 self.assertIn('n', r)
                 self.assertEqual(r['small'], r['n'] < 20)
+
+
+HAVE_RAW = (ROOT / 'data' / 'finqa' / 'train.json').exists()
+
+
+class ComputedProseTests(unittest.TestCase):
+    """REVIEW 08 G1: headline prose is built from the data, never typed in."""
+
+    def test_headline(self):
+        d = dd.load_all(ROOT)
+        h = dd.headline(d)
+        g = d['gates']['value']
+        self.assertIn(f"{g['G1']['reduction']:.1%}", h['cost'])
+        self.assertIn(f"{h['cost_gate']:.0%}", h['cost'])
+        self.assertEqual(h['cost_gate'], 0.30)                         # from study.COST_GATE, not a literal
+        self.assertIn('463 of 477', h['routing'])
+        live = d['live']['value']
+        self.assertGreater(live['slow_gap_ms'], 1500)                  # measured gap between the two latency groups
+        self.assertIn(f"{live['slow_gap_ms'] / 1000:.1f} s", h['latency'])
+
+    def test_no_typed_numbers_in_prose(self):
+        import re
+        for path in (ROOT / 'app' / 'dashboard.py', ROOT / 'src' / 'agentroute' / 'demo.py',
+                     ROOT / 'src' / 'agentroute' / 'dashboard_data.py'):
+            text = path.read_text()
+            strings = re.findall(r"'[^'\n]*'|\"[^\"\n]*\"", text)
+            # '95% bound' / '95% CI' names the interval level (a method setting), not a result
+            label = re.compile(r"95% (?:bound|CI)")
+            for literal in [x for x in strings if re.search(r"(?<![.:{\w])\d+(?:\.\d+)?\s?(?:%|s\b|ms\b)", label.sub('', x))]:
+                with self.subTest(path=path.name, literal=literal):
+                    self.fail(f'typed number in prose: {literal}')
+
+
+class RawSliceTests(unittest.TestCase):
+    """REVIEW 08 G2: slices that need raw FinQA appear only when it is present; validator slice from live rows."""
+
+    def test_validator_slice(self):
+        d = dd.load_all(ROOT)
+        v = dd.live_slices(d['live']['value']['rows'])
+        self.assertEqual(sum(r['n'] for r in v['status_confidence']), 477)
+        self.assertTrue(v['descriptive_only'])
+
+    def test_without_raw(self):
+        tasks = dd.load_all(ROOT)['tasks']['value']
+        s = dd.slices(tasks, 'heldout', records=None)
+        self.assertNotIn('evidence', s)
+        self.assertIn('raw FinQA', s['raw_slices'])
+
+    @unittest.skipUnless(HAVE_RAW, 'real FinQA data not present in data/finqa')
+    def test_with_raw(self):
+        tasks = dd.load_all(ROOT)['tasks']['value']
+        s = dd.slices(tasks, 'heldout', records=dd.raw_records(ROOT))
+        for name in ('evidence', 'answer_type', 'question_length'):
+            self.assertIn(name, s)
+            self.assertEqual(sum(r['n'] for r in s[name]), 477 * 3)
+        self.assertEqual({r['key'][1] for r in s['answer_type']} <= {'percent', 'number', 'yes/no', 'other'}, True)
 
 
 class StaticSummaryTests(unittest.TestCase):

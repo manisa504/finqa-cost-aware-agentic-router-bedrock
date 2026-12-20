@@ -21,6 +21,11 @@ def data():
     return dd.load_all(ROOT)
 
 
+@st.cache_resource
+def raw_records():
+    return dd.raw_records(ROOT)
+
+
 def short(model):
     return model.replace('us.amazon.', '').replace('-v1:0', '') if isinstance(model, str) else model
 
@@ -42,16 +47,17 @@ def overview(d):
     if missing(g):
         return
     v = g['value']
+    h = dd.headline(d)
     st.subheader(f"{v['verdict'].upper()} (failed gates: {', '.join(v['failed']) or 'none'})")
     cols = st.columns(3)
-    cols[0].metric('G1 cost per success reduction (replayed)', f"{v['G1']['reduction']:.1%}", 'needs ≥ 30%', delta_color='off')
+    cols[0].metric('G1 cost per success reduction (replayed)', f"{v['G1']['reduction']:.1%}",
+                   f"needs ≥ {h['cost_gate']:.0%}", delta_color='off')
     cols[1].metric('G2 accuracy difference (replayed)', f"{v['G2']['difference'] * 100:+.2f} pp",
-                   f"lower 95% bound {v['G2']['ci'][0] * 100:.2f} pp (needs > −2)", delta_color='off')
+                   f"lower 95% bound {v['G2']['ci'][0] * 100:.2f} pp (needs > {h['accuracy_floor'] * 100:.0f})", delta_color='off')
     cols[2].metric('G3 live p95 (measured)', f"{v['G3']['policy_p95_ms']:.0f} ms",
-                   f"Pro p95 {v['G3']['premium_p95_ms']} ms (needs ≤ 1.2×)", delta_color='off')
+                   f"Pro p95 {v['G3']['premium_p95_ms']} ms (needs ≤ {h['latency_ratio']}×)", delta_color='off')
     source(g)
-    st.markdown('A negative result: the frozen policy learned(0.75) routed almost every request to Nova Pro, so it '
-                'matched Pro on quality but saved only about 2% per correct answer.')
+    st.markdown(f"A negative result. {h['cost']} {h.get('routing', '')}")
     st.subheader('Spend')
     s = d['spend']['value']
     st.write(f"Estimated total **${float(s['total_usd']):.2f}** (list price from logged tokens). "
@@ -60,6 +66,7 @@ def overview(d):
     source(d['spend'])
     st.subheader('Not executed')
     st.table(pd.DataFrame(d['not_executed']['value'], columns=['item', 'status']))
+    source(d['not_executed'])
 
 
 def cost_quality(d):
@@ -104,11 +111,10 @@ def latency(d):
     df['model'] = df['model'].map(short)
     st.subheader('Single calls in the matrix (measured wall time)')
     st.dataframe(df[['split', 'model', 'latency_p50_ms', 'latency_p95_ms']], hide_index=True)
+    source(d['tasks'])
     live = d['live']['value']
     st.subheader('Live frozen policy on held-out (measured end to end)')
-    st.write(f"p50 {live['latency_p50_ms']} ms, p95 {live['latency_p95_ms']} ms; {live['latency_over_2s']} of "
-             f"{live['n']} requests over 2 s. The slow group sits about 2 s above the rest, consistent with one retry "
-             'backoff; the live run did not log attempts, so this is not confirmed.')
+    st.write(f"p50 {live['latency_p50_ms']} ms, p95 {live['latency_p95_ms']} ms. {dd.headline(d).get('latency', '')}")
     lat = pd.DataFrame({'latency_ms': [r['latency_ms_measured'] for r in live['rows'] if r['latency_ms_measured']]})
     lat['bucket_ms'] = (lat['latency_ms'] // 250 * 250).astype(int)
     st.bar_chart(lat.groupby('bucket_ms').size())
@@ -121,7 +127,7 @@ def slices_page(d):
     if missing(d['tasks']):
         return
     split = st.selectbox('Split', ['heldout', 'validation', 'train'], key='slice_split')
-    s = dd.slices(d['tasks']['value'], split)
+    s = dd.slices(d['tasks']['value'], split, records=raw_records())
     st.info('Descriptive only: no slice was used to choose or tune a policy. Slices with n < 20 are flagged small.')
     st.subheader('How many of the 3 models answered each task correctly')
     st.bar_chart(pd.DataFrame(s['coverage']).set_index('key')['n'])
@@ -135,6 +141,19 @@ def slices_page(d):
     st.dataframe(du, hide_index=True)
     st.subheader('Accuracy by company-year (largest groups)')
     st.dataframe(pd.DataFrame(s['company_year']).head(25), hide_index=True)
+    st.subheader('Evidence type, answer type and question length (raw FinQA)')
+    if 'evidence' in s:
+        for name in ('evidence', 'answer_type', 'question_length'):
+            t = pd.DataFrame(s[name])
+            t['key'] = t['key'].map(lambda k: f'{short(k[0])} / {k[1]}')
+            st.markdown(f'**{name.replace("_", " ")}**')
+            st.dataframe(t, hide_index=True)
+    else:
+        st.info(f"Not shown: {s['raw_slices']}.")
+    if split == 'heldout' and not missing(d['live']):
+        st.subheader('Live frozen policy: status by validator flag')
+        st.dataframe(pd.DataFrame(dd.live_slices(d['live']['value']['rows'])['status_confidence']), hide_index=True)
+        source(d['live'])
     source(d['tasks'])
 
 

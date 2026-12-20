@@ -1355,6 +1355,7 @@
         "outcome": "wrong"
       }
     ],
+    "raw_slices": "needs raw FinQA (data/finqa); not in Git",
     "split": "heldout"
   },
   "live": {
