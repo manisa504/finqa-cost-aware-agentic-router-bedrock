@@ -11,7 +11,8 @@
 - Milestone 05: **done and reviewed**, gaps fixed. Frozen policy learned(0.75): −0.8 pp vs Pro at 0.970 cost (near-negative).
 - 03-L4 billing: usage reconciles to the token; billed cost $0.00 so far (estimated by AWS). Recheck on or after 2026-12-21.
 - Claude: still AccessDenied ("not available for this account").
-- Next prompt: `SPEC 06` (held-out study of the frozen policy).
+- Milestone 06: SPEC drafted (specs/06-heldout-study.md), **awaiting 3 decisions**. Power says the cost gate will almost surely fail. Expected spend ~$1.10, ceilings $3 + $2. Held-out still sealed.
+- Next prompt: `Decisions 1-3 as recommended. Accept spec 06. BUILD 06 only.`
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -204,3 +205,9 @@ Approved by Manisha. One Cost Explorer query (~$0.01): get-cost-and-usage 2026-1
 Usage (Dec 19, AWS-marked estimated) equals our logged tokens exactly: Micro 1,822,724 in / 24,471 out; Lite 1,769,000 / 24,620; Pro 1,769,000 / 24,545. At the snapshot list prices that is $0.0672 + $0.1121 + $1.4937 = $1.6730, equal to our estimate.
 Billed UnblendedCost is $0.00 for every service on the account (including S3, Glue and CloudWatch usage not from this project), so charges are either not yet rated or covered at the account/organization level. Billing is unresolved, not a match: recheck on or after 2026-12-21. Estimated and billed amounts are kept separate.
 Claude: get-foundation-model-availability shows AVAILABLE/AUTHORIZED for haiku-5-5 and sonnet-5-5, but a 5-token Converse to each still returns AccessDeniedException "not available for this account" (zero tokens, not billed). Likely an account- or organization-level restriction; needs the AWS admin or a support case.
+
+## 2026-12-20 | SPEC 06 | Drafted
+Held-out: 477 scored (of 500), 123 groups; still sealed, no outcomes read.
+Planning (no calls): matrix ≈ $0.57 expected / ≈ $4.9 worst; live policy ≈ $0.50 / ≈ $4.4. Pro wall latency on validation p50 568 / p95 986 ms.
+Power (validation groups resampled to 123, 2,000 sims): P(cost gate ≥30%) ≈ 0.000; P(accuracy lower bound > −2 pp) ≈ 0.88; P(both) ≈ 0.000. The frozen policy saves 1.8% cost per success on validation.
+Spec: unseal flag tied to the frozen policy sha; phase 1 matrix (1,431 calls), phase 2 paired replay (primary G1/G2), phase 3 live policy (G3 measured latency); gates pre-registered and evaluated mechanically.
