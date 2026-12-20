@@ -1,4 +1,4 @@
-# 07 | AWS staging and operations | Draft
+# 07 | AWS staging and operations | Accepted
 
 ## User outcome and decision supported
 - A reviewer can submit a financial question to an authenticated, asynchronous AWS API and poll for the routed answer. They can see that budget, idempotency, timeouts, alarms, rollback and teardown work on real AWS.
@@ -40,9 +40,9 @@ Excluded:
 - **POST /tasks**, body ≤ 64 KiB:
   - Exact keys: `{"request_id": str ≤ 128 [A-Za-z0-9/._-], "question", "pre_text", "table", "post_text"}`.
   - Unknown keys, including any label field (`answer`, `exe_ans`, `program`, `gold_inds`), give **400**. Labels never reach the router.
-  - Returns **202** `{"request_id", "status": "queued"}`.
+  - Returns **202** `{"request_id", "task_key", "status": "queued"}`, where task_key = sha256(request_id) in hex. FinQA IDs contain `/`, which path parameters cannot carry.
   - A repeat with an identical body returns 202 with the current status. The same id with a different body returns **409**.
-- **GET /tasks/{id}** returns **200** with:
+- **GET /tasks/{task_key}** returns **200** with:
   `{"request_id", "status": queued|running|answered|abstained|budget|deadline|uncertain|failed, "answer_text"?, "final_model"?, "calls", "cost_usd", "low_confidence", "policy_sha256"}`.
   An unknown id gives **404**. Unsigned or foreign-account calls give **403** (API Gateway).
 - **Storage:**
@@ -50,7 +50,7 @@ Excluded:
   - Tasks table (pk request_id) holds the status, the claim and a body hash.
   - Budget table (pk `ledger`) holds funds in integer micro-USD. Reserve is a conditional update with `funds >= amount`; settle refunds the difference.
 - **Logs** are JSON lines with request_id hash, model, attempt, tokens, est. cost, latency, status and error type. They **never** hold question, table, text or answer content.
-- **Package:** build/07/route.zip from pinned manylinux2014 aarch64 wheels plus the 04.2 artifact and policy.json. A manifest records the sha of each file.
+- **Package:** build/07/route.zip from pinned manylinux_2_28 aarch64 wheels (Lambda python3.12 runs on Amazon Linux 2023; numpy 2.5.5 ships no manylinux2014 aarch64 wheel) plus the 04.2 artifact and policy.json. A manifest records the sha of each file.
 - **Evidence:** runs/07-aws/ with stack outputs (account masked), smoke results, check transcripts and teardown proof. Kept separate from local test output.
 
 ## Design
@@ -101,7 +101,7 @@ Excluded:
 | 07-L2 | approved | deploy staging | stack CREATE_COMPLETE; outputs recorded (masked) | deploy --stage staging | runs/07-aws/stack.json |
 | 07-L3 | deployed | submit/status for ≤ 10 validation requests (signed) | all reach a terminal status; graded locally afterwards; deployed vs local predictor |Δp| ≤ 1e-9; costs logged | smoke script | runs/07-aws/smoke.json |
 | 07-L4 | deployed | unsigned request; GetPublicAccessBlock; Logs Insights for a sentinel question string | 403; all four blocks true; 0 matches | security check script | runs/07-aws/security.json |
-| 07-L5 | deployed | request with a 1,000 ms deadline; a `fault-` request with injection on | status `deadline`; execution failed → status `failed`; ExecutionsFailed and Errors alarms reach ALARM; injection then turned off | ops check script | runs/07-aws/ops.json |
+| 07-L5 | deployed | request with a 200 ms deadline (policy p95s are 581–678 ms); a `fault-` request with injection on | status `deadline`; execution failed → status `failed`; ExecutionsFailed and Errors alarms reach ALARM; injection then turned off | ops check script | runs/07-aws/ops.json |
 | 07-L6 | deployed | an update that must fail (invalid parameter) | UPDATE_ROLLBACK_COMPLETE; a follow-up smoke request still answers | rollback check | runs/07-aws/rollback.json |
 | 07-L7 | all checks done | teardown | stack deleted; bucket and log groups gone; tag query returns 0 resources | deploy --teardown | runs/07-aws/teardown.json |
 | 07-L8 | ≥ 24 h after teardown | billing check (Cost Explorer, ≈ $0.01) | billed cost per service recorded, separate from estimates | Cost Explorer | PROGRESS.md |
@@ -120,3 +120,5 @@ Excluded:
 
 ## Change log
 - 2026-12-20: drafted.
+- 2026-12-20: accepted with decisions 1-3 as recommended (IAM SigV4; zip package; frozen policy, staging only). Status is looked up by task_key = sha256(request_id), because IDs contain '/'.
+- 2026-12-20 (BUILD): optional deadline_ms in a submission (100–30,000 ms). The route Lambda has a direct-invoke parity mode (predictor only, no model call) for 07-L3. RouteMemoryMb parameter lets 07-L6 force a failed update. Wheels target manylinux_2_28 aarch64; library test folders are left out of the zip (214 MB of 250 MiB).

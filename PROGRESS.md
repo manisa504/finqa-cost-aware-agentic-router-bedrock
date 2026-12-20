@@ -267,3 +267,22 @@ specs/07-aws-staging.md: SAM (JSON template), IAM-auth HTTP API, Submit/Status/R
 Acceptance: 07-A to 07-G offline; 07-L1 to 07-L8 live (deploy, smoke, security, timeout and alarms, rollback, teardown, billing).
 Ceiling $2; teardown the same day. Local facts: SAM CLI and cfn-lint missing (to install into .tools/); Docker not running (not needed for the zip).
 No AWS calls made.
+
+## 2026-12-20 | BUILD 07 (offline part) | Done; awaiting live approval
+Spec 07 accepted (IAM SigV4; zip package; frozen policy, staging only). Build clarifications are in the spec change log.
+Code:
+- infra/template.json (SAM, JSON).
+- src/agentroute/aws_store.py: DynamoLedger and DynamoStore, conditional writes.
+- src/agentroute/aws_handlers.py: submit, status, route; redacted JSON logs, EMF budget metric, parity mode.
+- src/agentroute/deploy.py: promotion gate, package, plan, deploy, teardown; also removes the SAM deploy bucket if 07 created it.
+- src/agentroute/aws_checks.py: preflight, smoke, security, ops, rollback.
+- docs/07-aws.md: runbook.
+Requirements: requirements-lambda.txt added; cloudpickle 3.1.3 pinned (it was installed but unpinned).
+Tests: test_aws_store, test_aws_handlers, test_deploy, test_aws_checks, using offline stand-ins for DynamoDB/S3/Step Functions (logic only; live checks are the evidence). 155 OK on 3.12 and 3.11.
+Commands and results:
+- `sam validate --lint`: valid (SAM CLI 1.175.0, cfn-lint 1.58.0, in .tools/).
+- `deploy package`: build/07/route.zip, 213,842,617 bytes unzipped (limit 262,144,000). Library test folders left out. Wheels: manylinux_2_28 aarch64, because numpy 2.5.5 has no manylinux2014 aarch64 wheel.
+- `deploy plan --stage staging`: OK, 15 resources. `--stage prod`: refused (06 verdict failed).
+- `aws_checks preflight` (read-only): account …1790, AccountFullAccessRole, the 3 Nova profiles ACTIVE, no agentroute or SAM-managed stack yet.
+Not yet verified: the arm64 package on Linux (Docker not running); 07-L3 parity covers it.
+Met offline: 07-A to 07-G. Live 07-L1 is half done (preflight); 07-L2 to L8 need approval.

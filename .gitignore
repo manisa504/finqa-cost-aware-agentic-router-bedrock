@@ -21,3 +21,6 @@ runs/**/responses.jsonl
 runs/**/report_local.md
 models/**/*.joblib
 runs/**/router_results.jsonl
+
+# Local tool venv (SAM CLI, cfn-lint), milestone 07
+.tools/

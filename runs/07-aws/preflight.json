@@ -1,0 +1,15 @@
+{
+  "account": "…1790",
+  "arn_role": "AccountFullAccessRole",
+  "checked_at": "2026-12-20T15:09:05-0800",
+  "inference_profiles": {
+    "us.amazon.nova-lite-v1:0": "ACTIVE",
+    "us.amazon.nova-micro-v1:0": "ACTIVE",
+    "us.amazon.nova-pro-v1:0": "ACTIVE"
+  },
+  "region": "us-east-2",
+  "stacks": {
+    "agentroute-staging": "absent",
+    "aws-sam-cli-managed-default": "absent"
+  }
+}
