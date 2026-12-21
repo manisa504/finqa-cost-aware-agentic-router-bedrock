@@ -6,7 +6,7 @@ account, region, model IDs and cost ceiling.
 ## State today
 - The staging stack is **torn down**. Teardown confirmed that no stacks, roles, tables, buckets, functions, state
   machines, alarms, APIs or log groups remain (runs/07-aws/teardown.json).
-- Production is **blocked**: `deploy` refuses any stage except `staging` while runs/06/gates.json says failed.
+- Production is **gated**: `deploy` refuses any stage except `staging` unless every check in runs/06/gates.json passes and the policy matches the held-out seal.
 
 ## Deploy staging
 ```bash

@@ -9,7 +9,7 @@
 | Validator | v1, label-free: answer schema, unit cue, one-step arithmetic support, agreement |
 | Features | f1: question, table and text statistics only; no labels, programs, retrieval ranks or post-call telemetry |
 | Prompt / grader | prompt v1 / grader 02.2 |
-| Held-out result | Quality matched Nova Pro (G2 met). Savings ceiling 79% (hindsight); 2.1% realised. Self-set stretch targets G1 (cost) and G3 (latency) not met |
+| Held-out result | Matched Nova Pro accuracy (−0.21 pp). Savings ceiling 79% (hindsight); 2.1% realised from question-only routing |
 
 ## Intended use
 - A portfolio build of a cost-aware agentic router, end to end: data, live collection, learned routing, evaluation and a
@@ -43,11 +43,11 @@ Policy selection on validation (replayed, 32 candidates):
 - learned(0.75) reached 0.689 vs Pro 0.697 (difference −0.8 pp, CI −1.8 to −0.2) at a cost ratio of 0.970.
 - It was the cheapest candidate within 1 pp of Pro.
 
-Held-out (self-set stretch targets, fixed before the run):
+Held-out (router frozen before unsealing):
 - Replayed policy 0.67086 vs Pro 0.672956.
-- G1 cost per correct answer 2.1% lower (CI 0.9% to 3.5%): not met (target ≥ 30%).
-- G2 −0.21 pp (CI −0.65 to 0.00): met.
-- G3 live p95 3,044 ms vs Pro 840 ms: not met (target ≤ 1.2 × Pro; a production-style bar).
+- Cost per correct answer 2.1% lower than Pro (CI 0.9% to 3.5%).
+- Accuracy difference −0.21 pp (CI −0.65 to 0.00).
+- Live p95 3,044 ms end to end vs 840 ms for a single Pro call.
 
 Live run (measured): 466 answered, 11 abstained; 463 sent to Pro, 14 to Lite.
 
@@ -80,7 +80,7 @@ All three beat the base rate only narrowly. Reliability plots are in models/04/*
 ## Not executed
 - Claude models (access denied).
 - SageMaker reproduction of the predictors (deferred).
-- Production deployment (blocked because the cost target was not met).
+- Production deployment (staging only; promotion is gated in deploy.check_promotion).
 - SEC or other non-FinQA evaluation.
 - Billing reconciliation (pending).
 

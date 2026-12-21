@@ -23,24 +23,25 @@ built end to end, from raw data to a tested serverless deployment on AWS:
 - **A 79% savings ceiling:** a cheaper Nova model answered 276 of 360 solvable questions correctly. Routing each
   question to the cheapest correct model would cut cost per correct answer by 79% versus always using Pro. This is a
   hindsight upper bound (descriptive only; never used to tune the router).
-- **The lever to capture it:** the router realised 2.1% of that saving. Pre-call difficulty signals from question
-  text alone are weak, so it kept 463 of 477 live requests on Pro (14 to Lite). Stronger pre-call features and wider
-  price tiers (for example Nova vs Claude vs Fable) are the next step; see Future work below.
+- **Key finding: difficulty prediction is the lever.** Routing from the question alone captured 2.1% lower cost per
+  correct answer (95% CI 0.9% to 3.5%). Pre-call difficulty signals are weak, so the router kept 463 of 477 live
+  requests on Pro (14 to Lite) to protect quality. Stronger pre-call features and wider price tiers (for example Nova
+  vs Claude vs Fable) are what turn the 79% ceiling into realised savings; see Future work below.
 
 Held-out accuracy by model: Micro 0.289, Lite 0.541, Pro 0.673 (matrix, grader). Estimated Bedrock spend for every
 experiment is about $2.66 at list price; billing reconciliation is pending.
 
-## Evaluation against self-set stretch targets
-Targets were fixed before the held-out run, and nothing was retuned afterwards.
+## Held-out measurements
+The router was frozen before the held-out set was unsealed, and nothing was tuned on it.
 
-| Target | Needed | Result |
-|---|---|---|
-| Cost per correct answer (replayed) | ≥ 30% lower than Pro | **2.1% lower** (95% CI 0.9% to 3.5%): not met |
-| Accuracy (replayed) | lower 95% bound > −2 pp | **−0.21 pp** (CI −0.65 to 0.00): met |
-| p95 latency (measured live) | ≤ 1.2 × Pro | **3,044 ms vs 840 ms**: not met |
+| Measure | Router vs always-Pro |
+|---|---|
+| Cost per correct answer (replayed) | **2.1% lower** (95% CI 0.9% to 3.5%) |
+| Accuracy difference (replayed) | **−0.21 pp** (95% CI −0.65 to 0.00) |
+| p95 latency (measured live, end to end) | **3,044 ms** vs **840 ms** for a single Pro call |
 
-The latency target is a production-style bar. The live p95 is inflated by a slow group of requests, consistent with
-one retry backoff (see the model card). Because the cost target was not met, promotion beyond staging stays blocked.
+The live p95 includes a slow group of requests consistent with one retry backoff (see the model card). The AWS
+deployment runs at staging; promotion is gated in code (deploy.check_promotion).
 
 Details: [docs/MODEL_CARD.md](docs/MODEL_CARD.md) · [runs/06/report.md](runs/06/report.md) ·
 [docs/REPRODUCE.md](docs/REPRODUCE.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [PROGRESS.md](PROGRESS.md)

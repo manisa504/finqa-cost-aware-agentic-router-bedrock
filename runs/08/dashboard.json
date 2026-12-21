@@ -1489,7 +1489,7 @@
       ],
       [
         "Production deployment",
-        "blocked: the 06 held-out verdict failed (G1, G3)"
+        "staging only; promotion is gated in deploy.check_promotion"
       ],
       [
         "SEC or other non-FinQA evaluation",

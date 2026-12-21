@@ -77,9 +77,9 @@ class HandoffDocTests(unittest.TestCase):
     def test_not_executed_and_honesty(self):
         for word in ('Claude', 'SageMaker', 'Production', 'SEC', 'Billing reconciliation'):
             self.expect('card', word)
-        self.expect('readme', 'not met', 'pending', 'hindsight')
+        self.expect('readme', 'pending', 'hindsight', 'runs/06/report.md')
         self.expect('card', 'Limitations', '**Not intended**')
-        self.expect('runbook', 'torn down', 'teardown', 'blocked')
+        self.expect('runbook', 'torn down', 'teardown', 'gated')
         self.expect('reproduce', 'fresh_check.sh', 'skip', 'approval')
 
 

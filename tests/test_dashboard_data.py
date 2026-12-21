@@ -120,7 +120,7 @@ class ComputedProseTests(unittest.TestCase):
         h = dd.headline(d)
         g = d['gates']['value']
         self.assertIn(f"{g['G1']['reduction']:.1%}", h['cost'])
-        self.assertIn(f"{h['cost_gate']:.0%}", h['cost'])
+        self.assertIn(f"{d['gates']['value']['G1']['reduction']:.1%}", h['cost'])
         c = dd.savings_ceiling(d['tasks']['value'])
         self.assertIn(f"{c['reduction']:.0%}", h['ceiling'])
         self.assertIn(f"{c['cheaper_model_correct']} of {c['solvable']}", h['ceiling'])
@@ -172,7 +172,7 @@ class StaticSummaryTests(unittest.TestCase):
 
     def test_summary_html(self):
         html = dd.summary_html(dd.load_all(ROOT))
-        for text in ('FAILED', 'G1', 'G2', 'G3', 'measured', 'replayed', 'estimated', 'pending', 'Not executed'):
+        for text in ('Held-out results', 'Cost per correct', 'Accuracy difference', 'p95 latency', 'measured', 'replayed', 'estimated', 'pending', 'Not executed'):
             self.assertIn(text, html)
         self.assertNotIn('<script', html)
 

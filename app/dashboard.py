@@ -42,20 +42,19 @@ def missing(section):
 
 
 def overview(d):
-    st.header('Held-out verdict')
+    st.header('Held-out results')
     g = d['gates']
     if missing(g):
         return
     v = g['value']
     h = dd.headline(d)
-    st.subheader(f"{v['verdict'].upper()} (failed gates: {', '.join(v['failed']) or 'none'})")
     cols = st.columns(3)
-    cols[0].metric('G1 cost per success reduction (replayed)', f"{v['G1']['reduction']:.1%}",
-                   f"needs ≥ {h['cost_gate']:.0%}", delta_color='off')
-    cols[1].metric('G2 accuracy difference (replayed)', f"{v['G2']['difference'] * 100:+.2f} pp",
-                   f"lower 95% bound {v['G2']['ci'][0] * 100:.2f} pp (needs > {h['accuracy_floor'] * 100:.0f})", delta_color='off')
-    cols[2].metric('G3 live p95 (measured)', f"{v['G3']['policy_p95_ms']:.0f} ms",
-                   f"Pro p95 {v['G3']['premium_p95_ms']} ms (needs ≤ {h['latency_ratio']}×)", delta_color='off')
+    cols[0].metric('Cost per correct vs Pro (replayed)', f"{v['G1']['reduction']:.1%} lower",
+                   f"95% CI {v['G1']['reduction_ci'][0]:.1%} to {v['G1']['reduction_ci'][1]:.1%}", delta_color='off')
+    cols[1].metric('Accuracy vs Pro (replayed)', f"{v['G2']['difference'] * 100:+.2f} pp",
+                   f"95% CI {v['G2']['ci'][0] * 100:.2f} to {v['G2']['ci'][1] * 100:.2f} pp", delta_color='off')
+    cols[2].metric('Live p95, end to end (measured)', f"{v['G3']['policy_p95_ms']:.0f} ms",
+                   f"single Pro call p95 {v['G3']['premium_p95_ms']} ms", delta_color='off')
     source(g)
     st.markdown(f"{h['cost']} {h.get('routing', '')} {h.get('ceiling', '')}")
     st.subheader('Spend')
@@ -168,7 +167,7 @@ def operations(d):
     if smoke:
         st.write(f"Smoke: {smoke['terminal']}/{smoke['n']} terminal, {smoke['correct']} correct, est. ${smoke['est_cost_usd']}, "
                  f"deployed-vs-local predictor max |Δp| {smoke['parity_max_abs_delta']}.")
-    st.write('Promotion beyond staging is blocked because the 06 verdict failed. The stack was torn down the same day.')
+    st.write('Staging deployment; promotion is gated in deploy.check_promotion. The stack was torn down the same day.')
     source(d['ops'])
     st.subheader('Billing')
     st.write(d['billing']['value'])

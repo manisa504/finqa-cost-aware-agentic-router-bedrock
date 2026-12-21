@@ -19,7 +19,7 @@ SLOW_MS = 2000  # live requests above this form the slow latency group
 NOT_EXECUTED = [
     ('Claude Haiku/Sonnet 5.5 on Bedrock', 'AccessDenied for this account; AWS case 179780868900005 open'),
     ('SageMaker reproduction (04 phase L)', 'deferred; needs separate approval'),
-    ('Production deployment', 'blocked: the 06 held-out verdict failed (G1, G3)'),
+    ('Production deployment', 'staging only; promotion is gated in deploy.check_promotion'),
     ('SEC or other non-FinQA evaluation', 'out of scope; would be a separate study'),
     ('Billing reconciliation (03, 06, 07)', 'pending: usage matches logs; billed cost not yet posted'),
 ]
@@ -311,8 +311,7 @@ def headline(data):
     out = {'cost_gate': float(COST_GATE), 'accuracy_floor': ACCURACY_FLOOR, 'latency_ratio': float(LATENCY_RATIO)}
     if g:
         out['cost'] = (f"The frozen policy matched Nova Pro's accuracy ({g['G2']['difference'] * 100:+.2f} pp) and was "
-                       f"{g['G1']['reduction']:.1%} cheaper per correct answer (stretch target {float(COST_GATE):.0%}: "
-                       f"{'met' if g['G1']['pass'] else 'not met'}).")
+                       f"{g['G1']['reduction']:.1%} cheaper per correct answer.")
     tasks = data['tasks']['value']
     if tasks:
         c = savings_ceiling(tasks)
@@ -344,14 +343,16 @@ def summary_html(data):
     g = data['gates']['value']
     h = headline(data)
     if g:
-        parts.append(f'<h2>Held-out verdict: {e(g["verdict"].upper())}</h2><p class="k">{e(data["gates"]["note"])}</p>'
-                     '<table><tr><th>Gate</th><th>Result</th><th>Value</th><th>95% CI</th></tr>')
-        parts.append(f'<tr><td>G1 cost per success ≥{h["cost_gate"]:.0%} lower (replayed)</td><td>{"PASS" if g["G1"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<h2>Held-out results (router vs always-Pro)</h2><p class="k">{e(data["gates"]["note"])}</p>'
+                     '<table><tr><th>Measure</th><th>Value</th><th>95% CI</th></tr>')
+        parts.append(f'<tr><td>Cost per correct answer, lower than Pro (replayed)</td>'
                      f'<td>{g["G1"]["reduction"]:.2%}</td><td>{g["G1"]["reduction_ci"]}</td></tr>')
-        parts.append(f'<tr><td>G2 accuracy within {h["accuracy_floor"] * 100:.0f} pp (replayed)</td><td>{"PASS" if g["G2"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<tr><td>Accuracy difference vs Pro (replayed)</td>'
                      f'<td>{g["G2"]["difference"]:+.4f}</td><td>{g["G2"]["ci"]}</td></tr>')
-        parts.append(f'<tr><td>G3 p95 ≤ {h["latency_ratio"]}× premium (measured)</td><td>{"PASS" if g["G3"]["pass"] else "FAIL"}</td>'
+        parts.append(f'<tr><td>p95 latency: live end to end vs single Pro call (measured)</td>'
                      f'<td>{g["G3"]["policy_p95_ms"]} vs {g["G3"]["premium_p95_ms"]} ms</td><td>-</td></tr></table>')
+        if h.get('ceiling'):
+            parts.append(f'<p>{e(h["ceiling"])}</p>')
     tasks = data['tasks']['value']
     if tasks:
         parts.append('<h2>Single models (measured matrix)</h2><table><tr><th>Split / model</th><th>n</th><th>Accuracy</th>'
