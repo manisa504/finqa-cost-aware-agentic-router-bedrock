@@ -390,3 +390,9 @@ Status: done. $0, no AWS calls. Seven draw.io diagrams use the official AWS Arch
 
 ## 2026-12-20 — README rewrite, charts, explainer video, project site
 Status: done. $0, no AWS calls. README rewritten with the clarity skill (rewrite mode; every number kept). Six SVG charts are computed from committed runs (docs/charts/make_charts.py; palette and mark specs from the dataviz skill). A 62.7 s narrated explainer video was built from committed results (docs/video/make_video.py: macOS say, Chrome, ffmpeg). The "brag" skill is not installed, so the video was built directly. A GitHub Pages site (docs/index.html, built by docs/site/build_site.py; served from main /docs). New tests: test_charts_match_data, test_price_ratio, test_site_matches_data. Suite: OK on 3.12 and 3.11 (1 skip).
+
+## 2026-12-20 — Site redesign (GitHub Pages)
+- Status: done. docs/site/build_site.py rewritten: dark theme, self-hosted Geist fonts (OFL, docs/assets), animated hero (decorative; lane weights = measured cheapest-correct counts 138/138/84), stats grid, video player, 8-step interactive walkthrough, results table with accuracy bars, tabbed chart and architecture galleries, engineering-practices panel. All numbers still computed via dashboard_data.
+- Higgs API: not available on this machine (no key, tool or connector), so no generated imagery was used.
+- Checked: desktop 1440 px and phone 390 px screenshots; `.venv/bin/python -m unittest discover -s tests` → 184 OK; Python 3.11 → OK (skipped=1); scripts/fresh_check.sh → RESULT: PASS.
+- Next prompt: Billing recheck (on or after Dec 21).
