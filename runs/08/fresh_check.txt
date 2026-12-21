@@ -1,7 +1,7 @@
-fresh check 2026-12-20T21:15:19-0800
-HEAD: ca8bbd6 Public docs: present held-out measurements and findings without pass/fail framing
+fresh check 2026-12-20T21:30:40-0800
+HEAD: 727a43a Add seven AWS architecture diagrams (draw.io, official AWS icons) and README Architecture section
 python: Python 3.12.13
-Ran 180 tests in 30.573s
+Ran 181 tests in 32.775s
 OK (skipped=6)
 skipped tests:
   test_integrity_real: real FinQA data not present in data/finqa
