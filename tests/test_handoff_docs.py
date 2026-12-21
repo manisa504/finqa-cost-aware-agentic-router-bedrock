@@ -70,6 +70,15 @@ class HandoffDocTests(unittest.TestCase):
         for doc in ('readme', 'card'):
             self.expect(doc, f"{c['reduction']:.0%}", f"{c['cheaper_model_correct']} of {c['solvable']}")
 
+    def test_architecture_diagrams(self):
+        import re
+        refs = re.findall(r'\]\((docs/architecture/[^)]+\.png)\)', self.text['readme'])
+        self.assertGreaterEqual(len(refs), 6)
+        for ref in refs:
+            with self.subTest(ref=ref):
+                self.assertTrue((ROOT / ref).is_file())
+                self.assertTrue((ROOT / ref).with_suffix('.drawio').is_file())
+
     def test_calibration_numbers(self):
         for info in self.d['calibration']['value'].values():
             self.expect('card', f"{info['learner_metrics']['brier_fold_mean']:.4f}", f"{info['baseline']['brier']:.4f}")

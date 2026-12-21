@@ -18,6 +18,42 @@ built end to end, from raw data to a tested serverless deployment on AWS:
   tests, then was torn down clean.
 - **Handoff:** a Streamlit dashboard, a static summary, a three-minute demo, a model card and a runbook.
 
+## Architecture
+Drawn in draw.io with the official AWS Architecture Icons. Sources: [docs/architecture/](docs/architecture/)
+(`.drawio`; each PNG also embeds its diagram, so it opens for editing in draw.io). Regenerate with
+`scripts/render_diagrams.sh`.
+
+### 1. End-to-end system
+The local ML pipeline collects labels from Amazon Bedrock, trains and freezes the router, and deploys it as a
+serverless stack.
+![End-to-end system](docs/architecture/01-system-overview.png)
+
+### 2. Serverless request path
+An IAM-authenticated async API: submit returns 202, a Step Functions Standard workflow routes the task, and the
+client polls for status.
+![Serverless request path](docs/architecture/02-serverless-request-path.png)
+
+### 3. One routing decision
+Inside the Route Lambda: pre-call features, calibrated success predictors, then a budget- and deadline-aware policy,
+the model call and a label-free validator.
+![Routing decision](docs/architecture/03-routing-decision.png)
+
+### 4. Budget ledger and idempotency
+DynamoDB conditional writes handle duplicate submissions, duplicate events and concurrent budget races.
+![Budget ledger and idempotency](docs/architecture/04-budget-ledger-idempotency.png)
+
+### 5. Security and observability
+Least-privilege roles, a private TLS-only bucket, redacted logs and three CloudWatch alarms.
+![Security and observability](docs/architecture/05-security-observability.png)
+
+### 6. Deploy, verify and tear down
+An AWS SAM deployment, five live checks, and a teardown that scans for leftover resources.
+![Deploy, verify and tear down](docs/architecture/06-deploy-verify-teardown.png)
+
+### 7. Data collection and billing reconciliation
+Every Bedrock call is reserved, journaled and costed; billed usage is reconciled separately from the estimates.
+![Data collection and billing reconciliation](docs/architecture/07-data-collection-billing.png)
+
 ## Results on a sealed 477-question test set
 - **Quality held:** the frozen router matched Nova Pro's accuracy within 0.21 pp (replayed on identical responses).
 - **A 79% savings ceiling:** a cheaper Nova model answered 276 of 360 solvable questions correctly. Routing each
