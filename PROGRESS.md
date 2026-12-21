@@ -374,3 +374,6 @@ Next: "REVIEW 08" (re-check) or "Billing recheck" on or after 2026-12-21.
 Status: done. $0. Re-check: G1-G6 met. One new Low finding was fixed: MODEL_CARD said the slow group sits "about 2 s" above the rest, while the measured median-to-median gap is 2.4 s. test_secondary_numbers now checks it (red, then green). Suite: 179 OK (3.12), 179 OK with 1 skip (3.11).
 Decision recorded: 04 Phase L (SageMaker) not run. It is a paid AWS change without approval, and it cannot change the FAILED held-out verdict. It stays listed under "not executed".
 Next: "Billing recheck" on or after 2026-12-21 (03/06/07).
+
+## 2026-12-20 — Repo name chosen
+Decision (Manisha): the GitHub repo name will be `finqa-cost-aware-agentic-router-bedrock`. No remote yet, nothing pushed. Commit author: Manisha Shah. The email is still a laptop placeholder; it can be switched to her GitHub noreply address before the first push.
