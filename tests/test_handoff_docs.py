@@ -79,6 +79,30 @@ class HandoffDocTests(unittest.TestCase):
                 self.assertTrue((ROOT / ref).is_file())
                 self.assertTrue((ROOT / ref).with_suffix('.drawio').is_file())
 
+    def test_charts_match_data(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('make_charts', ROOT / 'docs' / 'charts' / 'make_charts.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for name, svg in mod.build().items():
+            with self.subTest(chart=name):
+                self.assertEqual((ROOT / 'docs' / 'charts' / f'{name}.svg').read_text(encoding='utf-8'), svg)
+                self.assertIn(f'docs/charts/{name}.svg', self.text['readme'])
+
+    def test_price_ratio(self):
+        held = {r['model']: r for r in dd.model_summary(self.d['tasks']['value']) if r['split'] == 'heldout'}
+        ratio = float(held['us.amazon.nova-pro-v1:0']['cost_per_correct']) / float(held['us.amazon.nova-lite-v1:0']['cost_per_correct'])
+        self.expect('readme', f'about {ratio:.0f} times as much per correct answer')
+
+    def test_site_matches_data(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('build_site', ROOT / 'docs' / 'site' / 'build_site.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual((ROOT / 'docs' / 'index.html').read_text(encoding='utf-8'), mod.page(mod.facts()))
+        for ref in ('media/agentroute-explainer.mp4', 'media/explainer-poster.png'):
+            self.assertTrue((ROOT / 'docs' / ref).is_file())
+
     def test_calibration_numbers(self):
         for info in self.d['calibration']['value'].values():
             self.expect('card', f"{info['learner_metrics']['brier_fold_mean']:.4f}", f"{info['baseline']['brier']:.4f}")
