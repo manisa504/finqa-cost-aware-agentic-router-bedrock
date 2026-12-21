@@ -57,7 +57,7 @@ def overview(d):
     cols[2].metric('G3 live p95 (measured)', f"{v['G3']['policy_p95_ms']:.0f} ms",
                    f"Pro p95 {v['G3']['premium_p95_ms']} ms (needs ≤ {h['latency_ratio']}×)", delta_color='off')
     source(g)
-    st.markdown(f"A negative result. {h['cost']} {h.get('routing', '')}")
+    st.markdown(f"{h['cost']} {h.get('routing', '')} {h.get('ceiling', '')}")
     st.subheader('Spend')
     s = d['spend']['value']
     st.write(f"Estimated total **${float(s['total_usd']):.2f}** (list price from logged tokens). "

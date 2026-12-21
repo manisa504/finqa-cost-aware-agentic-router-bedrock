@@ -87,7 +87,7 @@ def cases(root, use_local=True):
 def show(cases, context=None):
     print('AgentRoute demo (about 3 minutes). Recorded runs only: no model or AWS calls.\n')
     if context:
-        print(f'Context (held-out, pre-registered gates): {context} A negative result.\n')
+        print(f'Context (sealed held-out set): {context}\n')
     for i, c in enumerate(cases, 1):
         print(f'[{i}] {c["kind"].upper()}: {c["label"]}')
         if c.get('question'):
@@ -114,7 +114,7 @@ def main(argv=None):
     parser.add_argument('--no-local', action='store_true', help='ids and fields only (no git-ignored text files)')
     args = parser.parse_args(argv)
     from . import dashboard_data as dd
-    show(cases(args.root, use_local=not args.no_local), dd.headline(dd.load_all(args.root)).get('cost'))
+    show(cases(args.root, use_local=not args.no_local), ' '.join(v for k, v in dd.headline(dd.load_all(args.root)).items() if k in ('cost', 'ceiling')))
     return 0
 
 

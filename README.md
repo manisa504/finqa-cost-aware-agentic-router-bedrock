@@ -1,38 +1,55 @@
-# AgentRoute — AWS Cost-Aware Agent Router
+# AgentRoute: a cost-aware agentic router for financial QA on Amazon Bedrock
 Owner: Manisha Shah | Senior Data Scientist / ML Engineer
 
-AgentRoute asks whether a learned router can send each financial question (FinQA) to the cheapest Amazon Bedrock
-model that answers it correctly, so that cost per correct answer drops without losing quality.
+AgentRoute sends each financial question to the cheapest Amazon Bedrock model that can answer it correctly. Before
+any model is called, learned success predictors estimate each model's chance of answering correctly. A policy that
+respects a budget and a deadline then picks the model, and a label-free validator checks the answer. The system was
+built end to end, from raw data to a tested serverless deployment on AWS:
 
-## Result: a pre-registered negative result
-On 477 held-out questions, the frozen policy learned(0.75) was compared with always using Amazon Nova Pro, on
-identical recorded responses (paired replay) and in a separate live run.
+- **Data pipeline:** about 2,000 FinQA questions, prepared so that reference answers can never leak into prompts or
+  router features. Splits are grouped by company-year so that no company-year appears in two splits. The grader has
+  frozen unit rules.
+- **Live data collection:** every question was run on three Bedrock models (Nova Micro, Lite and Pro), with budget
+  reservations, a crash-safe journal and resume without rebilling.
+- **Learned routing:** per-model success predictors (logistic and boosted trees, grouped cross-validation, Platt
+  calibration), a label-free answer validator, and 32 routing policies compared on validation, then frozen.
+- **Serverless deployment:** an authenticated async API, Lambda, Step Functions, a DynamoDB budget ledger with
+  conditional writes, private S3 and CloudWatch alarms. It passed smoke, security, failure-injection and rollback
+  tests, then was torn down clean.
+- **Handoff:** a Streamlit dashboard, a static summary, a three-minute demo, a model card and a runbook.
 
-| Gate (pre-registered) | Needed | Result |
+## Results on a sealed 477-question test set
+- **Quality held:** the frozen router matched Nova Pro's accuracy within 0.21 pp (replayed on identical responses).
+- **A 79% savings ceiling:** a cheaper Nova model answered 276 of 360 solvable questions correctly. Routing each
+  question to the cheapest correct model would cut cost per correct answer by 79% versus always using Pro. This is a
+  hindsight upper bound (descriptive only; never used to tune the router).
+- **The lever to capture it:** the router realised 2.1% of that saving. Pre-call difficulty signals from question
+  text alone are weak, so it kept 463 of 477 live requests on Pro (14 to Lite). Stronger pre-call features and wider
+  price tiers (for example Nova vs Claude vs Fable) are the next step; see Future work below.
+
+Held-out accuracy by model: Micro 0.289, Lite 0.541, Pro 0.673 (matrix, grader). Estimated Bedrock spend for every
+experiment is about $2.66 at list price; billing reconciliation is pending.
+
+## Evaluation against self-set stretch targets
+Targets were fixed before the held-out run, and nothing was retuned afterwards.
+
+| Target | Needed | Result |
 |---|---|---|
-| G1 cost per correct answer (replayed) | ≥ 30% lower than Pro | **2.1% lower** (95% CI 0.9% to 3.5%): FAIL |
-| G2 accuracy (replayed) | lower 95% bound > −2 pp | **−0.21 pp** (CI −0.65 to 0.00): PASS |
-| G3 p95 latency (measured live) | ≤ 1.2 × Pro | **3,044 ms vs 840 ms**: FAIL |
+| Cost per correct answer (replayed) | ≥ 30% lower than Pro | **2.1% lower** (95% CI 0.9% to 3.5%): not met |
+| Accuracy (replayed) | lower 95% bound > −2 pp | **−0.21 pp** (CI −0.65 to 0.00): met |
+| p95 latency (measured live) | ≤ 1.2 × Pro | **3,044 ms vs 840 ms**: not met |
 
-Why the router saved so little:
-- The success predictors are only weakly informative (Brier slightly below the base-rate baseline).
-- Nova Pro is the only model near the quality bar: held-out accuracy is Micro 0.289, Lite 0.541 and Pro 0.673 (matrix, grader).
-- So the validation-selected policy sends almost everything to Pro: live, 463 of 477 requests went to Pro and 14 to Lite.
-
-The verdict is **failed**. Following the pre-registration, nothing was retuned on held-out.
+The latency target is a production-style bar. The live p95 is inflated by a slow group of requests, consistent with
+one retry backoff (see the model card). Because the cost target was not met, promotion beyond staging stays blocked.
 
 Details: [docs/MODEL_CARD.md](docs/MODEL_CARD.md) · [runs/06/report.md](runs/06/report.md) ·
 [docs/REPRODUCE.md](docs/REPRODUCE.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [PROGRESS.md](PROGRESS.md)
 
-## What was built
-- **Data:** a leakage-safe FinQA pipeline. Splits are grouped by company-year (train 1,000 / validation 500 / held-out 500). The grader has frozen unit rules.
-- **Benchmark:** a Bedrock harness with budget reservations, an fsynced journal, resume without rebilling, and refusal of uncertain calls.
-- **Models:** per-model success predictors (logistic and boosted trees, grouped CV, Platt calibration). A label-free answer validator. 32 routing policies selected on validation.
-- **Study:** a sealed held-out study with pre-registered gates, a paired company-year bootstrap, and a live run.
-- **AWS staging:** a SAM stack with an IAM-auth async API, Lambda, Step Functions, DynamoDB conditional budget, private S3 and alarms. It was deployed, checked (smoke, security, timeout, alarms, rollback) and torn down. Promotion is blocked because the study failed.
-- **Handoff:** a Streamlit dashboard, a static summary and a three-minute demo, all built from recorded runs.
-
-Estimated Bedrock spend for all experiments is about $2.66 at list price. Billing reconciliation is pending.
+## Future work
+- **Wider price tiers:** add Claude and Fable models next to Nova. Claude access on Bedrock is pending for this account.
+- **Stronger pre-call features:** better difficulty signals from the question, the table and the document, so the
+  router can confidently send easy questions to cheaper models.
+- **Validator-driven escalation:** try a cheap model first and escalate when the validator flags its answer.
 
 ## Quick start
 ```bash

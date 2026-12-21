@@ -9,10 +9,11 @@
 | Validator | v1, label-free: answer schema, unit cue, one-step arithmetic support, agreement |
 | Features | f1: question, table and text statistics only; no labels, programs, retrieval ranks or post-call telemetry |
 | Prompt / grader | prompt v1 / grader 02.2 |
-| Held-out verdict | **FAILED** (G1 cost, G3 latency); G2 quality passed |
+| Held-out result | Quality matched Nova Pro (G2 met). Savings ceiling 79% (hindsight); 2.1% realised. Self-set stretch targets G1 (cost) and G3 (latency) not met |
 
 ## Intended use
-- A portfolio study of whether learned routing lowers cost per correct answer for FinQA-style questions.
+- A portfolio build of a cost-aware agentic router, end to end: data, live collection, learned routing, evaluation and a
+  serverless AWS deployment. It measures how much of the available saving a question-only router can capture.
 - **Not intended** for financial advice, production finance workflows or any decision about real money. Answers
   can be wrong (Nova Pro is right on about 67% of held-out questions).
 
@@ -42,13 +43,18 @@ Policy selection on validation (replayed, 32 candidates):
 - learned(0.75) reached 0.689 vs Pro 0.697 (difference −0.8 pp, CI −1.8 to −0.2) at a cost ratio of 0.970.
 - It was the cheapest candidate within 1 pp of Pro.
 
-Held-out (pre-registered gates):
+Held-out (self-set stretch targets, fixed before the run):
 - Replayed policy 0.67086 vs Pro 0.672956.
-- G1 cost per correct answer 2.1% lower (CI 0.9% to 3.5%): FAIL.
-- G2 −0.21 pp (CI −0.65 to 0.00): PASS.
-- G3 live p95 3,044 ms vs Pro 840 ms: FAIL.
+- G1 cost per correct answer 2.1% lower (CI 0.9% to 3.5%): not met (target ≥ 30%).
+- G2 −0.21 pp (CI −0.65 to 0.00): met.
+- G3 live p95 3,044 ms vs Pro 840 ms: not met (target ≤ 1.2 × Pro; a production-style bar).
 
 Live run (measured): 466 answered, 11 abstained; 463 sent to Pro, 14 to Lite.
+
+Savings ceiling on held-out (hindsight upper bound, descriptive only, never used for tuning):
+- A cheaper Nova model answered 276 of 360 solvable questions correctly.
+- Routing each question to its cheapest correct model would cut cost per correct answer by 79% versus always using Pro.
+- The frozen router realised 2.1%. The gap is the value of better pre-call difficulty signals.
 
 Note on definitions: "matrix" accuracy is the grader on the raw answer. "Replayed" accuracy also requires the
 answer to pass the router's schema check (otherwise it is an abstention), so the two can differ slightly
@@ -64,7 +70,7 @@ answer to pass the router's schema check (otherwise it is an abstention), so the
 All three beat the base rate only narrowly. Reliability plots are in models/04/*.svg and the dashboard.
 
 ## Limitations
-- **Weak signal:** pre-call features predict correctness only slightly better than the base rate, so routing has little to work with.
+- **Weak pre-call signal:** features from the question, table and text predict correctness only slightly better than the base rate, so the router captures little of the 79% ceiling.
 - **Model set:** only Amazon Nova was tested. Claude Haiku/Sonnet were planned, but Bedrock denied access for this account (AWS case open). A different model set could change the result.
 - **Latency:** the live p95 includes a slow group 2.4 s above the rest, median to median (93 of 477 requests over 2 s), consistent with one retry backoff. The live run did not log attempts, so the cause is unconfirmed. Attempt logging was added afterwards.
 - **Labels:** FinQA has label noise; answer and exe_ans often disagree. The grader's unit rules are a modelling choice (02.2), and 23 ambiguous held-out labels were excluded.
@@ -74,9 +80,14 @@ All three beat the base rate only narrowly. Reliability plots are in models/04/*
 ## Not executed
 - Claude models (access denied).
 - SageMaker reproduction of the predictors (deferred).
-- Production deployment (blocked by the failed verdict).
+- Production deployment (blocked because the cost target was not met).
 - SEC or other non-FinQA evaluation.
 - Billing reconciliation (pending).
+
+## Future work
+- Wider price tiers: Claude and Fable next to Nova (Claude access on Bedrock is pending for this account).
+- Stronger pre-call difficulty features, so easy questions can go to cheaper models with confidence.
+- Validator-driven escalation: cheap model first, escalate when the validator flags the answer.
 
 ## Ethics and safety
 - Financial text is treated as untrusted input: it is parsed, never executed.

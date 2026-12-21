@@ -104,3 +104,4 @@ Excluded:
 ## Change log
 - 2026-12-20: drafted. Power analysis done on validation before any held-out access.
 - 2026-12-20: accepted with decisions 1-3 as recommended (run once; ceilings $3 + $2; paired replay is primary for G1/G2).
+- 2026-12-20 (framing, Manisha): the docs present the project as a portfolio build of a cost-aware agentic router. The gates are described as self-set stretch targets, and a descriptive hindsight savings ceiling (79%) is reported. Thresholds, verdict and evidence are unchanged; nothing was retuned.

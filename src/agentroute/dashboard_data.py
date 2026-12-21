@@ -283,15 +283,42 @@ def slices(tasks, split, records=None):
             'coverage': [{'key': f'{k} of 3 models correct', 'n': coverage[k]} for k in range(4)]}
 
 
+def savings_ceiling(tasks, split='heldout', premium='us.amazon.nova-pro-v1:0'):
+    """Hindsight upper bound (descriptive only, never used to choose a policy): route each task to the cheapest
+    model that answered it correctly. Returns the cost-per-correct reduction vs always using premium."""
+    by = defaultdict(dict)
+    for r in tasks:
+        if r['split'] == split:
+            by[r['task_id']][r['model']] = r
+    order = sorted({m for v in by.values() for m in v}, key=lambda m: (m == premium, m))
+    order.sort(key=lambda m: sum(float(v[m]['cost_usd']) for v in by.values()))
+    prem = [v[premium] for v in by.values()]
+    prem_cpc = sum(float(x['cost_usd']) for x in prem) / sum(bool(x['correct']) for x in prem)
+    cost = solved = cheaper = 0
+    for v in by.values():
+        m = next((m for m in order if v[m]['correct']), None)
+        cost += float(v[m or order[0]]['cost_usd'])
+        solved += m is not None
+        cheaper += m is not None and m != premium
+    return {'split': split, 'reduction': round(1 - (cost / solved) / prem_cpc, 6), 'solvable': solved,
+            'cheaper_model_correct': cheaper, 'kind': 'hindsight upper bound (descriptive)'}
+
+
 def headline(data):
     """Prose for the app, demo and summary, built from the data (gate thresholds from study.py)."""
     from .study import ACCURACY_FLOOR, COST_GATE, LATENCY_RATIO
     g, live = data['gates']['value'], data['live']['value']
     out = {'cost_gate': float(COST_GATE), 'accuracy_floor': ACCURACY_FLOOR, 'latency_ratio': float(LATENCY_RATIO)}
     if g:
-        out['cost'] = (f"The frozen policy was {g['G1']['reduction']:.1%} cheaper per correct answer than Nova Pro "
-                       f"(the gate needed {float(COST_GATE):.0%}); accuracy difference {g['G2']['difference'] * 100:+.2f} pp; "
-                       f"verdict {g['verdict'].upper()}.")
+        out['cost'] = (f"The frozen policy matched Nova Pro's accuracy ({g['G2']['difference'] * 100:+.2f} pp) and was "
+                       f"{g['G1']['reduction']:.1%} cheaper per correct answer (stretch target {float(COST_GATE):.0%}: "
+                       f"{'met' if g['G1']['pass'] else 'not met'}).")
+    tasks = data['tasks']['value']
+    if tasks:
+        c = savings_ceiling(tasks)
+        out['ceiling'] = (f"Savings ceiling (hindsight, descriptive): a cheaper model answered {c['cheaper_model_correct']} "
+                          f"of {c['solvable']} solvable questions; perfect routing would cut cost per correct by "
+                          f"{c['reduction']:.0%}.")
     if live:
         pro = live['final_models'].get('us.amazon.nova-pro-v1:0', 0)
         out['routing'] = f"Live, it sent {pro} of {live['n']} requests to Nova Pro."

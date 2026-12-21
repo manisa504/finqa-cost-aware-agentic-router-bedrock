@@ -3,7 +3,7 @@
 ## Current status
 - Milestone 00: **done** (reviewed, gaps G1, G3 and G4 fixed), 22 tests green.
 - Data: full FinQA (train 6,251 / dev 883 / test 1,147 labeled; private_test 919 unlabeled) in data/finqa, verified against upstream.
-- AWS: nothing provisioned, no paid calls made.
+- AWS: nothing running (07 stack torn down). Est. Bedrock spend about $2.66.
 - Milestone 01: **done**. Splits in data/splits (train 1,000 / validation 500 / held-out 500 / pilot 50), capped at 20 per company-year.
 - Milestone 02: **done** (reviewed, gaps fixed), 62 tests green, grader 02.2.
 - Milestone 03: **done except 03-L4** (billing reconciliation on or after 2026-12-20). All-Nova swap; Claude blocked, deferred. REVIEW 03 gaps fixed. Est. Bedrock spend $1.67.
@@ -14,7 +14,8 @@
 - Milestone 06: **done and reviewed**, gaps fixed. Held-out verdict **FAILED** (G1 cost −2.1% vs −30% needed; G2 pass; G3 p95 3,044 vs 840 ms). Est. spend $0.98. Seal pinned in policies/heldout_seal.json.
 - Milestone 07: **done and reviewed**, gaps fixed; torn down. Staging stack passed smoke, security, ops and rollback; prod promotion blocked by 06. Billing check 07-L8 on or after 2026-12-21.
 - Milestone 08: **done and reviewed**, gaps G1-G6 fixed: dashboard (Streamlit and static summary), demo, model card, reproduce, runbook; fresh-copy check PASS at ea38456. $0.
-- Next prompt: `REVIEW 08`
+- Repo: public at github.com/manisa504/finqa-cost-aware-agentic-router-bedrock (main).
+- Next prompt: `Billing recheck` on or after 2026-12-21
 
 ## Log
 ## 2026-12-19 | Step 0 cleanup + SPEC 00 review | Done, BUILD 00 pending
@@ -377,3 +378,6 @@ Next: "Billing recheck" on or after 2026-12-21 (03/06/07).
 
 ## 2026-12-20 — Repo name chosen
 Decision (Manisha): the GitHub repo name will be `finqa-cost-aware-agentic-router-bedrock`. No remote yet, nothing pushed. Commit author: Manisha Shah. The email is still a laptop placeholder; it can be switched to her GitHub noreply address before the first push.
+
+## 2026-12-20 — README and model card reframed (showcase)
+Status: done. $0. Decision (Manisha): present the project as a portfolio build of a cost-aware agentic router. The README now leads with the system and its results; the gates appear as "self-set stretch targets" with the original numbers and met/not met. New computed figure: `dashboard_data.savings_ceiling` (hindsight upper bound, descriptive only). On held-out, a cheaper model was correct on 276 of 360 solvable questions, a ceiling of 79% vs 2.1% realised. Doc and headline tests check it. Future work: Claude/Fable tiers, stronger pre-call features, validator-driven escalation. Spec 06/08 change-log notes added; thresholds and verdict unchanged. Stale Current status lines fixed.

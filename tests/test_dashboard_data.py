@@ -121,6 +121,9 @@ class ComputedProseTests(unittest.TestCase):
         g = d['gates']['value']
         self.assertIn(f"{g['G1']['reduction']:.1%}", h['cost'])
         self.assertIn(f"{h['cost_gate']:.0%}", h['cost'])
+        c = dd.savings_ceiling(d['tasks']['value'])
+        self.assertIn(f"{c['reduction']:.0%}", h['ceiling'])
+        self.assertIn(f"{c['cheaper_model_correct']} of {c['solvable']}", h['ceiling'])
         self.assertEqual(h['cost_gate'], 0.30)                         # from study.COST_GATE, not a literal
         self.assertIn('463 of 477', h['routing'])
         live = d['live']['value']

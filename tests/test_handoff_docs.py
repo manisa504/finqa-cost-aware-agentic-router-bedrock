@@ -65,6 +65,11 @@ class HandoffDocTests(unittest.TestCase):
         held = float(runs['06-heldout-matrix']) + float(runs['06-heldout-live'])
         self.expect('reproduce', f'${dev:.2f}', f'${held:.2f}')
 
+    def test_savings_ceiling(self):
+        c = dd.savings_ceiling(self.d['tasks']['value'])
+        for doc in ('readme', 'card'):
+            self.expect(doc, f"{c['reduction']:.0%}", f"{c['cheaper_model_correct']} of {c['solvable']}")
+
     def test_calibration_numbers(self):
         for info in self.d['calibration']['value'].values():
             self.expect('card', f"{info['learner_metrics']['brier_fold_mean']:.4f}", f"{info['baseline']['brier']:.4f}")
@@ -72,7 +77,7 @@ class HandoffDocTests(unittest.TestCase):
     def test_not_executed_and_honesty(self):
         for word in ('Claude', 'SageMaker', 'Production', 'SEC', 'Billing reconciliation'):
             self.expect('card', word)
-        self.expect('readme', 'negative result', 'pending')
+        self.expect('readme', 'not met', 'pending', 'hindsight')
         self.expect('card', 'Limitations', '**Not intended**')
         self.expect('runbook', 'torn down', 'teardown', 'blocked')
         self.expect('reproduce', 'fresh_check.sh', 'skip', 'approval')
