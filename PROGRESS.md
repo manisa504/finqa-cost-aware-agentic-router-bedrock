@@ -396,3 +396,8 @@ Status: done. $0, no AWS calls. README rewritten with the clarity skill (rewrite
 - Higgs API: not available on this machine (no key, tool or connector), so no generated imagery was used.
 - Checked: desktop 1440 px and phone 390 px screenshots; `.venv/bin/python -m unittest discover -s tests` → 184 OK; Python 3.11 → OK (skipped=1); scripts/fresh_check.sh → RESULT: PASS.
 - Next prompt: Billing recheck (on or after Dec 21).
+
+## 2026-12-20 — README redesign
+- Status: done. README restructured to the amplication-style layout: centered light/dark logo (docs/assets/logo-*.svg), tagline, shield badges, site hero screenshot, Introduction, collapsible Highlights grid (docs/media/readme/*.png, captured from the project site), charts in 2-up grids, collapsible architecture diagrams, Usage, Development steps with notes, Resources. Content and numbers unchanged.
+- Checked: `.venv/bin/python -m unittest discover -s tests` → 184 OK; all local README links resolve.
+- Next prompt: Billing recheck (on or after Dec 21).
