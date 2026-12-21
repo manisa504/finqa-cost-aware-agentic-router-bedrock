@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <i align="center">A cost-aware agentic router for financial question answering on Amazon Bedrock: send every question to the cheapest model likely to get it right 🚀</i>
+  <i align="center">A cost-aware agentic router for financial question answering on Amazon Bedrock: send every question to the cheapest model likely to get it right</i>
 </p>
 
 <h4 align="center">
@@ -107,11 +107,11 @@ how much of that saving a router can capture when it may use only what is known 
 
 | | |
 |---|---|
-| 🗂️ **Data pipeline** | About 2,000 FinQA questions, prepared so that reference answers can never leak into prompts or router features. Splits are grouped by company-year so that no company-year appears in two splits (train 1,000 / validation 500 / held-out 500). The grader has frozen unit rules. |
-| 📡 **Live data collection** | Every question was run on three Bedrock models (Nova Micro, Lite and Pro), with budget reservations, a crash-safe journal and resume without rebilling. |
-| 🧠 **Learned routing** | Per-model success predictors (logistic and boosted trees, grouped cross-validation, Platt calibration), a label-free answer validator, and 32 routing policies compared on validation, then frozen. |
-| ☁️ **Serverless deployment** | An authenticated async API, Lambda, Step Functions, a DynamoDB budget ledger with conditional writes, private S3 and CloudWatch alarms. It passed smoke, security, failure-injection and rollback tests, then was torn down clean. |
-| 📦 **Handoff** | A Streamlit dashboard, a static summary, a three-minute demo, a model card, a runbook, seven architecture diagrams and a one-minute explainer video. |
+| **Data pipeline** | About 2,000 FinQA questions, prepared so that reference answers can never leak into prompts or router features. Splits are grouped by company-year so that no company-year appears in two splits (train 1,000 / validation 500 / held-out 500). The grader has frozen unit rules. |
+| **Live data collection** | Every question was run on three Bedrock models (Nova Micro, Lite and Pro), with budget reservations, a crash-safe journal and resume without rebilling. |
+| **Learned routing** | Per-model success predictors (logistic and boosted trees, grouped cross-validation, Platt calibration), a label-free answer validator, and 32 routing policies compared on validation, then frozen. |
+| **Serverless deployment** | An authenticated async API, Lambda, Step Functions, a DynamoDB budget ledger with conditional writes, private S3 and CloudWatch alarms. It passed smoke, security, failure-injection and rollback tests, then was torn down clean. |
+| **Handoff** | A Streamlit dashboard, a static summary, a three-minute demo, a model card, a runbook, seven architecture diagrams and a one-minute explainer video. |
 
 ## How it works
 
@@ -136,11 +136,11 @@ never enter the router.
 > [!IMPORTANT]
 > The router was frozen before the held-out set was unsealed, and nothing was tuned on it.
 
-- ✅ **Quality held:** the frozen router matched Nova Pro's accuracy within 0.21 pp (replayed on identical responses).
-- 🎯 **A 79% savings ceiling:** a cheaper Nova model answered 276 of 360 solvable questions correctly. Routing each
+- **Quality held:** the frozen router matched Nova Pro's accuracy within 0.21 pp (replayed on identical responses).
+- **A 79% savings ceiling:** a cheaper Nova model answered 276 of 360 solvable questions correctly. Routing each
   question to the cheapest correct model would cut cost per correct answer by 79% versus always using Pro. This is a
   hindsight upper bound (descriptive only; never used to tune the router).
-- 🔑 **Key finding: difficulty prediction is the lever.** Routing from the question alone captured 2.1% lower cost per
+- **Key finding: difficulty prediction is the lever.** Routing from the question alone captured 2.1% lower cost per
   correct answer (95% CI 0.9% to 3.5%). Pre-call difficulty signals are weak, so the router kept 463 of 477 live
   requests on Pro (14 to Lite) to protect quality. Stronger pre-call features and wider price tiers (for example Nova
   vs Claude vs Fable) are what turn the 79% ceiling into realised savings.
@@ -245,15 +245,15 @@ The routing decision inside the Route Lambda is shown under [How it works](#how-
 
 ## Engineering practices
 
-- 🔒 **No leakage by construction:** prompts and router features are built from an allowlist of fields, and a sentinel
+- **No leakage by construction:** prompts and router features are built from an allowlist of fields, and a sentinel
   test proves that answer fields cannot reach them.
-- 🧪 **One look at the test set:** the held-out split stayed sealed until the frozen policy unsealed it once
+- **One look at the test set:** the held-out split stayed sealed until the frozen policy unsealed it once
   (policies/heldout_seal.json). All model outcomes for a question stay in one split.
-- 💰 **Money is reserved before it is spent:** every paid call reserves its worst case first, stops on an unknown price,
+- **Money is reserved before it is spent:** every paid call reserves its worst case first, stops on an unknown price,
   and resumes from a journal without paying twice. Estimated cost and billed cost are kept separate.
-- 🔁 **Every number is reproducible:** run files are committed, outputs rebuild byte for byte, and the docs, dashboard,
+- **Every number is reproducible:** run files are committed, outputs rebuild byte for byte, and the docs, dashboard,
   charts, site and video read their numbers from the same data layer, with tests that fail if prose and data disagree.
-- 🛡️ **Production habits in staging:** IAM-only API access, least-privilege roles, a private bucket, redacted logs,
+- **Production habits in staging:** IAM-only API access, least-privilege roles, a private bucket, redacted logs,
   alarms, a tested rollback, and a teardown that measures leftovers. Promotion is gated in code
   (deploy.check_promotion).
 
