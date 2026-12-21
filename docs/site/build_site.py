@@ -440,7 +440,7 @@ def page(f):
 <p class="lede">AgentRoute predicts, <b>before the call</b>, which Amazon Nova model will answer a financial question
 correctly, sends it to <b>the cheapest one likely to be right</b>, and checks the answer. Built end to end on Amazon
 Bedrock, from raw data to a tested serverless stack.</p>
-<div class="btns"><a class="primary" href="#film">▶ Watch the 1-minute film</a><a class="ghost" href="{REPO}">View the
+<div class="btns"><a class="primary" href="#film">▶ Watch the 74-second film</a><a class="ghost" href="{REPO}">View the
 code</a></div>
 </div><div class="scrollhint">SCROLL</div></header>
 
@@ -469,8 +469,8 @@ frozen before the held-out set was unsealed.</p>
 </div></section>
 
 <section id="film"><div class="wrap">
-<div class="reveal"><div class="eyebrow">The film</div><h2>AgentRoute in one minute.</h2>
-<p class="lead">The problem, the routing decision, the AWS deployment and the results, narrated.</p></div>
+<div class="reveal"><div class="eyebrow">The film</div><h2>AgentRoute in 74 seconds.</h2>
+<p class="lead">The problem, the routing decision, the AWS deployment and the results, narrated with an ElevenLabs voice.</p></div>
 <div class="player reveal"><video controls preload="metadata" playsinline poster="media/explainer-poster.png">
 <source src="media/agentroute-explainer.mp4" type="video/mp4"></video></div>
 </div></section>

@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/project%20site-live-3b82f6.svg?style=flat-square" alt="project site" style="height: 20px;">
   </a>
   <a href="docs/media/agentroute-explainer.mp4">
-    <img src="https://img.shields.io/badge/explainer-1%20minute-d95652.svg?style=flat-square&logo=youtube&logoColor=white" alt="explainer video" style="height: 20px;">
+    <img src="https://img.shields.io/badge/explainer-74%20seconds-d95652.svg?style=flat-square&logo=youtube&logoColor=white" alt="explainer video" style="height: 20px;">
   </a>
   <a href="docs/MODEL_CARD.md">
     <img src="https://img.shields.io/badge/model%20card-read-yellow.svg?style=flat-square" alt="model card" style="height: 20px;">
@@ -44,7 +44,7 @@
 
 <p align="center">
   <b><a href="https://manisa504.github.io/finqa-cost-aware-agentic-router-bedrock/">Project site</a></b> ·
-  <b><a href="docs/media/agentroute-explainer.mp4">1-minute explainer video</a></b> ·
+  <b><a href="docs/media/agentroute-explainer.mp4">74-second explainer video</a></b> ·
   <b><a href="docs/MODEL_CARD.md">Model card</a></b> ·
   <b><a href="runs/06/report.md">Held-out report</a></b>
 </p>
@@ -82,9 +82,9 @@ Built end to end by **Manisha Shah**, Senior Data Scientist / ML Engineer.
 
 <p align="center">
   <a href="https://manisa504.github.io/finqa-cost-aware-agentic-router-bedrock/#film">
-    <img width="80%" src="docs/media/explainer-poster.png" alt="AgentRoute explainer video, one minute"/>
+    <img width="80%" src="docs/media/explainer-poster.png" alt="AgentRoute explainer video, 74 seconds"/>
   </a>
-  <br><sub>▶ Watch the one-minute explainer on the project site.</sub>
+  <br><sub>▶ Watch the 74-second explainer on the project site.</sub>
 </p>
 
 </details>
@@ -111,7 +111,7 @@ how much of that saving a router can capture when it may use only what is known 
 | **Live data collection** | Every question was run on three Bedrock models (Nova Micro, Lite and Pro), with budget reservations, a crash-safe journal and resume without rebilling. |
 | **Learned routing** | Per-model success predictors (logistic and boosted trees, grouped cross-validation, Platt calibration), a label-free answer validator, and 32 routing policies compared on validation, then frozen. |
 | **Serverless deployment** | An authenticated async API, Lambda, Step Functions, a DynamoDB budget ledger with conditional writes, private S3 and CloudWatch alarms. It passed smoke, security, failure-injection and rollback tests, then was torn down clean. |
-| **Handoff** | A Streamlit dashboard, a static summary, a three-minute demo, a model card, a runbook, seven architecture diagrams and a one-minute explainer video. |
+| **Handoff** | A Streamlit dashboard, a static summary, a three-minute demo, a model card, a runbook, seven architecture diagrams and a 74-second narrated explainer video. |
 
 ## How it works
 
@@ -284,7 +284,8 @@ Pre-requisites
 
 - Python 3.11 or newer (`.venv` is 3.12)
 - [uv](https://github.com/astral-sh/uv) for installing the requirements
-- Optional: the draw.io CLI (diagrams) and, on macOS, `say`, Google Chrome and ffmpeg (explainer video)
+- Optional: the draw.io CLI (diagrams), plus Google Chrome and ffmpeg for the explainer video. Narration uses
+  ElevenLabs text-to-speech when `ELEVENLABS_API_KEY` is set, otherwise the macOS `say` voice
 </details>
 
 <details open>
@@ -320,7 +321,7 @@ uv pip install --python .venv/bin/python -r requirements.txt -r requirements-das
 ```bash
 .venv/bin/python docs/charts/make_charts.py     # README and site charts
 scripts/render_diagrams.sh                      # architecture diagrams (draw.io CLI)
-.venv/bin/python docs/video/make_video.py       # explainer video (macOS: say, Chrome, ffmpeg)
+.venv/bin/python docs/video/make_video.py       # explainer video (Chrome, ffmpeg; ElevenLabs if ELEVENLABS_API_KEY is set)
 .venv/bin/python docs/site/build_site.py        # project site (docs/index.html)
 ```
 
@@ -358,7 +359,7 @@ Repository layout
 ## Resources
 
 - **[Project site](https://manisa504.github.io/finqa-cost-aware-agentic-router-bedrock/)** for the interactive overview and video.
-- **[Explainer video](docs/media/agentroute-explainer.mp4)** for the one-minute narrated walkthrough.
+- **[Explainer video](docs/media/agentroute-explainer.mp4)** for the 74-second narrated walkthrough.
 - **[Model card](docs/MODEL_CARD.md)** for measurements, limitations and intended use.
 - **[Held-out report](runs/06/report.md)** for the sealed evaluation.
 - **[Reproduce guide](docs/REPRODUCE.md)** and **[Runbook](docs/RUNBOOK.md)** for rebuilding and operating the stack.

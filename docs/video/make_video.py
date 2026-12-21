@@ -1,10 +1,16 @@
-"""Build the one-minute AgentRoute explainer video from committed results (macOS: say, Google Chrome, ffmpeg).
+"""Build the one-minute AgentRoute explainer video from committed results (Google Chrome, ffmpeg).
 
     python docs/video/make_video.py            # writes docs/media/agentroute-explainer.mp4 and a poster PNG
+
+Narration uses ElevenLabs text-to-speech when ELEVENLABS_API_KEY is set (a paid call, about 1,000 characters),
+otherwise the macOS `say` voice. The key is read from the environment and never printed.
 
 Every number in the narration and on the slides is computed from committed run files through dashboard_data.
 """
 import html
+import json
+import os
+import urllib.request
 import shutil
 import subprocess
 import sys
@@ -18,6 +24,7 @@ from src.agentroute import dashboard_data as dd  # noqa: E402
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 FFMPEG = shutil.which('ffmpeg') or '/opt/homebrew/bin/ffmpeg'
 VOICE, RATE, PAD = 'Samantha', 200, 0.45
+EL_VOICE, EL_MODEL = 'XrExE9yKIg1WjnnlVkGX', 'eleven_multilingual_v2'  # ElevenLabs: Matilda
 REPO = 'github.com/manisa504/finqa-cost-aware-agentic-router-bedrock'
 SITE = 'manisa504.github.io/finqa-cost-aware-agentic-router-bedrock'
 OUT = ROOT / 'docs' / 'media'
@@ -99,6 +106,24 @@ def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def speak(text, stem):
+    """Write narration audio for text; return the file path."""
+    key = os.environ.get('ELEVENLABS_API_KEY', '').strip()
+    if not key:
+        out = stem.with_suffix('.aiff')
+        run(['say', '-v', VOICE, '-r', str(RATE), '-o', str(out), text])
+        return out
+    req = urllib.request.Request(
+        f'https://api.elevenlabs.io/v1/text-to-speech/{EL_VOICE}?output_format=mp3_44100_128',
+        data=json.dumps({'text': text, 'model_id': EL_MODEL,
+                         'voice_settings': {'stability': 0.5, 'similarity_boost': 0.75}}).encode(),
+        headers={'xi-api-key': key, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
+    out = stem.with_suffix('.mp3')
+    with urllib.request.urlopen(req, timeout=120) as r:
+        out.write_bytes(r.read())
+    return out
+
+
 def duration(path):
     out = subprocess.run([FFMPEG.replace('ffmpeg', 'ffprobe'), '-v', 'error', '-show_entries', 'format=duration',
                           '-of', 'csv=p=0', str(path)], check=True, capture_output=True, text=True).stdout
@@ -123,11 +148,11 @@ def main():
                      f'<div class="end"><div><b>Code and results</b>{REPO}</div><div><b>Project site</b>{SITE}</div></div>'),
                 cap=html.escape(narration))
             (tmp / f's{i}.html').write_text(page, encoding='utf-8')
-            png, aiff = tmp / f's{i}.png', tmp / f's{i}.aiff'
+            png = tmp / f's{i}.png'
             run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
                  '--force-device-scale-factor=1', '--window-size=1920,1080', f'--screenshot={png}',
                  f'file://{tmp / f"s{i}.html"}'])
-            run(['say', '-v', VOICE, '-r', str(RATE), '-o', str(aiff), narration])
+            aiff = speak(narration, tmp / f's{i}')
             dur = duration(aiff) + PAD
             clip = tmp / f'c{i}.mp4'
             run([FFMPEG, '-y', '-loop', '1', '-i', str(png), '-i', str(aiff), '-t', f'{dur:.2f}',

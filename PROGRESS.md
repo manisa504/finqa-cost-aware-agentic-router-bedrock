@@ -401,3 +401,11 @@ Status: done. $0, no AWS calls. README rewritten with the clarity skill (rewrite
 - Status: done. README restructured to the amplication-style layout: centered light/dark logo (docs/assets/logo-*.svg), tagline, shield badges, site hero screenshot, Introduction, collapsible Highlights grid (docs/media/readme/*.png, captured from the project site), charts in 2-up grids, collapsible architecture diagrams, Usage, Development steps with notes, Resources. Content and numbers unchanged.
 - Checked: `.venv/bin/python -m unittest discover -s tests` → 184 OK; all local README links resolve.
 - Next prompt: Billing recheck (on or after Dec 21).
+
+## 2026-12-21 — Explainer narration on ElevenLabs
+Status: done. ElevenLabs text-to-speech (pay-as-you-go account, approved by Manisha; about 2,000 characters across two runs, one stopped). No AWS calls.
+- docs/video/make_video.py: narration uses ElevenLabs (voice Matilda, eleven_multilingual_v2) when ELEVENLABS_API_KEY is set, else macOS `say`. The key lives in the macOS Keychain and is exported from ~/.zshrc; it is not in the repo.
+- Video regenerated: docs/media/agentroute-explainer.mp4, 74.4 s (was 62.7 s). Slides and numbers unchanged.
+- README, site (docs/site/build_site.py → docs/index.html) updated from "one minute" to "74 seconds".
+- Checks: `.venv/bin/python -m unittest discover -s tests` → OK (184).
+- Next prompt: Billing recheck.
