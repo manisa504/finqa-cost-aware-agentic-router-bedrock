@@ -1,7 +1,7 @@
-fresh check 2026-12-20T15:50:13-0800
-HEAD: ea38456 Fix REVIEW 08 gaps: computed prose, raw and live slices, corrupt-line DataError, spec row wording
+fresh check 2026-12-20T21:11:15-0800
+HEAD: 9a84151 Showcase framing: README and model card lead with the system; add tested savings ceiling
 python: Python 3.12.13
-Ran 179 tests in 29.917s
+Ran 180 tests in 30.467s
 OK (skipped=6)
 skipped tests:
   test_integrity_real: real FinQA data not present in data/finqa
