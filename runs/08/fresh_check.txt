@@ -1,7 +1,7 @@
-fresh check 2026-12-20T21:11:15-0800
-HEAD: 9a84151 Showcase framing: README and model card lead with the system; add tested savings ceiling
+fresh check 2026-12-20T21:15:19-0800
+HEAD: ca8bbd6 Public docs: present held-out measurements and findings without pass/fail framing
 python: Python 3.12.13
-Ran 180 tests in 30.467s
+Ran 180 tests in 30.573s
 OK (skipped=6)
 skipped tests:
   test_integrity_real: real FinQA data not present in data/finqa
